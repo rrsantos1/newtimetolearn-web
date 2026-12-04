@@ -281,32 +281,36 @@ export default function ExploreActivitiesPage() {
             {result.items.map((activity) => (
               <article
                 key={activity.slug}
-                className="flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-accent/40 hover:shadow-md sm:p-6"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg"
               >
-                <div className="mb-4 flex items-start gap-4">
-                <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? getActivityName(activity)} className="w-[60%] max-w-72 shrink-0" />
-                <div className="flex min-w-0 flex-col gap-2 pt-1 text-xs text-muted">
+                <div className="relative w-full overflow-hidden bg-background">
+                  <ActivityCoverImage
+                    type={activity.type}
+                    coverImageUrl={activity.coverImageUrl}
+                    altText={activity.coverAltText ?? getActivityName(activity)}
+                    className="aspect-[16/10] rounded-none bg-background transition duration-300 group-hover:scale-[1.02]"
+                  />
+                  <span className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/70 bg-white/95 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
+                    {activityTypeLabels[activity.type] ?? activity.type}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">
+                      {t("teacherExplore.published")}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {t("teacherExplore.published")} em {formatDate(activity.createdAt)}
+                    </span>
+                  </div>
                   {activity.latestVersion && (
-                    <span>
+                    <p className="mt-3 text-xs text-muted">
                       Dificuldade:{" "}
                       <strong className="font-semibold text-dark">
                         {difficultyLabels[activity.latestVersion.difficulty]}
                       </strong>
-                    </span>
-                  )}
-                  
-                  <span>{t("teacherExplore.published")} em {formatDate(activity.createdAt)}</span>
-                </div>
-              </div>
-                <div className="flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                      {activityTypeLabels[activity.type] ?? activity.type}
                     </p>
-                    <span className="inline-flex shrink-0 items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">
-                      {t("teacherExplore.published")}
-                    </span>
-                  </div>
+                  )}
 
                   <h2 className="mt-2 wrap-break-word text-lg font-semibold text-dark">
                     {getActivityName(activity)}
@@ -319,7 +323,7 @@ export default function ExploreActivitiesPage() {
                   )}
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-3">
+                <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                   <span className="text-xs text-muted">
                     {activity.executionCount}{" "}
                     {activity.executionCount === 1 ? t("teacherExplore.executionSingular") : t("teacherExplore.executionPlural")}
