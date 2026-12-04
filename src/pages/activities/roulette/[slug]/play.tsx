@@ -78,9 +78,9 @@ export default function RoulettePlayPage() {
     setSpinning(false);
   }
   const labelFontClass = wheelTopics.length > 20
-    ? "text-[11px] sm:text-xs"
+    ? "text-[13px] sm:text-xs"
     : wheelTopics.length > 14
-      ? "text-[13px] sm:text-sm"
+      ? "text-[15px] sm:text-sm"
       : wheelTopics.length > 8
         ? "text-sm sm:text-base"
         : "text-base sm:text-lg";
@@ -92,7 +92,7 @@ export default function RoulettePlayPage() {
       <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,720px)_minmax(260px,320px)] lg:justify-center">
         <div className="flex min-w-0 flex-col items-center">
           <p className="text-sm text-muted">{t("activities.play.roulette.remainingTopics")}:  <strong className="text-dark">{remaining.length}</strong></p>
-          <div className="relative mt-6 aspect-square w-full max-w-[720px]">
+          <div className="relative mt-4 aspect-square w-full max-w-180">
             <div aria-hidden="true" className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow" />
             <div onTransitionEnd={(event) => { if (event.target === event.currentTarget) finishSpin(); }} role="img" aria-label={t("activities.play.roulette.wheelLabel")} className="pointer-events-none absolute inset-0 rounded-full border-8 border-dark shadow-xl" style={{ background: gradient, transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 4.02s cubic-bezier(0.12, 0.78, 0.12, 1)" : "none" }}>
               {wheelTopics.map((topic, index) => {
@@ -117,7 +117,7 @@ export default function RoulettePlayPage() {
           {remaining.length > 0 ? <button type="button" onClick={spin} disabled={spinning} className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-dark px-8 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><RotateCw size={19} aria-hidden="true" />{spinning ? t("play.spinning") : selected ? t("play.spinNext") : t("play.spin")}</button> : <div className="mt-6 rounded-xl bg-green-50 p-4 text-sm font-semibold text-green-800">{t("activities.play.roulette.allDrawn")}</div>}
           {remaining.length === 0 && <button type="button" onClick={() => { setRemaining(activity.version.content.topics); setSelected(""); setRotation(0); }} className="mt-3 min-h-10 rounded-xl border border-border px-5 text-sm font-semibold text-dark">{t("activities.play.roulette.resetWheel")}</button>}
         </div>
-        {selected && !spinning && <div aria-live="polite" className="w-full rounded-2xl border border-primary/30 bg-primary/10 p-5 text-left lg:mt-12"><p className="text-xs font-bold uppercase tracking-wider text-muted">{t("activities.play.roulette.selectedTopic")}</p><h2 className="mt-2 text-2xl font-bold text-dark">{selected}</h2><p className="mt-2 text-sm text-muted">{t("activities.play.roulette.topicHint")}</p></div>}
+        {selected && !spinning && <div aria-live="polite" className="w-full rounded-2xl border border-primary/30 bg-primary/10 p-5 text-left lg:mt-12"><p className="text-xs font-bold uppercase tracking-wider text-muted">{t("activities.play.roulette.selectedTopic")}</p><h2 className="mt-2 text-2xl font-bold text-dark">{selected}</h2></div>}
       </div>
     </section> : null}
   </PublicActivityLayout>;
