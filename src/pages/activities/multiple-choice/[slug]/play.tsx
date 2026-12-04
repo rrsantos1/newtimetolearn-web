@@ -433,13 +433,13 @@ export default function MultipleChoicePlayPage() {
                 </button>
               </section>
               <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
-                <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+                <p className="text-base font-bold uppercase tracking-wide text-primary sm:text-lg">
                   {t("activities.play.multipleChoice.prompt")}
                 </p>
-                <div className="mt-4 rounded-xl text-center border border-orange-200 bg-orange-50 p-5">
+                <div className="mt-5 rounded-xl border border-orange-200 bg-orange-50 p-5 text-center sm:mt-6 sm:p-6">
                   <ItemView item={current.source} emphasized />
                 </div>                
-                <div className={`mt-3 grid gap-3 ${options.length >= 12 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2"}`}>
+                <div className={`mt-5 grid gap-3 sm:mt-6 ${options.length >= 12 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2"}`}>
                   {options.map((option, index) => (
                     <button
                       key={option.id}
