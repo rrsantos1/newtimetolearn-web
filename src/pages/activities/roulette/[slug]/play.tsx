@@ -89,10 +89,10 @@ export default function RoulettePlayPage() {
     : "conic-gradient(#e5e7eb 0% 100%)";
   return <PublicActivityLayout immersive title={activity?.version.name ?? t("activities.type.roulette")} description={activity?.version.description ?? t("play.readyDescription")} titleActions={<><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted"><ArrowLeft size={16} aria-hidden="true" />{t("play.back")}</Link></>}>
     {loading ? <p role="status" className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">{t("play.loading")}</p> : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">{error}</p> : activity ? <section className="relative z-0 w-full rounded-2xl border border-border bg-surface p-4 sm:p-8">
-      <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,800px)_minmax(260px,320px)] lg:justify-center">
+      <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,720px)_minmax(260px,320px)] lg:justify-center">
         <div className="flex min-w-0 flex-col items-center">
           <p className="text-sm text-muted">{t("activities.play.roulette.remainingTopics")}:  <strong className="text-dark">{remaining.length}</strong></p>
-          <div className="relative mt-4 aspect-square w-full max-w-[800px]">
+          <div className="relative mt-4 aspect-square w-full max-w-[720px]">
             <div aria-hidden="true" className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow" />
             <div onTransitionEnd={(event) => { if (event.target === event.currentTarget) finishSpin(); }} role="img" aria-label={t("activities.play.roulette.wheelLabel")} className="pointer-events-none absolute inset-0 rounded-full border-8 border-dark shadow-xl" style={{ background: gradient, transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 4.02s cubic-bezier(0.12, 0.78, 0.12, 1)" : "none" }}>
               {wheelTopics.map((topic, index) => {
