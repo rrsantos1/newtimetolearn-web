@@ -36,6 +36,9 @@ export function MediaLibraryPicker({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<MediaLibraryAsset[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [storageUsage, setStorageUsage] = useState<MediaStorageUsage | null>(
@@ -66,8 +69,12 @@ export function MediaLibraryPicker({
       setLoading(true);
       setError("");
       try {
-        const assets = await mediaLibraryService.list(search);
-        if (active) setItems(assets);
+        const result = await mediaLibraryService.list(search, 1);
+        if (active) {
+          setItems(result.items);
+          setPage(result.pagination.page);
+          setHasMore(result.pagination.page < result.pagination.totalPages);
+        }
       } catch (requestError: unknown) {
         if (active)
           setError(
@@ -233,6 +240,18 @@ export function MediaLibraryPicker({
                 </li>
               ))}
             </ul>
+            {hasMore && !loading && !error && (
+              <div className="mt-5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => void loadMore()}
+                  disabled={loadingMore}
+                  className="min-h-11 rounded-xl border border-border px-5 py-2 text-sm font-semibold text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
+                >
+                  {loadingMore ? t("activity.media.loadingImages") : "Carregar mais imagens"}
+                </button>
+              </div>
+            )}
           </section>
         </div>
       )}
