@@ -153,7 +153,7 @@ export function ActivityCoverField({ fieldPrefix = "", title, description }: Rea
         <div className="mb-4 max-w-xl rounded-xl border border-accent/30 bg-background p-4">
           <p className="mb-2 text-sm font-semibold text-dark">{t("activity.cover.generatedReady")}</p>
           <div className="relative aspect-video overflow-hidden rounded-xl border border-border">
-            <Image src={pendingGeneratedCover.publicUrl} alt={pendingGeneratedCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" className="object-cover" />
+            <Image src={pendingGeneratedCover.publicUrl} alt={pendingGeneratedCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" quality={95} className="object-cover" />
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={useGeneratedCover} disabled={isSubmitting} className="inline-flex min-h-10 items-center rounded-xl bg-dark px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50">{t("activity.cover.useThis")}</button>
@@ -165,7 +165,7 @@ export function ActivityCoverField({ fieldPrefix = "", title, description }: Rea
       {visibleCover && (
         <div className="mb-4 max-w-xl">
           <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-background">
-            <Image src={visibleCover.thumbnailPublicUrl ?? visibleCover.publicUrl} alt={visibleCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" className="object-cover" />
+            <Image src={visibleCover.publicUrl} alt={visibleCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" className="object-cover" />
           </div>
           <button type="button" onClick={clearCover} disabled={isSubmitting} className={`${buttonClass} mt-3 text-red-700`}>
             <Trash2 size={16} aria-hidden="true" /> {t("activity.cover.remove")}
