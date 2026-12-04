@@ -593,7 +593,6 @@ export default function TeacherActivitiesPage() {
                 </div>
 
                 </div>
-                </div>
               </article>
             ))}
           </section>
