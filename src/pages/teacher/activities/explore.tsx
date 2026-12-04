@@ -430,6 +430,7 @@ export default function ExploreActivitiesPage() {
                   </div>
                 </div>
 
+                </div>
               </article>
             ))}
           </section>
