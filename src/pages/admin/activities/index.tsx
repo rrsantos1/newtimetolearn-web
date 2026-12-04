@@ -371,7 +371,7 @@ export default function PendingActivitiesPage() {
                               : activity.type === "sentence_completion"
                                 ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
                                 : activity.type === "mole_hit"
-                                  ? `/activities/mole_hit/${encodeURIComponent(activity.slug)}/play`
+                                  ? `/activities/mole-hit/${encodeURIComponent(activity.slug)}/play`
                                   : `/activities/word-search/${encodeURIComponent(activity.slug)}/play`
                 }
                 className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-lg border border-primary px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
