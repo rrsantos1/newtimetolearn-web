@@ -400,7 +400,7 @@ export default function WordMatchingPlayPage() {
           )}
           {phase === "playing" && (
             <div className="space-y-5">              
-              <div className={`grid items-start gap-5 ${sources.length >= 12 ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)]"}`}>
+              <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)]">
                 <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6">                  
                   <div className={`mt-4 grid gap-3 ${sources.length >= 12 ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
                     {targets.map((target) => {
