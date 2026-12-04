@@ -120,7 +120,7 @@ function ImageAttachments({ images, idPrefix, label, onChange }: Readonly<ImageA
               <li key={image.storageKey} className="rounded-xl border border-border p-3">
                 {imageUrl ? (
                   <div className="relative mb-3 aspect-video overflow-hidden rounded-lg bg-background">
-                    <Image src={imageUrl} alt={image.altText || `${t("activity.form.imageDescription")} ${index + 1}`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain" />
+                    <Image src={imageUrl} alt={image.altText || `${t("activity.form.imageDescription")} ${index + 1}`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain" quality={95} />
                   </div>
                 ) : (
                   <p className="mb-3 rounded-lg bg-background p-3 text-xs text-muted">{t("activity.form.configureImageBase")}</p>
@@ -226,7 +226,7 @@ export function QuizForm({ onSubmit, submitError, initialValues: suppliedInitial
                       <p className="mt-2 whitespace-pre-wrap text-base leading-7 text-dark">{question.statement || t("activity.form.statementEmpty")}</p>
                       {question.images.length > 0 && <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{question.images.map((image, index) => {
                         const imageUrl = resolveImageUrl(image);
-                        return imageUrl ? <div key={image.storageKey} className="relative aspect-video overflow-hidden rounded-xl bg-background"><Image src={imageUrl} alt={image.altText || `${t("activity.form.statementImage")} ${index + 1}`} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-contain" /></div> : null;
+                        return imageUrl ? <div key={image.storageKey} className="relative aspect-video overflow-hidden rounded-xl bg-background"><Image src={imageUrl} alt={image.altText || `${t("activity.form.statementImage")} ${index + 1}`} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-contain" quality={95} /></div> : null;
                       })}</div>}
                       <ol className="mt-4 space-y-2">
                         {question.options.map((option, optionIndex) => (
