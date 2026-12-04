@@ -38,10 +38,10 @@ export const mediaLibraryService = {
     return response.data.data;
   },
 
-  async list(search = ""): Promise<MediaLibraryAsset[]> {
+  async list(search = "", page = 1): Promise<ListMediaAssetsResponse["data"]> {
     const response = await api.get<ListMediaAssetsResponse>("/activities/media-library", {
-      params: { page: 1, limit: 24, search: search.trim() || undefined },
+      params: { page, limit: 60, search: search.trim() || undefined },
     });
-    return response.data.data.items;
+    return response.data.data;
   },
 };
