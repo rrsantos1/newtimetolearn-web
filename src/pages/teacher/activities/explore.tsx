@@ -288,7 +288,7 @@ export default function ExploreActivitiesPage() {
                     type={activity.type}
                     coverImageUrl={activity.coverImageUrl}
                     altText={activity.coverAltText ?? getActivityName(activity)}
-                    className="aspect-[16/10] rounded-none bg-background transition duration-300 group-hover:scale-[1.02]"
+                    className="aspect-16/10 rounded-none bg-background transition duration-300 group-hover:scale-[1.02]"
                   />
                   <span className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/70 bg-white/95 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
                     {activityTypeLabels[activity.type] ?? activity.type}
