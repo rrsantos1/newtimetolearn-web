@@ -45,6 +45,14 @@ interface ActivityResponse {
   };
 }
 type Phase = "ready" | "playing" | "finished";
+const OPTION_CARD_COLORS = [
+  "border-sky-300 bg-linear-to-br from-cyan-100 via-sky-100 to-indigo-100 hover:border-indigo-400 hover:from-cyan-200 hover:via-sky-200 hover:to-indigo-200",
+  "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200",
+  "border-emerald-300 bg-linear-to-br from-emerald-100 via-teal-100 to-cyan-100 hover:border-teal-400 hover:from-emerald-200 hover:via-teal-200 hover:to-cyan-200",
+  "border-violet-300 bg-linear-to-br from-violet-100 via-purple-100 to-fuchsia-100 hover:border-purple-400 hover:from-violet-200 hover:via-purple-200 hover:to-fuchsia-200",
+  "border-lime-300 bg-linear-to-br from-lime-100 via-yellow-100 to-amber-100 hover:border-yellow-400 hover:from-lime-200 hover:via-yellow-200 hover:to-amber-200",
+  "border-rose-300 bg-linear-to-br from-rose-100 via-pink-100 to-orange-100 hover:border-pink-400 hover:from-rose-200 hover:via-pink-200 hover:to-orange-200",
+];
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -431,14 +439,14 @@ export default function MultipleChoicePlayPage() {
                 <div className="mt-4 rounded-xl text-center border border-orange-200 bg-orange-50 p-5">
                   <ItemView item={current.source} emphasized />
                 </div>                
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {options.map((option) => (
+                <div className={`mt-3 grid gap-3 ${options.length >= 12 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2"}`}>
+                  {options.map((option, index) => (
                     <button
                       key={option.id}
                       type="button"
                       onClick={() => setSelectedId(option.id)}
                       aria-pressed={selectedId === option.id}
-                      className={`min-h-20 rounded-xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedId === option.id ? "border-orange-500 bg-orange-100 ring-2 ring-orange-300/60" : "border-border bg-white hover:border-orange-300"}`}
+                      className={`min-h-20 rounded-xl border p-4 text-left shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedId === option.id ? "border-orange-500 bg-orange-100 ring-2 ring-orange-300/60" : OPTION_CARD_COLORS[index % OPTION_CARD_COLORS.length]}`}
                     >
                       <ItemView item={option} />
                     </button>
