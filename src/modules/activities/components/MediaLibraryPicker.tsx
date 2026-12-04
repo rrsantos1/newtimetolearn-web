@@ -92,6 +92,25 @@ export function MediaLibraryPicker({
     };
   }, [open, search, t]);
 
+  async function loadMore(): Promise<void> {
+    setLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const result = await mediaLibraryService.list(search, nextPage);
+      setItems((current) => [...current, ...result.items]);
+      setPage(result.pagination.page);
+      setHasMore(result.pagination.page < result.pagination.totalPages);
+    } catch (requestError: unknown) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : t("activity.media.loadError"),
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   return (
     <>
       <button
