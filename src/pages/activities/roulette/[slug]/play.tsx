@@ -77,23 +77,35 @@ export default function RoulettePlayPage() {
     setRotation((current) => current % 360);
     setSpinning(false);
   }
+  const labelFontClass = wheelTopics.length > 20
+    ? "text-[9px] sm:text-[10px]"
+    : wheelTopics.length > 14
+      ? "text-[10px] sm:text-xs"
+      : wheelTopics.length > 8
+        ? "text-xs sm:text-sm"
+        : "text-sm sm:text-base";
   const gradient = wheelTopics.length > 0
     ? `conic-gradient(${wheelTopics.map((_, index) => `${COLORS[index % COLORS.length]} ${(index / wheelTopics.length) * 100}% ${((index + 1) / wheelTopics.length) * 100}%`).join(", ")})`
     : "conic-gradient(#e5e7eb 0% 100%)";
   return <PublicActivityLayout immersive title={activity?.version.name ?? t("activities.type.roulette")} description={activity?.version.description ?? t("play.readyDescription")} titleActions={<><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted"><ArrowLeft size={16} aria-hidden="true" />{t("play.back")}</Link></>}>
     {loading ? <p role="status" className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">{t("play.loading")}</p> : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">{error}</p> : activity ? <section className="relative z-0 w-full rounded-2xl border border-border bg-surface p-4 sm:p-8">
-      <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,620px)_minmax(260px,320px)] lg:justify-center">
+      <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,660px)_minmax(260px,320px)] lg:justify-center">
         <div className="flex min-w-0 flex-col items-center">
           <p className="text-sm text-muted">{t("activities.play.roulette.remainingTopics")}:  <strong className="text-dark">{remaining.length}</strong></p>
-          <div className="relative mt-6 aspect-square w-full max-w-155">
+          <div className="relative mt-6 aspect-square w-full max-w-[660px]">
             <div aria-hidden="true" className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow" />
             <div onTransitionEnd={(event) => { if (event.target === event.currentTarget) finishSpin(); }} role="img" aria-label={t("activities.play.roulette.wheelLabel")} className="pointer-events-none absolute inset-0 rounded-full border-8 border-dark shadow-xl" style={{ background: gradient, transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 4.02s cubic-bezier(0.12, 0.78, 0.12, 1)" : "none" }}>
               {wheelTopics.map((topic, index) => {
                 const angle = (index + 0.5) * (360 / wheelTopics.length);
-                const labelWidth = Math.max(58, Math.min(130, 2 * 0.35 * 310 * Math.sin(Math.PI / wheelTopics.length) * 0.82));
+                const labelWidth = Math.max(10, Math.min(24, 78 * Math.sin(Math.PI / wheelTopics.length)));
+                const normalizedAngle = angle % 360;
+                const labelRotation = normalizedAngle > 90 && normalizedAngle < 270 ? -90 : 90;
                 return (
                   <span key={topic} aria-hidden="true" className="absolute inset-0" style={{ transform: `rotate(${angle}deg)` }}>
-                    <span className="absolute left-1/2 top-[16%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center text-xs font-bold leading-tight text-white drop-shadow sm:text-sm" style={{ width: `${labelWidth}px`, transform: `rotate(-${angle + rotation}deg)` }}>
+                    <span
+                      className={`absolute left-1/2 top-[15%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow`}
+                      style={{ width: `${labelWidth}%`, transform: `rotate(${labelRotation}deg)`, overflowWrap: "anywhere" }}
+                    >
                       {topic}
                     </span>
                   </span>
