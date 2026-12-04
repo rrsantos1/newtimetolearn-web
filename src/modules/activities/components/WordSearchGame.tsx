@@ -288,7 +288,7 @@ export function WordSearchGame({
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.42fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.38fr)]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)] 2xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.7fr)]">
       <section className="min-w-0 rounded-2xl border border-sky-200 bg-sky-50/50 p-3 shadow-sm sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -305,15 +305,16 @@ export function WordSearchGame({
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-sky-200 bg-white p-2 shadow-inner sm:p-4">
+        <div className="flex justify-center overflow-hidden rounded-xl border border-sky-200 bg-white p-2 shadow-inner sm:p-3">
           <div
             role="group"
             aria-label={t("wordSearch.game.gridLabel")}
             onPointerUp={finishSelection}
             onPointerCancel={finishSelection}
-            className="mx-auto grid w-fit select-none gap-0.5 touch-none"
+            className="grid aspect-square w-full max-w-[min(100%,calc(100dvh-17rem))] select-none gap-px touch-none"
             style={{
               gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${grid.length}, minmax(0, 1fr))`,
             }}
           >
             {grid.map((row, rowIndex) =>
@@ -333,7 +334,7 @@ export function WordSearchGame({
                       handleCellPointerDown(rowIndex, colIndex);
                     }}
                     onPointerEnter={() => handleCellPointerEnter(rowIndex, colIndex)}
-                    className={`flex size-9 items-center justify-center rounded-sm text-sm font-extrabold uppercase transition-all duration-150 sm:size-10 sm:text-base lg:size-11 lg:text-lg xl:size-12 ${isAnimating && wordPositions.some((position) => position.word === animatingWord && getLine({ row: position.row, col: position.col }, getLineEnd(position)).some((cell) => cell.row === rowIndex && cell.col === colIndex)) ? `${isCellPopped ? "scale-125 z-10 shadow-md" : "scale-100"}` : ""} ${isFound ? FOUND_WORD_COLORS[(foundColorIndex ?? 0) % FOUND_WORD_COLORS.length].cell : isSelected ? "bg-amber-300 text-amber-950" : "bg-white text-slate-800 hover:bg-sky-100"}`}
+                    className={`flex aspect-square min-h-0 min-w-0 items-center justify-center rounded-sm text-[clamp(0.55rem,1.05vw,1rem)] font-extrabold uppercase leading-none transition-all duration-150 ${isAnimating && wordPositions.some((position) => position.word === animatingWord && getLine({ row: position.row, col: position.col }, getLineEnd(position)).some((cell) => cell.row === rowIndex && cell.col === colIndex)) ? `${isCellPopped ? "z-10 scale-125 shadow-md" : "scale-100"}` : ""} ${isFound ? FOUND_WORD_COLORS[(foundColorIndex ?? 0) % FOUND_WORD_COLORS.length].cell : isSelected ? "bg-amber-300 text-amber-950" : "bg-white text-slate-800 hover:bg-sky-100"}`}
                   >
                     {letter}
                   </button>
@@ -374,7 +375,7 @@ export function WordSearchGame({
         )}
       </section>
 
-      <aside className="rounded-2xl border border-violet-200 bg-violet-50/50 p-5 shadow-sm">
+      <aside className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 shadow-sm sm:p-5">
         <div className="flex items-center gap-2">
           <CircleHelp size={19} className="text-primary" aria-hidden="true" />
           <h2 className="font-semibold text-dark">{t("wordSearch.game.wordList")}</h2>
@@ -382,7 +383,7 @@ export function WordSearchGame({
         <p className="mt-1 text-sm text-muted">
           {t("wordSearch.game.wordListHint")}
         </p>
-        <ul className="mt-4 grid grid-cols-1 gap-2 lg:grid-cols-2">
+        <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
           {normalizedWords.map(({ original, normalized }) => {
             const foundIndex = foundWords.indexOf(normalized);
             const found = foundIndex >= 0;
@@ -393,7 +394,7 @@ export function WordSearchGame({
             return (
               <li
                 key={normalized}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 text-3xl font-medium transition-all duration-200 ${foundColor}`}
+                className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 text-base font-semibold transition-all duration-200 sm:text-lg ${foundColor}`}
               >
                 <span className={found ? "line-through decoration-2" : ""}>
                   {original}
