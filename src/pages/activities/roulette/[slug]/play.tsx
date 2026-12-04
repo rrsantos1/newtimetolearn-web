@@ -97,13 +97,13 @@ export default function RoulettePlayPage() {
             <div onTransitionEnd={(event) => { if (event.target === event.currentTarget) finishSpin(); }} role="img" aria-label={t("activities.play.roulette.wheelLabel")} className="pointer-events-none absolute inset-0 rounded-full border-8 border-dark shadow-xl" style={{ background: gradient, transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 4.02s cubic-bezier(0.12, 0.78, 0.12, 1)" : "none" }}>
               {wheelTopics.map((topic, index) => {
                 const angle = (index + 0.5) * (360 / wheelTopics.length);
-                const labelWidth = Math.max(24, Math.min(42, 120 * Math.sin(Math.PI / wheelTopics.length)));
+                const labelWidth = Math.max(18, Math.min(34, 95 * Math.sin(Math.PI / wheelTopics.length)));
                 const normalizedAngle = angle % 360;
                 const labelRotation = normalizedAngle > 90 && normalizedAngle < 270 ? -90 : 90;
                 return (
                   <span key={topic} aria-hidden="true" className="absolute inset-0" style={{ transform: `rotate(${angle}deg)` }}>
                     <span
-                      className={`absolute left-1/2 top-[8%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow`}
+                      className={`absolute left-1/2 top-[13%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow`}
                       style={{ width: `${labelWidth}%`, transform: `rotate(${labelRotation}deg)`, overflowWrap: "anywhere" }}
                     >
                       {topic}
