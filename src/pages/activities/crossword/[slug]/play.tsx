@@ -97,10 +97,8 @@ export default function PlayCrosswordPage() {
   const router = useRouter();
   const { user } = useAuth();
   const isStudent = user?.roles.includes("STUDENT") ?? false;
-  const isTeacher = user?.roles.includes("TEACHER") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher/activities" : user.roles.includes("ADMIN") ? "/admin/activities" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
-
   const [activity, setActivity] = useState<EditableCrosswordActivity | null>(null);
   const [grid, setGrid] = useState<CrosswordGrid>([]);
   const [clues, setClues] = useState<CrosswordClue[]>([]);
@@ -226,7 +224,7 @@ export default function PlayCrosswordPage() {
             <>
               {phase === "ready" && (
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
-                  <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/[0.04] p-6 shadow-sm sm:p-8">
+                  <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-8">
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} aria-hidden="true" /></div>
                     <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.prepared")}</h2>
                     <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.crosswordInstruction")}</p>
@@ -251,7 +249,7 @@ export default function PlayCrosswordPage() {
               {phase === "playing" && <CrosswordGame key={gameKey} grid={grid} clues={clues}  onComplete={handleComplete} canAutoFill={!isStudent} />}
 
               {phase === "finished" && !isStudent && (
-                <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/[0.04] p-6 shadow-sm sm:p-8">
+                <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-8">
                   <h2 className="text-xl font-bold text-dark">{t("activities.play.previewDone")}</h2>
                   <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.previewDoneText")}</p>
                   <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("activities.play.crossword.tryAgain")}</button>
