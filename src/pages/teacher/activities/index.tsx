@@ -449,11 +449,25 @@ export default function TeacherActivitiesPage() {
             {result.items.map((activity, index) => (
               <article
                 key={activity.slug}
-                className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
+                className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5"
               >
-                <div className="mb-4 flex items-start gap-4">
-                  <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? getActivityName(activity, t)} className="w-[60%] max-w-72 shrink-0" loading={index === 0 ? "eager" : "lazy"} />
-                  <div className="flex min-w-0 flex-col gap-2 pt-1 text-xs text-muted">
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(140px,1fr)]">
+                  <div className="min-w-0 overflow-hidden rounded-xl bg-background">
+                    <ActivityCoverImage
+                      type={activity.type}
+                      coverImageUrl={activity.coverImageUrl}
+                      altText={activity.coverAltText ?? getActivityName(activity, t)}
+                      className="aspect-[16/9] w-full rounded-xl bg-background"
+                      loading={index === 0 ? "eager" : "lazy"}
+                    />
+                  </div>
+                  <aside className="flex min-w-0 flex-wrap content-start gap-x-4 gap-y-2 text-xs text-muted lg:flex-col lg:gap-3 lg:pt-1">
+                    <span className="inline-flex w-fit items-center rounded-full border border-border bg-background px-2.5 py-1 font-semibold text-dark">
+                      {getActivityTypeLabel(activity.type, t)}
+                    </span>
+                    <span>
+                      {t("activities.teacher.createdAt", { date: formatDate(activity.createdAt, locale, t) })}
+                    </span>
                     {activity.latestVersion && (
                       <span>
                         {t("activities.difficulty")}{" "}
@@ -462,42 +476,29 @@ export default function TeacherActivitiesPage() {
                         </strong>
                       </span>
                     )}
-                    
-                    <span>{t("activities.teacher.createdAt", { date: formatDate(activity.createdAt, locale, t) })}</span>
-                  </div>
+                    <span
+                      className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${getStatusClass(activity)}`}
+                    >
+                      {getStatusLabel(activity, t)}
+                    </span>
+                  </aside>
                 </div>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                      {getActivityTypeLabel(activity.type, t)}
-                    </p>
-
-                    <h2 className="mt-2 wrap-break-word text-lg font-semibold text-dark">
-                      {getActivityName(activity, t)}
-                    </h2>
-
-                    {activity.latestVersion?.description && (
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">
-                        {activity.latestVersion.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <span
-                    className={`inline-flex w-fit shrink-0 items-center rounded-full border px-3 py-1 text-xs font-semibold ${getStatusClass(activity)}`}
-                  >
-                    {getStatusLabel(activity, t)}
-                  </span>
-                </div>
-
-                {activity.latestVersion?.status === "REJECTED" &&
-                  activity.latestVersion.revision > 0 && (
-                    <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-800">
-                      {t("activities.rejectedNotice")}
+                <div className="mt-4 flex flex-col px-1">
+                  <h2 className="wrap-break-word text-lg font-semibold text-dark">
+                    {getActivityName(activity, t)}
+                  </h2>
+                  {activity.latestVersion?.description && (
+                    <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">
+                      {activity.latestVersion.description}
                     </p>
                   )}
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  {activity.latestVersion?.status === "REJECTED" &&
+                    activity.latestVersion.revision > 0 && (
+                      <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-800">
+                        {t("activities.rejectedNotice")}
+                      </p>
+                    )}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 pb-1">
                   <span className="text-xs text-muted">
                     {activity.executionCount}{" "}
                     {activity.executionCount === 1 ? t("activities.executionOne") : t("activities.executionMany")}
@@ -589,6 +590,8 @@ export default function TeacherActivitiesPage() {
                       <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </div>
+                </div>
+
                 </div>
               </article>
             ))}
