@@ -9,12 +9,27 @@ import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import api from "@/lib/api";
-import { dragDropActivityService, type DragDropAttemptResult, type DragDropRankingEntry, type DragDropAnswer } from "@/modules/activities/services/dragDropActivityService";
+import {
+  dragDropActivityService,
+  type DragDropAttemptResult,
+  type DragDropRankingEntry,
+  type DragDropAnswer,
+} from "@/modules/activities/services/dragDropActivityService";
 import { useTranslation } from "@/hooks/useTranslation";
 
-interface WordItem { id: string; text: string; }
-interface BlankItem { id: string; expectedWordId?: string; }
-interface SentenceItem { id: string; text: string; blanks: BlankItem[]; }
+interface WordItem {
+  id: string;
+  text: string;
+}
+interface BlankItem {
+  id: string;
+  expectedWordId?: string;
+}
+interface SentenceItem {
+  id: string;
+  text: string;
+  blanks: BlankItem[];
+}
 interface ActivityResponse {
   success: true;
   data: {
@@ -24,7 +39,7 @@ interface ActivityResponse {
     version: {
       name: string;
       description: string | null;
-      
+
       content: { words: WordItem[]; sentences: SentenceItem[] };
     };
   };
@@ -41,15 +56,43 @@ function shuffle<T>(items: T[]): T[] {
 }
 function getErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { error?: { message?: string }; message?: string } | undefined;
+    const data = error.response?.data as
+      | { error?: { message?: string }; message?: string }
+      | undefined;
     return data?.error?.message ?? data?.message ?? fallback;
   }
   return fallback;
 }
-function RankingList({ ranking }: Readonly<{ ranking: DragDropRankingEntry[] }>) {
+function RankingList({
+  ranking,
+}: Readonly<{ ranking: DragDropRankingEntry[] }>) {
   const { t } = useTranslation();
-  if (ranking.length === 0) return <p className="mt-3 text-sm text-muted">{t("play.noRanking")}</p>;
-  return <ol className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border">{ranking.slice(0, 5).map((entry) => <li key={`${entry.position}-${entry.createdAt}`} className="flex items-center justify-between gap-3 px-3 py-3"><div className="flex min-w-0 items-center gap-3"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-dark">{entry.position}</span><div className="min-w-0"><p className="truncate text-sm font-semibold text-dark">{entry.studentName}</p></div></div><span className="shrink-0 text-sm font-bold text-dark">{entry.score} pts</span></li>)}</ol>;
+  if (ranking.length === 0)
+    return <p className="mt-3 text-sm text-muted">{t("play.noRanking")}</p>;
+  return (
+    <ol className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border">
+      {ranking.slice(0, 5).map((entry) => (
+        <li
+          key={`${entry.position}-${entry.createdAt}`}
+          className="flex items-center justify-between gap-3 px-3 py-3"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-dark">
+              {entry.position}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-dark">
+                {entry.studentName}
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 text-sm font-bold text-dark">
+            {entry.score} pts
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export default function SentenceCompletionPlayPage() {
@@ -57,10 +100,18 @@ export default function SentenceCompletionPlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const isStudent = user?.roles.includes("STUDENT") ?? false;
-  const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher/activities" : user.roles.includes("ADMIN") ? "/admin/activities" : "/student/activities";
+  const backHref = !user
+    ? "/"
+    : user.roles.includes("TEACHER")
+      ? "/teacher"
+      : user.roles.includes("ADMIN")
+        ? "/admin"
+        : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
-  const [activity, setActivity] = useState<ActivityResponse["data"] | null>(null);
+  const [activity, setActivity] = useState<ActivityResponse["data"] | null>(
+    null,
+  );
   const [words, setWords] = useState<WordItem[]>([]);
   const [phase, setPhase] = useState<Phase>("ready");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -76,17 +127,38 @@ export default function SentenceCompletionPlayPage() {
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const assignedWords = useMemo(() => new Set(Object.values(answers)), [answers]);
-  const blanks = useMemo(() => activity?.version.content.sentences.flatMap((sentence) => sentence.blanks) ?? [], [activity]);
+  const assignedWords = useMemo(
+    () => new Set(Object.values(answers)),
+    [answers],
+  );
+  const blanks = useMemo(
+    () =>
+      activity?.version.content.sentences.flatMap(
+        (sentence) => sentence.blanks,
+      ) ?? [],
+    [activity],
+  );
 
-  const loadRanking = useCallback(async (activitySlug: string) => {
-    if (!isStudent) return;
-    setRankingLoading(true);
-    setRankingError("");
-    try { setRanking(await dragDropActivityService.getRanking(activitySlug, "sentence-completion")); }
-    catch (loadError: unknown) { setRankingError(getErrorMessage(loadError, t("play.loadingRanking"))); }
-    finally { setRankingLoading(false); }
-  }, [isStudent, t]);
+  const loadRanking = useCallback(
+    async (activitySlug: string) => {
+      if (!isStudent) return;
+      setRankingLoading(true);
+      setRankingError("");
+      try {
+        setRanking(
+          await dragDropActivityService.getRanking(
+            activitySlug,
+            "sentence-completion",
+          ),
+        );
+      } catch (loadError: unknown) {
+        setRankingError(getErrorMessage(loadError, t("play.loadingRanking")));
+      } finally {
+        setRankingLoading(false);
+      }
+    },
+    [isStudent, t],
+  );
 
   useEffect(() => {
     if (!router.isReady || !slug) return;
@@ -94,55 +166,89 @@ export default function SentenceCompletionPlayPage() {
     void (async () => {
       try {
         const loaded = user
-          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          ? (
+              await api.get<ActivityResponse>(
+                `/activities/${encodeURIComponent(slug)}`,
+              )
+            ).data.data
+          : await (
+              await import("@/modules/activities/services/getPublicActivityExecutionService")
+            ).getPublicActivityExecutionService.execute<
+              ActivityResponse["data"]
+            >(slug);
         if (!active) return;
-        if (loaded.type !== "sentence_completion") throw new Error(t("activities.play.sentenceCompletion.typeError"));
+        if (loaded.type !== "sentence_completion")
+          throw new Error(t("activities.play.sentenceCompletion.typeError"));
         setActivity(loaded);
         setWords(shuffle(loaded.version.content.words));
         if (isStudent) void loadRanking(loaded.slug);
       } catch (loadError: unknown) {
-        if (active) setError(getErrorMessage(loadError, t("activities.play.sentenceCompletion.loadError")));
+        if (active)
+          setError(
+            getErrorMessage(
+              loadError,
+              t("activities.play.sentenceCompletion.loadError"),
+            ),
+          );
       } finally {
         if (active) setLoading(false);
       }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [isStudent, loadRanking, router.isReady, slug, user, t]);
 
-
-  const finishActivity = useCallback(async (finalAnswers: Record<string, string>) => {
-    if (phase !== "playing" || !activity || submitting) return;
-    setPhase("finished");
-    setSubmitError("");
-    if (!isStudent) return;
-    setSubmitting(true);
-    try {
-      const answersToSubmit: DragDropAnswer[] = Object.entries(finalAnswers).map(([itemId, selectedId]) => ({ itemId, selectedId }));
-      const submitted = await dragDropActivityService.submit(activity.slug, "sentence-completion", answersToSubmit, attemptToken);
-      setResult(submitted);
-      setRanking(submitted.ranking);
-      if (submitted.attempt.totalItems > 0 && submitted.attempt.correctCount === submitted.attempt.totalItems) {
-        playActivitySound("applause");
-      } else if (submitted.attempt.correctCount > 0) {
-        playActivitySound("success");
-      } else {
-        playActivitySound("error");
+  const finishActivity = useCallback(
+    async (finalAnswers: Record<string, string>) => {
+      if (phase !== "playing" || !activity || submitting) return;
+      setPhase("finished");
+      setSubmitError("");
+      if (!isStudent) return;
+      setSubmitting(true);
+      try {
+        const answersToSubmit: DragDropAnswer[] = Object.entries(
+          finalAnswers,
+        ).map(([itemId, selectedId]) => ({ itemId, selectedId }));
+        const submitted = await dragDropActivityService.submit(
+          activity.slug,
+          "sentence-completion",
+          answersToSubmit,
+          attemptToken,
+        );
+        setResult(submitted);
+        setRanking(submitted.ranking);
+        if (
+          submitted.attempt.totalItems > 0 &&
+          submitted.attempt.correctCount === submitted.attempt.totalItems
+        ) {
+          playActivitySound("applause");
+        } else if (submitted.attempt.correctCount > 0) {
+          playActivitySound("success");
+        } else {
+          playActivitySound("error");
+        }
+      } catch (submitFailure: unknown) {
+        setSubmitError(
+          getErrorMessage(
+            submitFailure,
+            t("activities.play.sentenceCompletion.submitError"),
+          ),
+        );
+      } finally {
+        setSubmitting(false);
       }
-    } catch (submitFailure: unknown) {
-      setSubmitError(getErrorMessage(submitFailure, t("activities.play.sentenceCompletion.submitError")));
-    } finally {
-      setSubmitting(false);
-    }
-  }, [activity, attemptToken, isStudent, phase, submitting, t]);
-
+    },
+    [activity, attemptToken, isStudent, phase, submitting, t],
+  );
 
   function assign(blankId: string, wordId: string): void {
     if (phase !== "playing") return;
     setAnswers((previous) => {
       const next = { ...previous };
       for (const [assignedBlankId, assignedWordId] of Object.entries(next)) {
-        if (assignedBlankId === blankId || assignedWordId === wordId) delete next[assignedBlankId];
+        if (assignedBlankId === blankId || assignedWordId === wordId)
+          delete next[assignedBlankId];
       }
       next[blankId] = wordId;
       return next;
@@ -163,7 +269,8 @@ export default function SentenceCompletionPlayPage() {
     const segments = sentence.text.split(/(\{\{[^{}]+\}\})/g);
     return segments.map((segment, index) => {
       const match = /^\{\{([^{}]+)\}\}$/.exec(segment);
-      if (!match) return <span key={`${sentence.id}-text-${index}`}>{segment}</span>;
+      if (!match)
+        return <span key={`${sentence.id}-text-${index}`}>{segment}</span>;
       const blankId = match[1];
       const assignedWordId = answers[blankId] ?? "";
       const assignedWord = words.find((word) => word.id === assignedWordId);
@@ -172,33 +279,365 @@ export default function SentenceCompletionPlayPage() {
           key={`${sentence.id}-blank-${blankId}`}
           type="button"
           onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => { event.preventDefault(); const wordId = draggedWordId || selectedWordId; if (wordId) assign(blankId, wordId); setDraggedWordId(""); }}
-          onClick={() => { if (selectedWordId) assign(blankId, selectedWordId); else if (assignedWordId) setAnswers((previous) => { const next = { ...previous }; delete next[blankId]; return next; }); }}
-          aria-label={t("activities.play.sentenceCompletion.blankLabel", { index: index + 1, value: assignedWord?.text ?? t("activities.play.sentenceCompletion.emptyBlank") })}
+          onDrop={(event) => {
+            event.preventDefault();
+            const wordId = draggedWordId || selectedWordId;
+            if (wordId) assign(blankId, wordId);
+            setDraggedWordId("");
+          }}
+          onClick={() => {
+            if (selectedWordId) assign(blankId, selectedWordId);
+            else if (assignedWordId)
+              setAnswers((previous) => {
+                const next = { ...previous };
+                delete next[blankId];
+                return next;
+              });
+          }}
+          aria-label={t("activities.play.sentenceCompletion.blankLabel", {
+            index: index + 1,
+            value:
+              assignedWord?.text ??
+              t("activities.play.sentenceCompletion.emptyBlank"),
+          })}
           className={`mx-1 inline-flex min-h-10 min-w-28 items-center justify-center rounded-lg border-2 border-dashed px-3 py-1 align-middle text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${assignedWord ? "border-primary bg-primary/10 text-dark" : "border-border bg-background text-muted"}`}
         >
-          {assignedWord?.text ?? t("activities.play.sentenceCompletion.dropHere")}
+          {assignedWord?.text ??
+            t("activities.play.sentenceCompletion.dropHere")}
         </button>
       );
     });
   }
 
   return (
-    <PublicActivityLayout immersive title={activity?.version.name ?? t("activities.play.sentenceCompletion.title")} description={activity?.version.description ?? t("activities.play.sentenceCompletion.description")} titleActions={<div className="flex shrink-0 items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><ArrowLeft size={16} aria-hidden="true" />{backLabel}</Link></div>}>
-      {loading ? <div role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">{t("play.loading")}</div> : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p> : activity ? (
+    <PublicActivityLayout
+      immersive
+      title={
+        activity?.version.name ?? t("activities.play.sentenceCompletion.title")
+      }
+      description={
+        activity?.version.description ??
+        t("activities.play.sentenceCompletion.description")
+      }
+      titleActions={
+        <div className="flex shrink-0 items-center gap-2">
+          <ActivitySoundToggle />
+          <Link
+            href={backHref}
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            {backLabel}
+          </Link>
+        </div>
+      }
+    >
+      {loading ? (
+        <div
+          role="status"
+          className="rounded-xl bg-surface p-6 text-sm text-muted"
+        >
+          {t("play.loading")}
+        </div>
+      ) : error ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {error}
+        </p>
+      ) : activity ? (
         <div className="space-y-5">
-          {phase === "ready" && <div className={isStudent ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]" : ""}>
-            <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 shadow-sm sm:p-8"><div className="flex size-12 items-center justify-center rounded-2xl bg-amber-200/70 text-amber-900"><Play size={24} aria-hidden="true" /></div><h2 className="mt-4 text-xl font-bold text-dark">{t("play.ready")}</h2><p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.sentenceCompletion.instructions")}</p><div className="mt-5 grid gap-3 rounded-xl bg-background p-4 sm:grid-cols-2"><div><p className="text-sm text-muted">{t("activities.play.sentenceCompletion.sentences")}</p><p className="mt-1 font-semibold text-dark">{activity.version.content.sentences.length}</p></div></div><button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>{!isStudent && <p className="mt-3 text-xs text-muted">{t("play.teacherTestNotice")}</p>}</section>
-            {isStudent && <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/[0.04] p-6 shadow-sm"><div className="flex items-center gap-2"><Trophy size={20} className="text-violet-700" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.ranking")}</h2></div><p className="mt-1 text-sm text-muted">{t("activities.play.sentenceCompletion.rankingHint")}</p>{rankingLoading ? <p role="status" className="mt-4 text-sm text-muted">{t("play.loadingRanking")}</p> : rankingError ? <div><p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p><button type="button" onClick={() => void loadRanking(activity.slug)} className="mt-3 min-h-9 rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm font-semibold text-violet-900">{t("play.retry")}</button></div> : <RankingList ranking={ranking} />}</section>}
-          </div>}
-          {phase === "playing" && <div className="space-y-5">
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"><div><p className="text-sm text-muted">{t("play.filledBlanks")}</p><p className="text-lg font-bold text-dark">{Object.keys(answers).length} / {blanks.length}</p></div><button type="button" onClick={() => void finishActivity(answers)} disabled={submitting} className="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>{t("play.finishAndCorrect")}</button></section>
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start"><section className="order-1 rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-6 lg:order-2 lg:sticky lg:top-5"><h2 className="text-lg font-bold text-dark">{t("activities.play.sentenceCompletion.wordBank")}</h2><p className="mt-1 text-sm text-muted">{t("activities.play.sentenceCompletion.wordBankHint")}</p><div className="mt-4 flex flex-col gap-2">{words.filter((word) => !assignedWords.has(word.id)).map((word) => <button key={word.id} type="button" draggable onDragStart={() => setDraggedWordId(word.id)} onClick={() => setSelectedWordId((current) => current === word.id ? "" : word.id)} aria-pressed={selectedWordId === word.id} className={`min-h-11 w-full rounded-xl border px-4 py-2 text-left text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedWordId === word.id ? "border-amber-500 bg-amber-200 text-amber-950 ring-2 ring-amber-300" : "border-amber-200 bg-white text-dark hover:border-amber-400"}`}>{word.text}</button>)}</div></section>
-            <section className="order-2 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 sm:p-6 lg:order-1"><h2 className="text-lg font-bold text-dark">{t("activities.play.sentenceCompletion.sentences")}</h2><div className="mt-4 space-y-4">{activity.version.content.sentences.map((sentence, index) => <article key={sentence.id} className="rounded-xl border border-border bg-background p-4 sm:p-5"><h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{t("activities.play.sentenceCompletion.sentenceNumber", { index: index + 1 })}</h3><p className="whitespace-pre-wrap text-base leading-9 text-dark">{renderSentence(sentence)}</p></article>)}</div></section>
+          {phase === "ready" && (
+            <div
+              className={
+                isStudent
+                  ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]"
+                  : ""
+              }
+            >
+              <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 shadow-sm sm:p-8">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-amber-200/70 text-amber-900">
+                  <Play size={24} aria-hidden="true" />
+                </div>
+                <h2 className="mt-4 text-xl font-bold text-dark">
+                  {t("play.ready")}
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {t("activities.play.sentenceCompletion.instructions")}
+                </p>
+                <div className="mt-5 grid gap-3 rounded-xl bg-background p-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-sm text-muted">
+                      {t("activities.play.sentenceCompletion.sentences")}
+                    </p>
+                    <p className="mt-1 font-semibold text-dark">
+                      {activity.version.content.sentences.length}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={start}
+                  className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  style={{ color: "var(--primary-foreground)" }}
+                >
+                  <Play size={18} aria-hidden="true" />
+                  {isStudent ? t("play.start") : t("play.test")}
+                </button>
+                {!isStudent && (
+                  <p className="mt-3 text-xs text-muted">
+                    {t("play.teacherTestNotice")}
+                  </p>
+                )}
+              </section>
+              {isStudent && (
+                <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <Trophy
+                      size={20}
+                      className="text-violet-700"
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-lg font-bold text-dark">
+                      {t("play.ranking")}
+                    </h2>
+                  </div>
+                  <p className="mt-1 text-sm text-muted">
+                    {t("activities.play.sentenceCompletion.rankingHint")}
+                  </p>
+                  {rankingLoading ? (
+                    <p role="status" className="mt-4 text-sm text-muted">
+                      {t("play.loadingRanking")}
+                    </p>
+                  ) : rankingError ? (
+                    <div>
+                      <p role="alert" className="mt-4 text-sm text-amber-800">
+                        {rankingError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void loadRanking(activity.slug)}
+                        className="mt-3 min-h-9 rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm font-semibold text-violet-900"
+                      >
+                        {t("play.retry")}
+                      </button>
+                    </div>
+                  ) : (
+                    <RankingList ranking={ranking} />
+                  )}
+                </section>
+              )}
             </div>
-          </div>}
-          {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7"><ConfettiCelebration active={isStudent && result !== null && result.attempt.totalItems > 0 && result.attempt.correctCount === result.attempt.totalItems} />
-                      <h2 className="text-xl font-bold text-dark">{isStudent ? t("play.result") : t("play.previewFinished")}</h2>{submitting ? <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={18} className="animate-spin" aria-hidden="true" />{t("play.correcting")}</p> : result ? <><p className="mt-3 text-3xl font-bold text-dark">{result.attempt.score}/100 {t("play.scoreSuffix")}</p><p className="mt-2 text-sm text-muted">{t("activities.play.sentenceCompletion.correctCount", { correct: result.attempt.correctCount, total: result.attempt.totalItems })}</p><div className="mt-5 space-y-2"><h3 className="text-sm font-bold text-dark">{t("activities.play.sentenceCompletion.corrections")}</h3>{result.attempt.corrections.map((correction, index) => { const selectedWord = correction.selectedId ? words.find((word) => word.id === correction.selectedId) : undefined; const expectedWord = words.find((word) => word.id === correction.expectedId); return <div key={correction.itemId} className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[auto_1fr_1fr] sm:items-center"><span className={`text-sm font-bold ${correction.isCorrect ? "text-emerald-700" : "text-red-700"}`}>{t("activities.play.sentenceCompletion.blankResult", { index: index + 1, status: correction.isCorrect ? t("play.correct") : t("play.incorrect") })}</span><div><p className="text-xs text-muted">{t("play.yourAnswer")}</p><p className="text-sm font-semibold text-dark">{selectedWord?.text ?? t("activities.play.sentenceCompletion.notFilled")}</p></div><div><p className="text-xs text-muted">{t("play.correctAnswer")}</p><p className="text-sm font-semibold text-dark">{expectedWord?.text ?? t("activities.play.sentenceCompletion.unavailable")}</p></div></div>; })}</div><div className="mt-6 flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h3 className="text-lg font-bold text-dark">{t("play.rankingUpdated")}</h3></div><RankingList ranking={result.ranking} /><p className="mt-4 rounded-xl bg-background p-4 text-sm text-muted">{result.isInRanking ? t("play.rankingSuccess") : t("play.rankingMiss")}</p></> : <p className="mt-3 text-sm text-muted">{submitError || t("play.previewFinished")}</p>}{submitError && <p role="alert" className="mt-3 text-sm text-red-600">{submitError}</p>}<button type="button" onClick={start} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{isStudent ? t("play.retry") : t("play.testAgain")}</button></section>}
+          )}
+          {phase === "playing" && (
+            <div className="space-y-5">
+              <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+                <div>
+                  <p className="text-sm text-muted">{t("play.filledBlanks")}</p>
+                  <p className="text-lg font-bold text-dark">
+                    {Object.keys(answers).length} / {blanks.length}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void finishActivity(answers)}
+                  disabled={submitting}
+                  className="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  style={{ color: "var(--primary-foreground)" }}
+                >
+                  {t("play.finishAndCorrect")}
+                </button>
+              </section>
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+                <section className="order-1 rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-6 lg:order-2 lg:sticky lg:top-5">
+                  <h2 className="text-lg font-bold text-dark">
+                    {t("activities.play.sentenceCompletion.wordBank")}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">
+                    {t("activities.play.sentenceCompletion.wordBankHint")}
+                  </p>
+                  <div className="mt-4 flex flex-col gap-2">
+                    {words
+                      .filter((word) => !assignedWords.has(word.id))
+                      .map((word) => (
+                        <button
+                          key={word.id}
+                          type="button"
+                          draggable
+                          onDragStart={() => setDraggedWordId(word.id)}
+                          onClick={() =>
+                            setSelectedWordId((current) =>
+                              current === word.id ? "" : word.id,
+                            )
+                          }
+                          aria-pressed={selectedWordId === word.id}
+                          className={`min-h-11 w-full rounded-xl border px-4 py-2 text-left text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedWordId === word.id ? "border-amber-500 bg-amber-200 text-amber-950 ring-2 ring-amber-300" : "border-amber-200 bg-white text-dark hover:border-amber-400"}`}
+                        >
+                          {word.text}
+                        </button>
+                      ))}
+                  </div>
+                </section>
+                <section className="order-2 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 sm:p-6 lg:order-1">
+                  <h2 className="text-lg font-bold text-dark">
+                    {t("activities.play.sentenceCompletion.sentences")}
+                  </h2>
+                  <div className="mt-4 space-y-4">
+                    {activity.version.content.sentences.map(
+                      (sentence, index) => (
+                        <article
+                          key={sentence.id}
+                          className="rounded-xl border border-border bg-background p-4 sm:p-5"
+                        >
+                          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
+                            {t(
+                              "activities.play.sentenceCompletion.sentenceNumber",
+                              { index: index + 1 },
+                            )}
+                          </h3>
+                          <p className="whitespace-pre-wrap text-base leading-9 text-dark">
+                            {renderSentence(sentence)}
+                          </p>
+                        </article>
+                      ),
+                    )}
+                  </div>
+                </section>
+              </div>
+            </div>
+          )}
+          {phase === "finished" && (
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
+              <ConfettiCelebration
+                active={
+                  isStudent &&
+                  result !== null &&
+                  result.attempt.totalItems > 0 &&
+                  result.attempt.correctCount === result.attempt.totalItems
+                }
+              />
+              <h2 className="text-xl font-bold text-dark">
+                {isStudent ? t("play.result") : t("play.previewFinished")}
+              </h2>
+              {submitting ? (
+                <p
+                  role="status"
+                  className="mt-3 flex items-center gap-2 text-sm text-muted"
+                >
+                  <LoaderCircle
+                    size={18}
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
+                  {t("play.correcting")}
+                </p>
+              ) : result ? (
+                <>
+                  <p className="mt-3 text-3xl font-bold text-dark">
+                    {result.attempt.score}/100 {t("play.scoreSuffix")}
+                  </p>
+                  <p className="mt-2 text-sm text-muted">
+                    {t("activities.play.sentenceCompletion.correctCount", {
+                      correct: result.attempt.correctCount,
+                      total: result.attempt.totalItems,
+                    })}
+                  </p>
+                  <div className="mt-5 space-y-2">
+                    <h3 className="text-sm font-bold text-dark">
+                      {t("activities.play.sentenceCompletion.corrections")}
+                    </h3>
+                    {result.attempt.corrections.map((correction, index) => {
+                      const selectedWord = correction.selectedId
+                        ? words.find(
+                            (word) => word.id === correction.selectedId,
+                          )
+                        : undefined;
+                      const expectedWord = words.find(
+                        (word) => word.id === correction.expectedId,
+                      );
+                      return (
+                        <div
+                          key={correction.itemId}
+                          className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[auto_1fr_1fr] sm:items-center"
+                        >
+                          <span
+                            className={`text-sm font-bold ${correction.isCorrect ? "text-emerald-700" : "text-red-700"}`}
+                          >
+                            {t(
+                              "activities.play.sentenceCompletion.blankResult",
+                              {
+                                index: index + 1,
+                                status: correction.isCorrect
+                                  ? t("play.correct")
+                                  : t("play.incorrect"),
+                              },
+                            )}
+                          </span>
+                          <div>
+                            <p className="text-xs text-muted">
+                              {t("play.yourAnswer")}
+                            </p>
+                            <p className="text-sm font-semibold text-dark">
+                              {selectedWord?.text ??
+                                t(
+                                  "activities.play.sentenceCompletion.notFilled",
+                                )}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted">
+                              {t("play.correctAnswer")}
+                            </p>
+                            <p className="text-sm font-semibold text-dark">
+                              {expectedWord?.text ??
+                                t(
+                                  "activities.play.sentenceCompletion.unavailable",
+                                )}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-6 flex items-center gap-2">
+                    <Trophy
+                      size={20}
+                      className="text-primary"
+                      aria-hidden="true"
+                    />
+                    <h3 className="text-lg font-bold text-dark">
+                      {t("play.rankingUpdated")}
+                    </h3>
+                  </div>
+                  <RankingList ranking={result.ranking} />
+                  <p className="mt-4 rounded-xl bg-background p-4 text-sm text-muted">
+                    {result.isInRanking
+                      ? t("play.rankingSuccess")
+                      : t("play.rankingMiss")}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-3 text-sm text-muted">
+                  {submitError || t("play.previewFinished")}
+                </p>
+              )}
+              {submitError && (
+                <p role="alert" className="mt-3 text-sm text-red-600">
+                  {submitError}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={start}
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white"
+                style={{ color: "var(--primary-foreground)" }}
+              >
+                <Play size={17} aria-hidden="true" />
+                {isStudent ? t("play.retry") : t("play.testAgain")}
+              </button>
+            </section>
+          )}
         </div>
       ) : null}
     </PublicActivityLayout>
