@@ -135,7 +135,7 @@ export function NotebookAttachmentImage({
             unoptimized
             loading="lazy"
             sizes="(max-width: 768px) 90vw, 40vw"
-            className="object-contain"
+            className="object-contain" quality={95}
           />
         </div>
       </div>
