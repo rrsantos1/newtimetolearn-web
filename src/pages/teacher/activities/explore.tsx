@@ -65,7 +65,7 @@ function formatDate(value: string): string {
 
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
   }).format(date);
 }
@@ -281,49 +281,48 @@ export default function ExploreActivitiesPage() {
             {result.items.map((activity) => (
               <article
                 key={activity.slug}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg"
+                className="group h-full overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg sm:p-5"
               >
-                <div className="relative w-full overflow-hidden bg-background">
-                  <ActivityCoverImage
-                    type={activity.type}
-                    coverImageUrl={activity.coverImageUrl}
-                    altText={activity.coverAltText ?? getActivityName(activity)}
-                    className="aspect-16/10 rounded-none bg-background transition duration-300 group-hover:scale-[1.02]"
-                  />
-                  <span className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/70 bg-white/95 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
-                    {activityTypeLabels[activity.type] ?? activity.type}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(140px,1fr)]">
+                  <div className="min-w-0 overflow-hidden rounded-xl bg-background">
+                    <ActivityCoverImage
+                      type={activity.type}
+                      coverImageUrl={activity.coverImageUrl}
+                      altText={activity.coverAltText ?? getActivityName(activity)}
+                      className="aspect-[16/9] w-full rounded-xl bg-background transition duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <aside className="flex min-w-0 flex-wrap content-start gap-x-4 gap-y-2 text-xs text-muted lg:flex-col lg:gap-3 lg:pt-1">
+                    <span className="inline-flex w-fit items-center rounded-full border border-border bg-background px-2.5 py-1 font-semibold text-dark">
+                      {activityTypeLabels[activity.type] ?? activity.type}
+                    </span>
+                    <span>
+                      {t("teacherExplore.published")} em{" "}
+                      <strong className="font-semibold text-dark">{formatDate(activity.createdAt)}</strong>
+                    </span>
+                    {activity.latestVersion && (
+                      <span>
+                        Dificuldade:{" "}
+                        <strong className="font-semibold text-dark">
+                          {difficultyLabels[activity.latestVersion.difficulty]}
+                        </strong>
+                      </span>
+                    )}
+                    <span className="inline-flex w-fit items-center rounded-full border border-green-200 bg-green-50 px-2.5 py-1 font-semibold text-green-800">
                       {t("teacherExplore.published")}
                     </span>
-                    <span className="text-xs text-muted">
-                      {t("teacherExplore.published")} em {formatDate(activity.createdAt)}
-                    </span>
-                  </div>
-                  {activity.latestVersion && (
-                    <p className="mt-3 text-xs text-muted">
-                      Dificuldade:{" "}
-                      <strong className="font-semibold text-dark">
-                        {difficultyLabels[activity.latestVersion.difficulty]}
-                      </strong>
-                    </p>
-                  )}
-
-                  <h2 className="mt-2 wrap-break-word text-lg font-semibold text-dark">
+                  </aside>
+                </div>
+                <div className="mt-4 flex flex-col px-1">
+                  <h2 className="wrap-break-word text-lg font-semibold text-dark">
                     {getActivityName(activity)}
                   </h2>
-
                   {activity.latestVersion?.description && (
                     <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">
                       {activity.latestVersion.description}
                     </p>
                   )}
-                </div>
-
-                <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 pb-1">
                   <span className="text-xs text-muted">
                     {activity.executionCount}{" "}
                     {activity.executionCount === 1 ? t("teacherExplore.executionSingular") : t("teacherExplore.executionPlural")}
@@ -430,6 +429,7 @@ export default function ExploreActivitiesPage() {
                   )}
                   </div>
                 </div>
+
               </article>
             ))}
           </section>
