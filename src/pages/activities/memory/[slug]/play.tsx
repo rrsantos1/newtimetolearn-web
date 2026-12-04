@@ -111,6 +111,20 @@ export default function MemoryGamePage() {
     { id: `${pair.id}-second`, pairId: pair.id, item: pair.second },
   ])) : [], [activity]);
 
+  useEffect(() => {
+    if (!activity || typeof window === "undefined") return;
+
+    const imageUrls = cards
+      .filter((card): card is Card & { item: Extract<MemoryItemValue, { type: "image" }> } => card.item.type === "image")
+      .map((card) => imageUrl(card.item))
+      .filter((url): url is string => Boolean(url));
+
+    imageUrls.forEach((url) => {
+      const preloadedImage = new window.Image();
+      preloadedImage.src = url;
+    });
+  }, [activity, cards]);
+
   const loadRanking = useCallback(async (activitySlug: string): Promise<void> => {
     setRankingLoading(true);
     setRankingError("");
@@ -199,7 +213,7 @@ export default function MemoryGamePage() {
 
     setWrongAttempts((current) => current + 1);
     playActivitySound("error");
-    window.setTimeout(() => setOpenIds([]), 900);
+    window.setTimeout(() => setOpenIds([]), 1800);
   }
 
   const visibleIds = new Set([...openIds, ...cards.filter((card) => matchedIds.includes(card.pairId)).map((card) => card.id)]);
