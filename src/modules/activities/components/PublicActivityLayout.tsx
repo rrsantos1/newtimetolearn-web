@@ -50,7 +50,7 @@ export function PublicActivityLayout({
                 {description}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 [&_a]:!border-white/30 [&_a]:!bg-white/10 [&_a]:!text-white [&_a:hover]:!bg-white/20 [&_button]:!border-white/30 [&_button]:!bg-white/10 [&_button]:!text-white [&_button:hover]:!bg-white/20">
+            <div className="flex shrink-0 items-center gap-2 [&_a]:border-white/30! [&_a]:bg-white/10! [&_a]:text-white! [&_a:hover]:bg-white/20! [&_button]:border-white/30! [&_button]:bg-white/10! [&_button]:text-white! [&_button:hover]:bg-white/20!">
               {titleActions}
               <Link
                 href="/login"

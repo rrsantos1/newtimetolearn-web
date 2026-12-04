@@ -174,7 +174,7 @@ export default function RoulettePlayPage() {
                 {t("activities.play.roulette.remainingTopics")}:{" "}
                 <strong className="text-dark">{remaining.length}</strong>
               </p>
-              <div className="relative mt-4 aspect-square w-full max-w-[720px]">
+              <div className="relative mt-4 aspect-square w-full max-w-180">
                 <div
                   aria-hidden="true"
                   className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow"
