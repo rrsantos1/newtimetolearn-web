@@ -19,7 +19,7 @@ export default function TeacherPage() {
       title={t("teacherHome.title")}
       description={t("teacherHome.description")}
     >
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {features.map(({ id, title, description, icon: Icon }) => {
           if (id === "activities") {
             return (
