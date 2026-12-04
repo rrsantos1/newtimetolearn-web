@@ -47,7 +47,7 @@ function ItemView({ item, emphasized = false }: Readonly<{ item: Item; emphasize
   const { t } = useTranslation();
   if (item.type === "text") return <span className={`wrap-break-word ${emphasized ? "text-xl font-extrabold tracking-wide text-orange-800 sm:text-2xl motion-safe:animate-pulse" : "text-base font-semibold text-dark"}`}>{item.value}</span>;
   const src = imageUrl(item);
-  return src ? <span className="relative block aspect-video w-full overflow-hidden rounded-lg"><Image src={src} alt={item.altText || t("activities.type.multipleChoice")} fill sizes="(max-width: 640px) 90vw, 40vw" className="object-contain" /></span> : <span className="text-sm text-muted">{t("activities.play.multipleChoice.imageUnavailable")}</span>;
+  return src ? <span className="relative block aspect-video w-full overflow-hidden rounded-lg"><Image src={src} alt={item.altText || t("activities.type.multipleChoice")} fill sizes="(max-width: 640px) 90vw, 40vw" className="object-contain" quality={95} /></span> : <span className="text-sm text-muted">{t("activities.play.multipleChoice.imageUnavailable")}</span>;
 }
 function Ranking({ entries }: Readonly<{ entries: DragDropRankingEntry[] }>) {
   const { t } = useTranslation();
