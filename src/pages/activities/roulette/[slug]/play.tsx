@@ -14,7 +14,7 @@ interface RouletteResponse {
   success: true;
   data: { slug: string; type: string; version: { name: string; description: string | null; content: { topics: string[] } } };
 }
-const COLORS = ["#facc15", "#111827", "#eab308", "#374151", "#f59e0b", "#1f2937", "#fde047", "#4b5563"];
+const COLORS = ["#FDE68A", "#BFDBFE", "#BBF7D0", "#FBCFE8", "#DDD6FE", "#FED7AA"];
 function getMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) { const data = error.response?.data as { error?: { message?: string } } | undefined; return data?.error?.message ?? fallback; }
   return fallback;
@@ -103,7 +103,7 @@ export default function RoulettePlayPage() {
                 return (
                   <span key={topic} aria-hidden="true" className="absolute inset-0" style={{ transform: `rotate(${angle}deg)` }}>
                     <span
-                      className={`absolute left-1/2 top-[13%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow`}
+                      className={`absolute left-1/2 top-[13%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-[#1F2937]`}
                       style={{ width: `${labelWidth}%`, transform: `rotate(${labelRotation}deg)`, overflowWrap: "anywhere" }}
                     >
                       {topic}
