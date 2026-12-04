@@ -448,7 +448,7 @@ export default function WordMatchingPlayPage() {
                                 : t("activities.play.wordMatching.empty"),
                             },
                           )}
-                          className={`flex min-h-28 flex-col justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedSourceId ? "border-orange-400 bg-orange-50 hover:bg-orange-100" : "border-border"}`}
+                          className={`flex min-h-28 flex-col justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedSourceId ? "border-orange-400 bg-orange-100 hover:bg-orange-200" : target.type === "text" ? "border-sky-300 bg-gradient-to-br from-cyan-100 via-sky-100 to-indigo-100 shadow-sm hover:border-indigo-400 hover:from-cyan-200 hover:via-sky-200 hover:to-indigo-200" : "border-border bg-surface"}`}
                         >
                           <span className="w-full">
                             <ItemView item={target} />
@@ -492,7 +492,7 @@ export default function WordMatchingPlayPage() {
                               setSelectedSourceId(selected ? "" : sourceId)
                             }
                             aria-pressed={selected}
-                            className={`min-h-14 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selected ? "border-orange-500 bg-orange-100 ring-2 ring-orange-300/60" : "border-orange-200 bg-white hover:border-orange-400"}`}
+                            className={`min-h-14 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selected ? "border-orange-500 bg-orange-200 ring-2 ring-orange-300/60" : source.type === "text" ? "border-amber-300 bg-gradient-to-br from-amber-100 via-orange-100 to-rose-100 shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200" : "border-orange-200 bg-white hover:border-orange-400"}`}
                           >
                             <ItemView item={source} />
                           </button>
