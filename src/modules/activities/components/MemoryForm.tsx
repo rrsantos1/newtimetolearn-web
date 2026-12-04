@@ -124,7 +124,7 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
             <div className="rounded-xl border border-border bg-surface p-3">
               {imageUrl ? (
                 <div className="relative mb-3 aspect-video overflow-hidden rounded-lg bg-background">
-                  <Image src={imageUrl} alt={value.altText || t("activity.form.selectedImagePreview")} fill sizes="(max-width: 768px) 100vw, 40vw" className="object-contain" />
+                  <Image src={imageUrl} alt={value.altText || t("activity.form.selectedImagePreview")} fill sizes="(max-width: 768px) 100vw, 40vw" className="object-contain" quality={95} />
                 </div>
               ) : (
                 <p className="mb-3 rounded-lg bg-background p-3 text-xs text-muted">{t("activity.form.configureImageBase")}</p>
