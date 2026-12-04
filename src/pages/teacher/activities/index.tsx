@@ -151,7 +151,7 @@ function formatDate(value: string, locale: string, t: (key: TranslationKey) => s
 
   return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
   }).format(date);
 }
@@ -592,6 +592,7 @@ export default function TeacherActivitiesPage() {
                   </div>
                 </div>
 
+                </div>
                 </div>
               </article>
             ))}
