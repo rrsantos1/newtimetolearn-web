@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { UserMinus, Users } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -66,6 +67,7 @@ export default function TeacherClassroomDetailPage() {
         <div className="space-y-6">
           {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           {notice && <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
+          <Link href={`/teacher/classrooms/${classroom.id}/notebook`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-white" style={{ color: "var(--primary-foreground)" }}>{t("notebook.teacher.title")}</Link>
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <h2 className="font-semibold text-dark">{t("classrooms.addStudent")}</h2>
             {available.length === 0 ? <p className="mt-3 text-sm text-muted">{t("classrooms.noAvailableStudents")}</p> : (

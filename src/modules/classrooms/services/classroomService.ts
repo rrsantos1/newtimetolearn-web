@@ -19,3 +19,8 @@ export async function addStudentToClassroom(classroomId: string, relationshipId:
 export async function removeStudentFromClassroom(classroomId: string, relationshipId: string): Promise<void> {
   await api.delete(`/classrooms/${classroomId}/students/${relationshipId}`);
 }
+
+export async function listStudentClassrooms(): Promise<Classroom[]> {
+  const response = await api.get<{ success: true; data: Classroom[] }>("/classrooms/student");
+  return response.data.data;
+}
