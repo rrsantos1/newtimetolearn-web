@@ -14,6 +14,7 @@ interface StudentAccountFormValues {
   name: string;
   username: string;
   password: string;
+  email: string;
 }
 
 export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
@@ -22,7 +23,7 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
   const [success, setSuccess] = useState("");
 
   const formik = useFormik<StudentAccountFormValues>({
-    initialValues: { name: "", username: "", password: "" },
+    initialValues: { name: "", username: "", password: "", email: "" },
     validationSchema: Yup.object({
       name: Yup.string().trim().min(2).max(120).required(t("teacherStudents.studentName")),
       username: Yup.string()
@@ -32,6 +33,7 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
         .matches(/^[a-zA-Z0-9._-]+$/)
         .required(t("teacherStudents.username")),
       password: Yup.string().min(8).max(72).required(t("teacherStudents.studentPassword")),
+      email: Yup.string().trim().email().max(255),
     }),
     onSubmit: async (values, helpers) => {
       setNotice("");
@@ -41,6 +43,7 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
           name: values.name.trim(),
           username: values.username.trim().toLowerCase(),
           password: values.password,
+          ...(values.email.trim() ? { email: values.email.trim().toLowerCase() } : {}),
         });
         setSuccess(result.message);
         helpers.resetForm();
@@ -109,6 +112,23 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
             className={inputClass}
           />
           {formik.touched.username && formik.errors.username && <p className="mt-1 text-xs text-red-600">{formik.errors.username}</p>}
+        </div>
+        <div>
+          <label htmlFor="new-student-email" className="block text-sm font-medium text-dark">
+            {t("teacherStudents.existingStudentEmail")}
+          </label>
+          <input
+            id="new-student-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            aria-invalid={Boolean(formik.touched.email && formik.errors.email)}
+            className={inputClass}
+          />
+          {formik.touched.email && formik.errors.email && <p className="mt-1 text-xs text-red-600">{formik.errors.email}</p>}
         </div>
         <div>
           <label htmlFor="new-student-password" className="block text-sm font-medium text-dark">

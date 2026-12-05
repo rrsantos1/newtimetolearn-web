@@ -57,6 +57,7 @@ export interface CreateStudentAccountInput {
   name: string;
   username: string;
   password: string;
+  email?: string;
 }
 
 export interface CreateStudentAccountResponse {
