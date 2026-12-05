@@ -4,7 +4,7 @@ import Link from "next/link";
 import { UserMinus, Users } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
-import { addStudentToClassroom, getClassroom, removeStudentFromClassroom } from "@/modules/classrooms/services/classroomService";
+import { addStudentToClassroom, getClassroom, listClassrooms, removeStudentFromClassroom } from "@/modules/classrooms/services/classroomService";
 import type { Classroom } from "@/modules/classrooms/types/classroom.types";
 import { listTeacherRelationships } from "@/modules/teacher-students/services/teacherStudentService";
 import type { TeacherStudentRelationship } from "@/modules/teacher-students/types/teacherStudent.types";
@@ -15,6 +15,7 @@ export default function TeacherClassroomDetailPage() {
   const classroomId = typeof router.query.classroomId === "string" ? router.query.classroomId : "";
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [relationships, setRelationships] = useState<TeacherStudentRelationship[]>([]);
+  const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [selectedRelationshipId, setSelectedRelationshipId] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -24,9 +25,10 @@ export default function TeacherClassroomDetailPage() {
     if (!classroomId) return;
     setLoading(true);
     try {
-      const [classroomData, relationshipData] = await Promise.all([getClassroom(classroomId), listTeacherRelationships("ACTIVE")]);
+      const [classroomData, relationshipData, classroomList] = await Promise.all([getClassroom(classroomId), listTeacherRelationships("ACTIVE"), listClassrooms()]);
       setClassroom(classroomData);
       setRelationships(relationshipData);
+      setClassrooms(classroomList);
       setError("");
     } catch {
       setError(t("classrooms.loadError"));
@@ -36,9 +38,9 @@ export default function TeacherClassroomDetailPage() {
   }, [classroomId, t]);
   useEffect(() => { void load(); }, [load]);
   const available = useMemo(() => {
-    const members = new Set(classroom?.students.map((student) => student.relationshipId) ?? []);
+    const members = new Set(classrooms.flatMap((item) => item.students.map((student) => student.relationshipId)));
     return relationships.filter((relationship) => !members.has(relationship.id));
-  }, [classroom, relationships]);
+  }, [classrooms, relationships]);
   async function handleAdd(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedRelationshipId) return;
