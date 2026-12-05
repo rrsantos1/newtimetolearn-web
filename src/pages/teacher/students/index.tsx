@@ -255,6 +255,7 @@ export default function TeacherStudentsPage() {
         </section>
 
         <aside className="h-fit space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <Link href="/teacher/classrooms" className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-dark transition hover:bg-background">{t("classrooms.manage")}</Link>
           <StudentAccountForm onCreated={async (message) => {
             setSuccess(message);
             setNotice("");
