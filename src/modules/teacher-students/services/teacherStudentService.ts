@@ -55,8 +55,8 @@ export async function endTeacherStudentRelationship(relationshipId: string): Pro
 
 export interface CreateStudentAccountInput {
   name: string;
-  username: string;
-  password: string;
+  username?: string;
+  password?: string;
   email?: string;
 }
 

@@ -26,13 +26,16 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
     initialValues: { name: "", username: "", password: "", email: "" },
     validationSchema: Yup.object({
       name: Yup.string().trim().min(2).max(120).required(t("teacherStudents.studentName")),
-      username: Yup.string()
-        .trim()
-        .min(3)
-        .max(30)
-        .matches(/^[a-zA-Z0-9._-]+$/)
-        .required(t("teacherStudents.username")),
-      password: Yup.string().min(8).max(72).required(t("teacherStudents.studentPassword")),
+      username: Yup.string().when("email", {
+        is: (email: string) => !email?.trim(),
+        then: (schema) => schema.trim().min(3).max(30).matches(/^[a-zA-Z0-9._-]+$/).required(t("teacherStudents.username")),
+        otherwise: (schema) => schema.trim().min(3).max(30).matches(/^[a-zA-Z0-9._-]+$/).notRequired(),
+      }),
+      password: Yup.string().when("email", {
+        is: (email: string) => !email?.trim(),
+        then: (schema) => schema.min(8).max(72).required(t("teacherStudents.studentPassword")),
+        otherwise: (schema) => schema.min(8).max(72).notRequired(),
+      }),
       email: Yup.string().trim().email().max(255),
     }),
     onSubmit: async (values, helpers) => {
@@ -41,8 +44,8 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
       try {
         const result = await createStudentAccount({
           name: values.name.trim(),
-          username: values.username.trim().toLowerCase(),
-          password: values.password,
+          ...(values.username.trim() ? { username: values.username.trim().toLowerCase() } : {}),
+          ...(values.password ? { password: values.password } : {}),
           ...(values.email.trim() ? { email: values.email.trim().toLowerCase() } : {}),
         });
         setSuccess(result.message);
@@ -129,6 +132,7 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
             className={inputClass}
           />
           {formik.touched.email && formik.errors.email && <p className="mt-1 text-xs text-red-600">{formik.errors.email}</p>}
+          <p className="mt-1 text-xs text-muted">{t("teacherStudents.existingStudentEmailHint")}</p>
         </div>
         <div>
           <label htmlFor="new-student-password" className="block text-sm font-medium text-dark">
