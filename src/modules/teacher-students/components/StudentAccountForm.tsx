@@ -29,12 +29,12 @@ export function StudentAccountForm({ onCreated }: StudentAccountFormProps) {
       username: Yup.string().when("email", {
         is: (email: string) => !email?.trim(),
         then: (schema) => schema.trim().min(3).max(30).matches(/^[a-zA-Z0-9._-]+$/).required(t("teacherStudents.username")),
-        otherwise: (schema) => schema.trim().min(3).max(30).matches(/^[a-zA-Z0-9._-]+$/).notRequired(),
+        otherwise: (schema) => schema.notRequired(),
       }),
       password: Yup.string().when("email", {
         is: (email: string) => !email?.trim(),
         then: (schema) => schema.min(8).max(72).required(t("teacherStudents.studentPassword")),
-        otherwise: (schema) => schema.min(8).max(72).notRequired(),
+        otherwise: (schema) => schema.notRequired(),
       }),
       email: Yup.string().trim().email().max(255),
     }),
