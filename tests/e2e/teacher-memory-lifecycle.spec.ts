@@ -104,7 +104,7 @@ async function signInAsTeacher(page: Page): Promise<void> {
   });
 
   await page.goto("/pt-BR/login");
-  await page.getByLabel("E-mail").fill(teacher.email);
+  await page.getByLabel("Nome de usuário ou e-mail").fill(teacher.email);
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
   await expect(page).toHaveURL(/\/dashboard$/);

@@ -6,6 +6,7 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { FaqSection } from "@/modules/faq/components/FaqSection";
 import { teacherStudentsFaq, teacherStudentsFaqEn } from "@/modules/faq/data/faqContent";
 import { useTranslation } from "@/hooks/useTranslation";
+import { StudentAccountForm } from "@/modules/teacher-students/components/StudentAccountForm";
 import {
   cancelInvitation,
   endTeacherStudentRelationship,
@@ -121,7 +122,7 @@ export default function TeacherStudentsPage() {
   const active = relationships.filter((item) => item.status === "ACTIVE");
   const normalizedSearch = studentSearch.trim().toLocaleLowerCase(locale);
   const filteredActive = active.filter((item) =>
-    `${item.student.name} ${item.student.email}`.toLocaleLowerCase(locale).includes(normalizedSearch)
+    `${item.student.name} ${item.student.email} ${item.student.username ?? ""}`.toLocaleLowerCase(locale).includes(normalizedSearch)
   );
   const pending = relationships.filter((item) => item.status === "PENDING");
   const history = relationships.filter((item) => item.status === "REJECTED" || item.status === "CANCELLED");
@@ -182,7 +183,7 @@ export default function TeacherStudentsPage() {
                       <article key={relationship.id} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border p-4">
                         <div className="min-w-0 flex-1">
                           <h3 className="wrap-break-word font-semibold text-dark">{relationship.student.name}</h3>
-                          <p className="mt-1 break-all text-sm text-muted">{relationship.student.email}</p>
+                          <p className="mt-1 break-all text-sm text-muted">{relationship.student.email || relationship.student.username || t("teacherStudents.noEmail")}</p>
                           <span className="mt-3 inline-flex rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">{statusLabels[relationship.status]}</span>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
@@ -223,7 +224,7 @@ export default function TeacherStudentsPage() {
                   <article key={relationship.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="font-medium text-dark">{relationship.student.name}</h3>
-                      <p className="text-sm text-muted">{relationship.student.email}</p>
+                      <p className="text-sm text-muted">{relationship.student.email || relationship.student.username || t("teacherStudents.noEmail")}</p>
                       <span className="mt-1 inline-block text-xs text-amber-700">{statusLabels[relationship.status]}</span>
                     </div>
                     <button type="button" onClick={() => void handleCancel(relationship)} className="min-h-10 rounded-lg border border-border px-3 text-sm font-semibold text-dark hover:bg-background">
@@ -243,7 +244,7 @@ export default function TeacherStudentsPage() {
                   <div key={relationship.id} className="flex items-center justify-between gap-3 py-3">
                     <div>
                       <p className="text-sm font-medium text-dark">{relationship.student.name}</p>
-                      <p className="text-xs text-muted">{relationship.student.email}</p>
+                      <p className="text-xs text-muted">{relationship.student.email || relationship.student.username || t("teacherStudents.noEmail")}</p>
                     </div>
                     <span className="text-xs text-muted">{statusLabels[relationship.status]}</span>
                   </div>
@@ -253,7 +254,14 @@ export default function TeacherStudentsPage() {
           )}
         </section>
 
-        <aside className="h-fit rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <aside className="h-fit space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <Link href="/teacher/classrooms" className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-dark transition hover:bg-background">{t("classrooms.manage")}</Link>
+          <StudentAccountForm onCreated={async (message) => {
+            setSuccess(message);
+            setNotice("");
+            await loadRelationships();
+          }} />
+          <div className="border-t border-border pt-6">
           <span className="flex size-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
             <Mail size={21} aria-hidden="true" />
           </span>
@@ -282,6 +290,7 @@ export default function TeacherStudentsPage() {
           <p className="mt-4 text-xs leading-5 text-muted">
             {t("teacherStudents.confirmationNotice")}
           </p>
+          </div>
         </aside>
       </div>
       <FaqSection title={t("teacherStudents.faqTitle")} description={t("teacherStudents.faqDescription")} items={locale === "pt-BR" ? teacherStudentsFaq : teacherStudentsFaqEn} />
