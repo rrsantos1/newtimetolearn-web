@@ -43,3 +43,9 @@ export interface TeacherStudentMutationResponse {
     status: TeacherStudentStatus;
   };
 }
+
+export interface CreateStudentAccountInput {
+  name: string;
+  username: string;
+  password: string;
+}

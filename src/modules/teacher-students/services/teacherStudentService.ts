@@ -52,3 +52,31 @@ export async function endTeacherStudentRelationship(relationshipId: string): Pro
     `/teacher-students/teacher/relationships/${relationshipId}/end`,
   );
 }
+
+export interface CreateStudentAccountInput {
+  name: string;
+  username: string;
+  password: string;
+}
+
+export interface CreateStudentAccountResponse {
+  success: true;
+  data: {
+    userId: string;
+    name: string;
+    username: string;
+    relationshipId: string;
+    createdUser: boolean;
+    message: string;
+  };
+}
+
+export async function createStudentAccount(
+  input: CreateStudentAccountInput,
+): Promise<CreateStudentAccountResponse["data"]> {
+  const response = await api.post<CreateStudentAccountResponse>(
+    "/teacher-students/students",
+    input,
+  );
+  return response.data.data;
+}

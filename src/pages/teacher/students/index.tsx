@@ -6,6 +6,7 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { FaqSection } from "@/modules/faq/components/FaqSection";
 import { teacherStudentsFaq, teacherStudentsFaqEn } from "@/modules/faq/data/faqContent";
 import { useTranslation } from "@/hooks/useTranslation";
+import { StudentAccountForm } from "@/modules/teacher-students/components/StudentAccountForm";
 import {
   cancelInvitation,
   endTeacherStudentRelationship,
@@ -253,7 +254,13 @@ export default function TeacherStudentsPage() {
           )}
         </section>
 
-        <aside className="h-fit rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <aside className="h-fit space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <StudentAccountForm onCreated={async (message) => {
+            setSuccess(message);
+            setNotice("");
+            await loadRelationships();
+          }} />
+          <div className="border-t border-border pt-6">
           <span className="flex size-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
             <Mail size={21} aria-hidden="true" />
           </span>
@@ -282,6 +289,7 @@ export default function TeacherStudentsPage() {
           <p className="mt-4 text-xs leading-5 text-muted">
             {t("teacherStudents.confirmationNotice")}
           </p>
+          </div>
         </aside>
       </div>
       <FaqSection title={t("teacherStudents.faqTitle")} description={t("teacherStudents.faqDescription")} items={locale === "pt-BR" ? teacherStudentsFaq : teacherStudentsFaqEn} />
