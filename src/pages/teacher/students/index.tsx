@@ -224,7 +224,7 @@ export default function TeacherStudentsPage() {
                   <article key={relationship.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="font-medium text-dark">{relationship.student.name}</h3>
-                      <p className="text-sm text-muted">{relationship.student.email}</p>
+                      <p className="text-sm text-muted">{relationship.student.email || relationship.student.username || t("teacherStudents.noEmail")}</p>
                       <span className="mt-1 inline-block text-xs text-amber-700">{statusLabels[relationship.status]}</span>
                     </div>
                     <button type="button" onClick={() => void handleCancel(relationship)} className="min-h-10 rounded-lg border border-border px-3 text-sm font-semibold text-dark hover:bg-background">
@@ -244,7 +244,7 @@ export default function TeacherStudentsPage() {
                   <div key={relationship.id} className="flex items-center justify-between gap-3 py-3">
                     <div>
                       <p className="text-sm font-medium text-dark">{relationship.student.name}</p>
-                      <p className="text-xs text-muted">{relationship.student.email}</p>
+                      <p className="text-xs text-muted">{relationship.student.email || relationship.student.username || t("teacherStudents.noEmail")}</p>
                     </div>
                     <span className="text-xs text-muted">{statusLabels[relationship.status]}</span>
                   </div>
