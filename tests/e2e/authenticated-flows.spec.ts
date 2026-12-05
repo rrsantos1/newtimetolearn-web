@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const student = {
   id: "e2e-student-id",
   name: "Aluno de Teste",
+  username: "aluno.e2e",
   email: "aluno.e2e@example.com",
   roles: ["STUDENT"],
 };
@@ -29,7 +30,7 @@ test("successful login opens the student dashboard", async ({ page }) => {
   await mockSuccessfulLogin(page);
   await page.goto("/pt-BR/login");
 
-  await page.getByLabel("E-mail").fill(student.email);
+  await page.getByLabel("Nome de usuário ou e-mail").fill(student.username);
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
@@ -60,13 +61,13 @@ test("invalid credentials show an accessible error and keep the user on login", 
   });
 
   await page.goto("/pt-BR/login");
-  await page.getByLabel("E-mail").fill(student.email);
+  await page.getByLabel("Nome de usuário ou e-mail").fill(student.email);
   await page.getByRole("textbox", { name: "Senha" }).fill("senha-incorreta");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
   await expect(page).toHaveURL(/\/login$/);
   await expect(
-    page.getByText("E-mail ou senha inválidos.", { exact: true }),
+    page.getByText("Nome de usuário, e-mail ou senha inválidos.", { exact: true }),
   ).toBeVisible();
 });
 
@@ -89,7 +90,7 @@ test("student cannot access the teacher area", async ({ page }) => {
   });
   await page.goto("/pt-BR/login");
 
-  await page.getByLabel("E-mail").fill(student.email);
+  await page.getByLabel("Nome de usuário ou e-mail").fill(student.email);
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
@@ -123,7 +124,7 @@ test("session is restored after reload and logout removes the token", async ({
   });
 
   await page.goto("/pt-BR/login");
-  await page.getByLabel("E-mail").fill(student.email);
+  await page.getByLabel("Nome de usuário ou e-mail").fill(student.email);
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
