@@ -65,7 +65,7 @@ export interface CreateStudentAccountResponse {
   data: {
     userId: string;
     name: string;
-    username: string;
+    username: string | null;
     relationshipId: string;
     createdUser: boolean;
     message: string;

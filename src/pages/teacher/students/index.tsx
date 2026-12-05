@@ -122,7 +122,7 @@ export default function TeacherStudentsPage() {
   const active = relationships.filter((item) => item.status === "ACTIVE");
   const normalizedSearch = studentSearch.trim().toLocaleLowerCase(locale);
   const filteredActive = active.filter((item) =>
-    `${item.student.name} ${item.student.email}`.toLocaleLowerCase(locale).includes(normalizedSearch)
+    `${item.student.name} ${item.student.email} ${item.student.username ?? ""}`.toLocaleLowerCase(locale).includes(normalizedSearch)
   );
   const pending = relationships.filter((item) => item.status === "PENDING");
   const history = relationships.filter((item) => item.status === "REJECTED" || item.status === "CANCELLED");
@@ -183,7 +183,7 @@ export default function TeacherStudentsPage() {
                       <article key={relationship.id} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border p-4">
                         <div className="min-w-0 flex-1">
                           <h3 className="wrap-break-word font-semibold text-dark">{relationship.student.name}</h3>
-                          <p className="mt-1 break-all text-sm text-muted">{relationship.student.email}</p>
+                          <p className="mt-1 break-all text-sm text-muted">{relationship.student.email || relationship.student.username || t("teacherStudents.noEmail")}</p>
                           <span className="mt-3 inline-flex rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">{statusLabels[relationship.status]}</span>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">

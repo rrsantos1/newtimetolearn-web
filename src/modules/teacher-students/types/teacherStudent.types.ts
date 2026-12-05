@@ -3,6 +3,7 @@ export type TeacherStudentStatus = "PENDING" | "ACTIVE" | "REJECTED" | "CANCELLE
 export interface TeacherStudentUser {
   id: string;
   name: string;
+  username?: string | null;
   email: string;
 }
 
