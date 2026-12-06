@@ -604,6 +604,34 @@ export function NotebookWorkspace({
     setEditingEntryId(null);
   }
 
+  function findEntryPageIndex(
+    notebookDays: NotebookDay[],
+    entryId: string,
+  ): number {
+    let pageOffset = 0;
+    for (const day of [...notebookDays].reverse()) {
+      const entryIndex = day.entries.findIndex((entry) => entry.id === entryId);
+      if (entryIndex >= 0) {
+        return pageOffset + Math.floor(entryIndex / entriesPerPage);
+      }
+      pageOffset += Math.max(
+        1,
+        Math.ceil(day.entries.length / entriesPerPage),
+      );
+    }
+    return -1;
+  }
+
+  function navigateToEntry(entryId: string, notebookDays: NotebookDay[]): void {
+    const pageIndex = findEntryPageIndex(notebookDays, entryId);
+    if (pageIndex < 0) return;
+    setCurrentSpreadIndex(
+      Math.floor(pageIndex / (twoPages && !isSmallScreen ? 2 : 1)),
+    );
+    setPageLookup(String(pageIndex + 1));
+    setFocusedEntryId(entryId);
+  }
+
   async function handleSaveText(entryId: string | null): Promise<void> {
     const document = entryId ? editingDocument : newDocument;
     if (!document) return;
@@ -615,7 +643,11 @@ export function NotebookWorkspace({
           document,
         });
       } else {
-        await createNotebookEntry(relationshipId, "TEXT", { document });
+        const created = await createNotebookEntry(relationshipId, "TEXT", {
+          document,
+        });
+        const updatedDays = await loadContent();
+        navigateToEntry(created.entry.id, updatedDays);
       }
       setEditingEntryId(null);
       setEditingDocument(null);
@@ -623,7 +655,7 @@ export function NotebookWorkspace({
       setIsCreatingText(false);
       setIsCreatingNewDay(false);
       setCreatingTextPageIndex(null);
-      await loadContent();
+      if (entryId) await loadContent();
     } catch {
       setError(t("notebook.saveTextFailed"));
     } finally {
@@ -739,15 +771,6 @@ export function NotebookWorkspace({
     entries: [],
   };
   const allPageItems = [
-    ...(isCreatingText && isCreatingNewDay && !hasTodayPage
-      ? [
-          {
-            day: draftDay,
-            entries: [] as NotebookDay["entries"],
-            entryOffset: 0,
-          },
-        ]
-      : []),
     ...orderedDays.flatMap((day) => {
       if (day.entries.length === 0) {
         return [{ day, entries: [], entryOffset: 0 }];
@@ -768,6 +791,15 @@ export function NotebookWorkspace({
         },
       );
     }),
+    ...(isCreatingText && isCreatingNewDay && !hasTodayPage
+      ? [
+          {
+            day: draftDay,
+            entries: [] as NotebookDay["entries"],
+            entryOffset: 0,
+          },
+        ]
+      : []),
   ];
   const pagesPerSpread = twoPages && !isSmallScreen ? 2 : 1;
   const totalSpreads = Math.max(
@@ -1398,10 +1430,10 @@ export function NotebookWorkspace({
                             : -1,
                         )
                         .filter((index) => index >= 0);
-                      const targetPageIndex =
-                        todayPageIndexes.length > 0
-                          ? todayPageIndexes[todayPageIndexes.length - 1]
-                          : 0;
+                      const targetPageIndex = Math.max(
+                        0,
+                        allPageItems.length - 1,
+                      );
                       setIsCreatingNewDay(todayPageIndexes.length === 0);
                       setCreatingTextPageIndex(targetPageIndex);
                       setCurrentSpreadIndex(
