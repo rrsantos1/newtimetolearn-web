@@ -1084,21 +1084,15 @@ export function NotebookWorkspace({
                                 </div>
                               ) : entry.kind === "ACTIVITY_LINK" ? (
                                 <div className="p-2">
-                                  <p className="font-semibold text-[#51452f]">
-                                    {contentText(entry.content.title) ||
-                                      (locale === "en" ? "Link" : "Link")}
-                                  </p>
                                   <a
                                     href={contentText(entry.content.url)}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
+                                    onClick={(event) => event.stopPropagation()}
+                                    className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
                                   >
-                                    {t("notebook.openInBrowser")}{" "}
-                                    <ExternalLink
-                                      size={14}
-                                      aria-hidden="true"
-                                    />
+                                    {contentText(entry.content.title) ||
+                                      (locale === "en" ? "Link" : "Link")}
                                   </a>
                                 </div>
                               ) : isEditingText ? (
