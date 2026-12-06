@@ -28,6 +28,7 @@ export type UserStatus =
 export interface AuthUser {
   id: string;
   name: string;
+  username?: string | null;
   email: string;
   roles: UserRole[];
 }

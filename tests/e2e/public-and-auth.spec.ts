@@ -38,7 +38,7 @@ test("login page validates required fields without calling the API", async ({
 
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
-  await expect(page.getByText("Informe seu e-mail.")).toBeVisible();
+  await expect(page.getByText("Informe seu nome de usuário ou e-mail.")).toBeVisible();
   await expect(page.getByText("Informe sua senha.")).toBeVisible();
 });
 

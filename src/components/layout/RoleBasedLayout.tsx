@@ -77,20 +77,20 @@ export function RoleBasedLayout({
                 <h1 className="truncate text-base font-bold text-white sm:text-lg">{title}</h1>
                 <p className="hidden truncate text-xs text-white/75 sm:block">{description}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2 [&_a]:!border-white/30 [&_a]:!bg-white/10 [&_a]:!text-white [&_a:hover]:!bg-white/20 [&_button]:!border-white/30 [&_button]:!bg-white/10 [&_button]:!text-white [&_button:hover]:!bg-white/20"><LanguageSwitcher />{titleActions}</div>
+              <div className="flex shrink-0 items-center gap-2 [&_a]:border-white/30! [&_a]:bg-white/10! [&_a]:text-white! [&_a:hover]:bg-white/20! [&_button]:border-white/30! [&_button]:bg-white/10! [&_button]:text-white! [&_button:hover]:bg-white/20!"><LanguageSwitcher />{titleActions}</div>
             </div>
           </header>
         ) : (
           <header className="border-b border-[#315987] bg-[#142b4a]">
-            <div className="mx-auto flex min-h-[5.5rem] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+            <div className="mx-auto flex min-h-22 w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
               <BrandLogo href="/dashboard" />
               <div className="flex items-center gap-2 sm:gap-3">
                 <LanguageSwitcher />
                 {isTeacher && area === "admin" && (
-                  <Link href="/teacher" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 text-xs font-semibold !text-red-600 transition-colors hover:bg-red-600 hover:!text-white sm:text-sm">{t("common.teacherArea")}</Link>
+                  <Link href="/teacher" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 text-xs font-semibold text-red-600! transition-colors hover:bg-red-600 hover:text-white! sm:text-sm">{t("common.teacherArea")}</Link>
                 )}
                 {isAdmin && area !== "admin" && (
-                  <Link href="/admin" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 text-xs font-semibold !text-red-600 transition-colors hover:bg-red-600 hover:!text-white sm:text-sm"><ShieldCheck size={16} aria-hidden="true" />{t("common.administration")}</Link>
+                  <Link href="/admin" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 text-xs font-semibold text-red-600! transition-colors hover:bg-red-600 hover:text-white! sm:text-sm"><ShieldCheck size={16} aria-hidden="true" />{t("common.administration")}</Link>
                 )}
                 <span className="hidden max-w-48 truncate text-sm font-medium text-white/90 sm:inline">{user?.name}</span>
                 <LogoutButton />

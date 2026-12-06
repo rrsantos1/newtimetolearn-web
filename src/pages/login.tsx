@@ -23,7 +23,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { translateApiError } from "@/lib/i18n/apiError";
 
 interface LoginFormValues {
-  email: string;
+  identifier: string;
   password: string;
 }
 
@@ -35,13 +35,13 @@ export default function LoginPage() {
   const router = useRouter();
   const { t, locale } = useTranslation();
   const loginSchema = Yup.object({
-    email: Yup.string().trim().email(t("auth.email") === "Email address" ? "Enter a valid email address." : "Informe um e-mail válido.").required(t("auth.email") === "Email address" ? "Enter your email address." : "Informe seu e-mail."),
+    identifier: Yup.string().trim().max(255).required(t("auth.loginIdentifierRequired")),
     password: Yup.string().required(t("auth.password") === "Password" ? "Enter your password." : "Informe sua senha."),
   });
 
   const formik = useFormik<LoginFormValues>({
     initialValues: {
-      email: "",
+      identifier: "",
       password: "",
     },
     validationSchema: loginSchema,
@@ -51,7 +51,7 @@ export default function LoginPage() {
 
       try {
         const response = await api.post<LoginResponse>("/auth/login", {
-          email: values.email.trim().toLowerCase(),
+          identifier: values.identifier.trim().toLowerCase(),
           password: values.password,
         });
 
@@ -144,10 +144,10 @@ export default function LoginPage() {
             >
               <div>
                 <label
-                  htmlFor="email"
+                  htmlFor="identifier"
                   className="text-sm font-semibold text-dark"
                 >
-                  {t("auth.email")}
+                  {t("auth.loginIdentifier")}
                 </label>
                 <div className="relative">
                   <Mail
@@ -156,24 +156,24 @@ export default function LoginPage() {
                     className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"
                   />
                   <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder={t("register.emailPlaceholder")}
-                    value={formik.values.email}
+                    id="identifier"
+                    name="identifier"
+                    type="text"
+                    autoComplete="username"
+                    placeholder={t("auth.loginIdentifierPlaceholder")}
+                    value={formik.values.identifier}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     aria-invalid={
-                      Boolean(formik.touched.email) &&
-                      Boolean(formik.errors.email)
+                      Boolean(formik.touched.identifier) &&
+                      Boolean(formik.errors.identifier)
                     }
                     className={`${fieldClass} pl-11`}
                   />
                 </div>
-                {formik.touched.email && formik.errors.email && (
+                {formik.touched.identifier && formik.errors.identifier && (
                   <p className="mt-2 text-sm text-red-600">
-                    {formik.errors.email}
+                    {formik.errors.identifier}
                   </p>
                 )}
               </div>

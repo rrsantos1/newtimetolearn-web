@@ -12,7 +12,7 @@ export interface NotebookEntry {
 
 export interface NotebookDay {
   id: string;
-  relationshipId: string;
+  relationshipId: string | null;
   dayDate: string;
   entries: NotebookEntry[];
 }

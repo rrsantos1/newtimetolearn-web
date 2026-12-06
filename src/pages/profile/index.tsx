@@ -175,7 +175,7 @@ export default function ProfilePage() {
                         {t("profile.changeEmail")}
                     </h2>
                     <p className="mt-1 text-sm text-muted">
-                        {t("profile.currentEmail")} {profile.email}
+                        {t("profile.currentEmail")} {profile.email || t("profile.noEmailRegistered")}
                     </p>
                     </div>
                 </div>
