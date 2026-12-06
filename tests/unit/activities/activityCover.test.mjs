@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getActivityCoverImage } from "../../../src/modules/activities/utils/activityCover.ts";
+import { getActivityCoverImage } from "../../../src/modules/users/utils/activityCover.ts";
 
 test("returns the provided cover URL when present", () => {
   assert.equal(
@@ -19,7 +19,7 @@ test("uses the default image for each supported activity type", () => {
     ["word_matching", "/images/activities/word-matching.png"],
     ["sentence_completion", "/images/activities/sentence-completion.png"],
     ["multiple_choice", "/images/activities/multiple-choice.png"],
-    ["mole_hit", "/images/activities/mole-hit.png"],
+    ["mole_hit", "/images/activities/mole.png"],
     ["hangman", "/images/activities/hangman.png"],
     ["roulette", "/images/activities/roulette.png"],
   ]);

@@ -4,7 +4,7 @@ import {
   areActivitySoundsEnabled,
   playActivitySound,
   setActivitySoundsEnabled,
-} from "../../../src/modules/activities/utils/activitySounds.ts";
+} from "../../../src/modules/users/utils/activitySounds.ts";
 
 const storage = new Map();
 
