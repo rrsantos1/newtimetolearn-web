@@ -135,7 +135,7 @@ export default function TeacherStudentsPage() {
       description={t("teacherStudents.description")}
       backLinkPlacement="title"
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="space-y-6">
           <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-3">
