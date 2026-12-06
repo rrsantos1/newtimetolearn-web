@@ -15,5 +15,3 @@ export interface Classroom {
   createdAt: string;
   students: ClassroomStudent[];
 }
-interface ClassroomResponse { success: true; data: Classroom; }
-interface ClassroomsResponse { success: true; data: Classroom[]; }

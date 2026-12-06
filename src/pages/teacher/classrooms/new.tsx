@@ -31,7 +31,7 @@ export default function NewClassroomPage() {
   });
   const inputClass = "mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-dark outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100";
   return (
-    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title={t("classrooms.create")}>
+    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title={t("classrooms.create")} description={""}>
       <form noValidate onSubmit={formik.handleSubmit} className="max-w-2xl space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-7">
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <div>
