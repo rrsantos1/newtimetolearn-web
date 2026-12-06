@@ -15,8 +15,6 @@ import {
   Eye,
   FileText,
   FilePenLine,
-  CheckSquare,
-  Square,
   Link2,
   ListOrdered,
   LoaderCircle,
@@ -947,49 +945,30 @@ export function NotebookWorkspace({
                             <div
                               id={`notebook-entry-${entry.id}`}
                               key={entry.id}
+                              role="group"
+                              tabIndex={0}
+                              aria-label={
+                                locale === "en" ? "Notebook block" : "Bloco do caderno"
+                              }
+                              onClick={() => setSelectedEntryId(entry.id)}
+                              onKeyDown={(event) => {
+                                if (
+                                  event.target === event.currentTarget &&
+                                  (event.key === "Enter" || event.key === " ")
+                                ) {
+                                  event.preventDefault();
+                                  setSelectedEntryId(entry.id);
+                                }
+                              }}
                               className={
-                                "py-2" +
+                                "cursor-pointer rounded-xl py-2 transition-colors hover:bg-[#f5efdf]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b6b2e]" +
                                 (selectedEntryId === entry.id
-                                  ? " rounded-xl ring-2 ring-[#8b6b2e] ring-offset-2"
+                                  ? " ring-2 ring-[#8b6b2e] ring-offset-2"
                                   : focusedEntryId === entry.id
-                                    ? " rounded-xl ring-2 ring-[#d4a72c] ring-offset-2 transition-shadow"
+                                    ? " ring-2 ring-[#d4a72c] ring-offset-2"
                                     : "")
                               }
                             >
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setSelectedEntryId((current) =>
-                                    current === entry.id ? null : entry.id,
-                                  )
-                                }
-                                aria-pressed={selectedEntryId === entry.id}
-                                aria-label={
-                                  selectedEntryId === entry.id
-                                    ? locale === "en"
-                                      ? "Deselect block"
-                                      : "Desmarcar bloco"
-                                    : locale === "en"
-                                      ? "Select block"
-                                      : "Selecionar bloco"
-                                }
-                                title={
-                                  selectedEntryId === entry.id
-                                    ? locale === "en"
-                                      ? "Deselect block"
-                                      : "Desmarcar bloco"
-                                    : locale === "en"
-                                      ? "Select block"
-                                      : "Selecionar bloco"
-                                }
-                                className="mb-1 inline-flex size-6 items-center justify-center rounded text-[#8b6b2e] hover:bg-[#f5efdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b6b2e]"
-                              >
-                                {selectedEntryId === entry.id ? (
-                                  <CheckSquare size={15} aria-hidden="true" />
-                                ) : (
-                                  <Square size={15} aria-hidden="true" />
-                                )}
-                              </button>
                               {entry.kind === "IMAGE" ? (
                                 <div className="p-2">
                                   <NotebookAttachmentImage
