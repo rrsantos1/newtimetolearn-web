@@ -18,8 +18,12 @@ export async function createNotebookEntry(
   relationshipId: string,
   kind: NotebookEntryKind,
   content: Record<string, unknown>,
-): Promise<void> {
-  await api.post<NotebookEntryResponse>(`/notebooks/${relationshipId}/entries`, { kind, content });
+): Promise<NotebookEntryResponse["data"]> {
+  const response = await api.post<NotebookEntryResponse>(
+    `/notebooks/${relationshipId}/entries`,
+    { kind, content },
+  );
+  return response.data.data;
 }
 
 export async function updateNotebookEntry(
