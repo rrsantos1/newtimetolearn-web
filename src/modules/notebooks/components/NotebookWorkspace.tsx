@@ -596,11 +596,40 @@ export function NotebookWorkspace({
     notebookDays: NotebookDay[],
     entryId: string,
   ): number {
-    return allPageItems.findIndex((page) =>
-      page.sections.some((section) =>
-        section.entries.some((entry) => entry.id === entryId),
-      ),
-    );
+    let pageIndex = 0;
+    let pageEntryCount = 0;
+
+    for (const day of [...notebookDays].reverse()) {
+      const entryIndex = day.entries.findIndex((entry) => entry.id === entryId);
+      const pageChunkIndex = Math.floor(entryIndex / entriesPerPage);
+      const pageChunkCount = Math.max(
+        1,
+        Math.ceil(day.entries.length / entriesPerPage),
+      );
+
+      if (entryIndex >= 0) {
+        const entriesBefore = entryIndex % entriesPerPage;
+        return pageIndex + (pageEntryCount + entriesBefore >= entriesPerPage ? 1 : 0);
+      }
+
+      for (let chunk = 0; chunk < pageChunkCount; chunk += 1) {
+        const chunkSize = Math.min(
+          entriesPerPage,
+          day.entries.length - chunk * entriesPerPage,
+        );
+        if (pageEntryCount > 0 && pageEntryCount + chunkSize > entriesPerPage) {
+          pageIndex += 1;
+          pageEntryCount = 0;
+        }
+        pageEntryCount += chunkSize;
+        if (pageEntryCount >= entriesPerPage) {
+          pageIndex += 1;
+          pageEntryCount = 0;
+        }
+      }
+    }
+
+    return -1;
   }
 
   function navigateToEntry(entryId: string, notebookDays: NotebookDay[]): void {
@@ -916,7 +945,7 @@ export function NotebookWorkspace({
                 ) : (
                   pageItems.map(({ sections }, index) => (
                     <article
-                      key={`${day.id}-${index}`}
+                      key={`${sections[0]?.day.id ?? "page"}-${index}`}
                       className={
                         "h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:row-start-1 " +
                         (pagesPerSpread === 2 && pageItems.length > 1
@@ -930,14 +959,13 @@ export function NotebookWorkspace({
                         <span className="text-xs text-[#998b70]">TimeToLearn</span>
                       </div>
                       <div className="space-y-3">
-                        {sections.map(({ day, entries, entryOffset }) => (
+                        {sections.map(({ day, entries }) => (
                           <section key={day.id}>
                             <h3 className="mb-2 border-b border-[#eadfc9] pb-1 text-xs font-bold capitalize text-red-700">
                               {formatDay(day.dayDate, locale)}
                             </h3>
                             <div className="space-y-2">
                               {entries.map((entry, entryIndex) => {
-                          const absoluteIndex = entryIndex + entryOffset;
                           const isEditingText =
                             editingEntryId === entry.id &&
                             entry.kind === "TEXT";
@@ -1226,9 +1254,10 @@ export function NotebookWorkspace({
                         )
                         .filter((index) => index >= 0);
                       const isNewDay = todayPageIndexes.length === 0;
-                      const targetPageIndex = isNewDay
-                        ? allPageItems.length
-                        : Math.max(0, allPageItems.length - 1);
+                      const targetPageIndex = Math.max(
+                        0,
+                        allPageItems.length - 1,
+                      );
                       setIsCreatingNewDay(isNewDay);
                       setCreatingTextPageIndex(targetPageIndex);
                       setCurrentSpreadIndex(
