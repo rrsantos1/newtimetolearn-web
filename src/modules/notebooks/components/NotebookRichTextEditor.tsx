@@ -18,6 +18,7 @@ interface NotebookRichTextEditorProps {
   initialContent?: JSONContent;
   onChange: (content: JSONContent) => void;
   readOnly?: boolean;
+  autoFocus?: boolean;
 }
 
 const fontSizes = ["12px", "14px", "16px", "18px", "20px", "24px"];
@@ -26,6 +27,7 @@ export function NotebookRichTextEditor({
   initialContent,
   onChange,
   readOnly = false,
+  autoFocus = false,
 }: NotebookRichTextEditorProps) {
   const [linkUrl, setLinkUrl] = useState("");
   const editor = useEditor({
@@ -41,6 +43,7 @@ export function NotebookRichTextEditor({
       content: [{ type: "paragraph" }],
     },
     editable: !readOnly,
+    autofocus: autoFocus ? "start" : false,
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     onUpdate: ({ editor: currentEditor }) => onChange(currentEditor.getJSON()),
