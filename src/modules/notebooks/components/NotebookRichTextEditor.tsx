@@ -177,7 +177,7 @@ export function NotebookRichTextEditor({
           </div>
         </div>
       )}
-      <div className="min-h-32 min-w-0 flex-1 rounded-lg border border-[#d8c9a9] bg-white/70 px-4 py-3 text-sm leading-7 text-[#51452f] focus-within:ring-2 focus-within:ring-[#b69b60]/30">
+      <div className="min-h-32 min-w-0 flex-1 px-1 py-2 text-sm leading-7 text-[#51452f]">
         <EditorContent
           editor={editor}
           className="notebook-rich-editor min-h-28 outline-none [&_.tiptap]:min-h-28 [&_.tiptap]:outline-none [&_.tiptap_p]:my-1 [&_.tiptap_ul]:list-disc [&_.tiptap_ul]:pl-6 [&_.tiptap_ol]:list-decimal [&_.tiptap_ol]:pl-6 [&_.tiptap_a]:text-blue-700 [&_.tiptap_a]:underline"
