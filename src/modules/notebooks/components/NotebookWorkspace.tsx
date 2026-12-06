@@ -680,11 +680,18 @@ export function NotebookWorkspace({
           "ACTIVITY_LINK",
           content,
         );
+        setEditingLink(null);
+        await loadContent();
       } else {
-        await createNotebookEntry(relationshipId, "ACTIVITY_LINK", content);
+        const created = await createNotebookEntry(
+          relationshipId,
+          "ACTIVITY_LINK",
+          content,
+        );
+        setEditingLink(null);
+        const updatedDays = await loadContent();
+        navigateToEntry(created.entry.id, updatedDays);
       }
-      setEditingLink(null);
-      await loadContent();
     } catch {
       setError(t("notebook.saveLinkFailed"));
     } finally {
