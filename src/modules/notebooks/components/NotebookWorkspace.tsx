@@ -1204,7 +1204,11 @@ export function NotebookWorkspace({
                   <article
                     aria-hidden="true"
                     className="relative hidden h-170 min-h-120 max-h-[78vh] rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] shadow-sm md:col-start-3 md:row-start-1 md:block"
-                  />
+                  >
+                    <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center" aria-hidden="true">
+                      <Image src="/images/logo.jpg" alt="" fill sizes="180px" className="object-contain opacity-[0.045]" />
+                    </div>
+                  </article>
                 )}
                 {pagesPerSpread === 2 && (
                   <div
