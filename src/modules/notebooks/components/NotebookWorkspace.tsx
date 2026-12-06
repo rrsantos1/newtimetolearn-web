@@ -14,6 +14,9 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  FilePenLine,
+  CheckSquare,
+  Square,
   Link2,
   ListOrdered,
   LoaderCircle,
@@ -954,18 +957,38 @@ export function NotebookWorkspace({
                               }
                             >
                               <button
-                                  type="button"
-                                  onClick={() =>
-                                    setSelectedEntryId((current) =>
-                                      current === entry.id ? null : entry.id,
-                                    )
-                                  }
-                                  aria-pressed={selectedEntryId === entry.id}
-                                  className="mb-1 text-[11px] font-semibold text-[#8b6b2e] underline underline-offset-2"
-                                >
-                                  {selectedEntryId === entry.id
-                                    ? locale === "en" ? "Selected block" : "Bloco selecionado"
-                                    : locale === "en" ? "Select block" : "Selecionar bloco"}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedEntryId((current) =>
+                                    current === entry.id ? null : entry.id,
+                                  )
+                                }
+                                aria-pressed={selectedEntryId === entry.id}
+                                aria-label={
+                                  selectedEntryId === entry.id
+                                    ? locale === "en"
+                                      ? "Deselect block"
+                                      : "Desmarcar bloco"
+                                    : locale === "en"
+                                      ? "Select block"
+                                      : "Selecionar bloco"
+                                }
+                                title={
+                                  selectedEntryId === entry.id
+                                    ? locale === "en"
+                                      ? "Deselect block"
+                                      : "Desmarcar bloco"
+                                    : locale === "en"
+                                      ? "Select block"
+                                      : "Selecionar bloco"
+                                }
+                                className="mb-1 inline-flex size-6 items-center justify-center rounded text-[#8b6b2e] hover:bg-[#f5efdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b6b2e]"
+                              >
+                                {selectedEntryId === entry.id ? (
+                                  <CheckSquare size={15} aria-hidden="true" />
+                                ) : (
+                                  <Square size={15} aria-hidden="true" />
+                                )}
                               </button>
                               {entry.kind === "IMAGE" ? (
                                 <div className="p-2">
@@ -1341,7 +1364,7 @@ export function NotebookWorkspace({
                     title={locale === "en" ? "Edit selected block" : "Editar bloco selecionado"}
                     className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
                   >
-                    <Pencil size={18} aria-hidden="true" />
+                    <FilePenLine size={18} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
