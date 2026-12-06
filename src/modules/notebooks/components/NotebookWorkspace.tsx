@@ -1014,6 +1014,12 @@ export function NotebookWorkspace({
                                         ? entry.content.displayWidth
                                         : 100
                                     }
+                                    priority={
+                                      sections
+                                        .flatMap(({ entries: pageEntries }) => pageEntries)
+                                        .find((pageEntry) => pageEntry.kind === "IMAGE")
+                                        ?.id === entry.id
+                                    }
                                     canResize={mode === "teacher"}
                                     resizeOpen={
                                       resizingImageEntryId === entry.id
