@@ -809,7 +809,7 @@ export function NotebookWorkspace({
                 }
               >
                 {pageItems.length === 0 ? (
-                  <article className="h-170 min-h-120 max-h-[75vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:col-start-1 md:row-start-1">
+                  <article className="h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:col-start-1 md:row-start-1">
                     <div className="mb-5 flex items-center justify-between border-b border-[#d8c9a9] pb-2">
                       <h3 className="text-sm font-bold text-[#66583e]">
                         {t("notebook.addPage")}
@@ -864,7 +864,7 @@ export function NotebookWorkspace({
                     <article
                       key={`${day.id}-${index}`}
                       className={
-                        "h-170 min-h-120 max-h-[75vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:row-start-1 " +
+                        "h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:row-start-1 " +
                         (pagesPerSpread === 2 && pageItems.length > 1
                           ? index === 0
                             ? "md:col-start-1"
@@ -873,7 +873,7 @@ export function NotebookWorkspace({
                       }
                     >
                       <div className="mb-5 flex items-center justify-between border-b border-[#d8c9a9] pb-2">
-                        <h3 className="text-sm font-bold capitalize text-[#66583e]">
+                        <h3 className="text-sm font-bold capitalize text-red-700">
                           {formatDay(day.dayDate, locale)}
                         </h3>
                         <span className="text-xs text-[#998b70]">
@@ -891,9 +891,7 @@ export function NotebookWorkspace({
                               id={`notebook-entry-${entry.id}`}
                               key={entry.id}
                               className={
-                                (mode === "teacher"
-                                  ? "rounded-lg border border-[#d8c9a9]/80 bg-white/35 p-2"
-                                  : "py-2") +
+                                "py-2" +
                                 (focusedEntryId === entry.id
                                   ? " rounded-xl ring-2 ring-[#d4a72c] ring-offset-2 transition-shadow"
                                   : "")
@@ -1259,7 +1257,7 @@ export function NotebookWorkspace({
                                 <div className="p-2">
                                   <p className="font-semibold text-[#51452f]">
                                     {contentText(entry.content.title) ||
-                                      t("notebook.activity")}
+                                      (locale === "en" ? "Link" : "Link")}
                                   </p>
                                   <a
                                     href={contentText(entry.content.url)}
@@ -1267,7 +1265,7 @@ export function NotebookWorkspace({
                                     rel="noreferrer"
                                     className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
                                   >
-                                    {t("notebook.openActivity")}{" "}
+                                    {t("notebook.openInBrowser")}{" "}
                                     <ExternalLink
                                       size={14}
                                       aria-hidden="true"
@@ -1363,7 +1361,7 @@ export function NotebookWorkspace({
                 {pagesPerSpread === 2 && pageItems.length < 2 && (
                   <article
                     aria-hidden="true"
-                    className="hidden h-170 min-h-120 max-h-[75vh] rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] shadow-sm md:col-start-3 md:row-start-1 md:block"
+                    className="hidden h-170 min-h-120 max-h-[78vh] rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] shadow-sm md:col-start-3 md:row-start-1 md:block"
                   />
                 )}
                 {pagesPerSpread === 2 && (
@@ -1371,7 +1369,7 @@ export function NotebookWorkspace({
                     className="hidden items-center justify-center md:col-start-2 md:row-start-1 md:flex"
                     aria-hidden="true"
                   >
-                    <div className="flex h-170 min-h-120 flex-col justify-around border-x-2 border-[#9b8b6d] px-1">
+                    <div className="flex h-170 min-h-120 max-h-[78vh] flex-col justify-around border-x-2 border-[#9b8b6d] px-1">
                       {Array.from({ length: 13 }, (_, index) => (
                         <span
                           key={index}
@@ -1902,9 +1900,7 @@ export function NotebookWorkspace({
                 id="notebook-link-title"
                 className="text-lg font-semibold text-[#51452f]"
               >
-                {editingLink.id
-                  ? t("notebook.editLink")
-                  : t("notebook.newActivityLink")}
+                {editingLink.id ? t("notebook.editLink") : t("notebook.addLink")}
               </h3>
               <button
                 type="button"
@@ -1918,7 +1914,7 @@ export function NotebookWorkspace({
             </div>
             <div className="mt-4 space-y-3">
               <label className="block text-sm font-medium text-[#51452f]">
-                {t("notebook.activityName")}
+                {locale === "en" ? "Link title" : "Título do link"}
                 <input
                   autoFocus
                   required
