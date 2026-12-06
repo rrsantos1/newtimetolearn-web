@@ -1437,11 +1437,11 @@ export function NotebookWorkspace({
                             : -1,
                         )
                         .filter((index) => index >= 0);
-                      const targetPageIndex = Math.max(
-                        0,
-                        allPageItems.length - 1,
-                      );
-                      setIsCreatingNewDay(todayPageIndexes.length === 0);
+                      const isNewDay = todayPageIndexes.length === 0;
+                      const targetPageIndex = isNewDay
+                        ? allPageItems.length
+                        : Math.max(0, allPageItems.length - 1);
+                      setIsCreatingNewDay(isNewDay);
                       setCreatingTextPageIndex(targetPageIndex);
                       setCurrentSpreadIndex(
                         Math.floor(targetPageIndex / pagesPerSpread),
