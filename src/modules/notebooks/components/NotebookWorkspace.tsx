@@ -741,6 +741,7 @@ export function NotebookWorkspace({
     setError("");
     try {
       await deleteNotebookEntry(relationshipId, entryId);
+      setSelectedEntryId(null);
       await loadContent();
     } catch {
       setError(t("notebook.removeFailed"));
@@ -966,7 +967,7 @@ export function NotebookWorkspace({
                               {formatDay(day.dayDate, locale)}
                             </h3>
                             <div className="space-y-2">
-                              {entries.map((entry, entryIndex) => {
+                              {entries.map((entry) => {
                           const isEditingText =
                             editingEntryId === entry.id &&
                             entry.kind === "TEXT";
@@ -1462,7 +1463,12 @@ export function NotebookWorkspace({
               </button>
               <button
                 type="button"
-                disabled={!selectedEntryRecord || selectedEntryRecord.entry.kind !== "FILE" || contentText(selectedEntryRecord.entry.content.contentType).startsWith("video/")}
+                disabled={
+                  !selectedEntryRecord ||
+                  selectedEntryRecord.entry.kind !== "FILE" ||
+                  contentText(selectedEntryRecord.entry.content.contentType).startsWith("video/") ||
+                  activeAttachmentAction !== null
+                }
                 onClick={() => {
                   if (selectedEntryRecord?.entry.kind === "FILE") void handleOpenAttachment(selectedEntryRecord.entry.id);
                 }}
