@@ -130,7 +130,7 @@ export function NotebookRichTextEditor({
           <select
             id="notebook-font-size"
             aria-label={t("notebook.fontSize")}
-            defaultValue="16px"
+            defaultValue="18px"
             onChange={(event) =>
               editor.chain().focus().setFontSize(event.target.value).run()
             }
@@ -177,10 +177,10 @@ export function NotebookRichTextEditor({
           </div>
         </div>
       )}
-      <div className="min-h-32 min-w-0 flex-1 px-1 py-2 text-sm leading-7 text-[#51452f]">
+      <div className="min-h-32 min-w-0 flex-1 px-1 py-2 text-base leading-8 text-[#51452f]">
         <EditorContent
           editor={editor}
-          className="notebook-rich-editor min-h-28 outline-none [&_.tiptap]:min-h-28 [&_.tiptap]:outline-none [&_.tiptap_p]:my-1 [&_.tiptap_ul]:list-disc [&_.tiptap_ul]:pl-6 [&_.tiptap_ol]:list-decimal [&_.tiptap_ol]:pl-6 [&_.tiptap_a]:text-blue-700 [&_.tiptap_a]:underline"
+          className="notebook-rich-editor min-h-28 outline-none [&_.tiptap]:min-h-28 [&_.tiptap]:text-base [&_.tiptap]:leading-8 [&_.tiptap]:outline-none [&_.tiptap_p]:my-1 [&_.tiptap_ul]:list-disc [&_.tiptap_ul]:pl-6 [&_.tiptap_ol]:list-decimal [&_.tiptap_ol]:pl-6 [&_.tiptap_a]:text-blue-700 [&_.tiptap_a]:underline"
         />
       </div>
     </div>
