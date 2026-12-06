@@ -883,6 +883,7 @@ export function NotebookWorkspace({
                         <NotebookRichTextEditor
                           initialContent={newDocument ?? undefined}
                           onChange={setNewDocument}
+                          autoFocus
                         />
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -1165,6 +1166,7 @@ export function NotebookWorkspace({
                               <NotebookRichTextEditor
                                 initialContent={newDocument ?? undefined}
                                 onChange={setNewDocument}
+                                autoFocus
                               />
                               <div className="flex flex-wrap gap-2">
                                 <button
