@@ -1089,7 +1089,12 @@ export function NotebookWorkspace({
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={(event) => event.stopPropagation()}
-                                    className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                                    className="font-semibold text-blue-700 hover:text-blue-900"
+                                    style={{
+                                      textDecorationLine: "underline",
+                                      textDecorationThickness: "1px",
+                                      textUnderlineOffset: "3px",
+                                    }}
                                   >
                                     {contentText(entry.content.title) ||
                                       (locale === "en" ? "Link" : "Link")}
