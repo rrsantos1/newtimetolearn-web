@@ -600,28 +600,29 @@ export function NotebookWorkspace({
     let pageEntryCount = 0;
 
     for (const day of [...notebookDays].reverse()) {
-      const entryIndex = day.entries.findIndex((entry) => entry.id === entryId);
-      const pageChunkIndex = Math.floor(entryIndex / entriesPerPage);
-      const pageChunkCount = Math.max(
+      const chunkCount = Math.max(
         1,
         Math.ceil(day.entries.length / entriesPerPage),
       );
 
-      if (entryIndex >= 0) {
-        const entriesBefore = entryIndex % entriesPerPage;
-        return pageIndex + (pageEntryCount + entriesBefore >= entriesPerPage ? 1 : 0);
-      }
+      for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex += 1) {
+        const start = chunkIndex * entriesPerPage;
+        const chunkEntries = day.entries.slice(start, start + entriesPerPage);
 
-      for (let chunk = 0; chunk < pageChunkCount; chunk += 1) {
-        const chunkSize = Math.min(
-          entriesPerPage,
-          day.entries.length - chunk * entriesPerPage,
-        );
-        if (pageEntryCount > 0 && pageEntryCount + chunkSize > entriesPerPage) {
+        if (
+          pageEntryCount > 0 &&
+          chunkEntries.length > 0 &&
+          pageEntryCount + chunkEntries.length > entriesPerPage
+        ) {
           pageIndex += 1;
           pageEntryCount = 0;
         }
-        pageEntryCount += chunkSize;
+
+        if (chunkEntries.some((entry) => entry.id === entryId)) {
+          return pageIndex;
+        }
+
+        pageEntryCount += chunkEntries.length;
         if (pageEntryCount >= entriesPerPage) {
           pageIndex += 1;
           pageEntryCount = 0;
