@@ -39,12 +39,7 @@ export function NotebookAttachmentImage({
 
   useEffect(() => {
     const element = containerRef.current;
-    if (!element || shouldLoad) return;
-
-    if (priority) {
-      setShouldLoad(true);
-      return;
-    }
+    if (!element || shouldLoad || priority) return;
 
     if (typeof IntersectionObserver === "undefined") {
       let isActive = true;
@@ -71,7 +66,7 @@ export function NotebookAttachmentImage({
   }, [priority, shouldLoad]);
 
   useEffect(() => {
-    if (!shouldLoad) return;
+    if (!priority && !shouldLoad) return;
 
     let isMounted = true;
 
@@ -86,7 +81,7 @@ export function NotebookAttachmentImage({
     return () => {
       isMounted = false;
     };
-  }, [entryId, relationshipId, shouldLoad]);
+  }, [entryId, priority, relationshipId, shouldLoad]);
 
   if (hasError) {
     return (
@@ -103,7 +98,7 @@ export function NotebookAttachmentImage({
         className="flex aspect-video w-full items-center justify-center rounded-lg bg-[#eee5d3] text-xs text-[#76694f]"
         aria-label={t("notebook.imageLazyLabel")}
       >
-        {shouldLoad ? t("notebook.loadingImage") : t("notebook.imageOnScroll")}
+        {priority || shouldLoad ? t("notebook.loadingImage") : t("notebook.imageOnScroll")}
       </div>
     );
   }
