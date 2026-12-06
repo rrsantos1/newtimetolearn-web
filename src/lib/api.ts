@@ -12,6 +12,16 @@ const api = axios.create({
 export const AUTH_TOKEN_KEY = "timetolearn_access_token";
 
 api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    const token = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+
+    if (token) {
+      config.headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+
+  return config;
+});
 
 api.interceptors.response.use(
   (response) => response,
@@ -37,15 +47,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
-  if (typeof window !== "undefined") {
-    const token = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
-
-    if (token) {
-      config.headers.set("Authorization", `Bearer ${token}`);
-    }
-  }
-
-  return config;
-});
 
 export default api;
