@@ -933,7 +933,7 @@ export function NotebookWorkspace({
                       <div className="space-y-3">
                         {sections.map(({ day, entries }) => (
                           <section key={day.id}>
-                            <h3 className="mb-2 border-b border-[#eadfc9] pb-1 text-xs font-bold capitalize text-red-700">
+                            <h3 className="mb-2 border-b border-[#eadfc9] pb-1 text-xs font-bold text-red-700">
                               {formatDay(day.dayDate, locale)}
                             </h3>
                             <div className="space-y-2">
@@ -1089,7 +1089,7 @@ export function NotebookWorkspace({
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={(event) => event.stopPropagation()}
-                                    className="font-semibold text-blue-700 hover:text-blue-900"
+                                    className="font-semibold text-blue-500 hover:text-blue-700"
                                     style={{
                                       textDecorationLine: "underline",
                                       textDecorationThickness: "1px",
