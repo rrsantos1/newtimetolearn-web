@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import type { JSONContent } from "@tiptap/core";
 import { NotebookRichTextEditor } from "./NotebookRichTextEditor";
 import {
@@ -864,7 +865,11 @@ export function NotebookWorkspace({
                 }
               >
                 {pageItems.length === 0 ? (
-                  <article className="h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:col-start-1 md:row-start-1">
+                  <article className="relative h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:col-start-1 md:row-start-1">
+                    <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center" aria-hidden="true">
+                      <Image src="/images/logo.jpg" alt="" fill sizes="180px" className="object-contain opacity-[0.045]" />
+                    </div>
+                    <div className="relative z-10">
                     <div className="mb-5 flex items-center justify-between border-b border-[#d8c9a9] pb-2">
                       <h3 className="text-sm font-bold text-[#66583e]">
                         {t("notebook.addPage")}
@@ -913,13 +918,14 @@ export function NotebookWorkspace({
                           : t("notebook.noPublishedContent")}
                       </div>
                     )}
+                    </div>
                   </article>
                 ) : (
                   pageItems.map(({ sections }, index) => (
                     <article
                       key={`${sections[0]?.day.id ?? "page"}-${index}`}
                       className={
-                        "h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:row-start-1 " +
+                        "relative h-170 min-h-120 max-h-[78vh] overflow-y-auto rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] p-5 shadow-sm sm:p-7 md:row-start-1 " +
                         (pagesPerSpread === 2 && pageItems.length > 1
                           ? index === 0
                             ? "md:col-start-1"
@@ -927,6 +933,10 @@ export function NotebookWorkspace({
                           : "md:col-start-1")
                       }
                     >
+                      <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center" aria-hidden="true">
+                        <Image src="/images/logo.jpg" alt="" fill sizes="180px" className="object-contain opacity-[0.045]" />
+                      </div>
+                      <div className="relative z-10">
                       <div className="mb-3 flex items-center justify-end border-b border-[#d8c9a9] pb-2">
                         <span className="text-xs text-[#998b70]">TimeToLearn</span>
                       </div>
@@ -1186,13 +1196,14 @@ export function NotebookWorkspace({
                             </div>
                           )}
                       </div>
+                      </div>
                     </article>
                   ))
                 )}
                 {pagesPerSpread === 2 && pageItems.length < 2 && (
                   <article
                     aria-hidden="true"
-                    className="hidden h-170 min-h-120 max-h-[78vh] rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] shadow-sm md:col-start-3 md:row-start-1 md:block"
+                    className="relative hidden h-170 min-h-120 max-h-[78vh] rounded-lg border border-[#d8c9a9] bg-[repeating-linear-gradient(to_bottom,#fffdf5_0px,#fffdf5_27px,#dce5ef_28px)] shadow-sm md:col-start-3 md:row-start-1 md:block"
                   />
                 )}
                 {pagesPerSpread === 2 && (
