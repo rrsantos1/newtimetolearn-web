@@ -21,22 +21,72 @@ export default function TeacherClassroomDetailPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  
   const load = useCallback(async () => {
     if (!classroomId) return;
-    setLoading(true);
+
     try {
-      const [classroomData, relationshipData, classroomList] = await Promise.all([getClassroom(classroomId), listTeacherRelationships("ACTIVE"), listClassrooms()]);
-      setClassroom(classroomData);
-      setRelationships(relationshipData);
-      setClassrooms(classroomList);
-      setError("");
+      const [classroomData, relationshipData, classroomList] = await Promise.all([
+        getClassroom(classroomId),
+        listTeacherRelationships("ACTIVE"),
+        listClassrooms(),
+      ]);
+
+      return {
+        classroom: classroomData,
+        relationships: relationshipData,
+        classrooms: classroomList,
+        error: "",
+      };
     } catch {
-      setError(t("classrooms.loadError"));
+      return {
+        classroom: null,
+        relationships: [],
+        classrooms: [],
+        error: t("classrooms.loadError"),
+      };
+    }
+  }, [classroomId, t]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function initialize() {
+      const result = await load();
+
+      if (cancelled || !result) return;
+
+      setClassroom(result.classroom);
+      setRelationships(result.relationships);
+      setClassrooms(result.classrooms);
+      setError(result.error);
+      setLoading(false);
+    }
+
+    void initialize();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
+
+  const refreshClassroom = useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const result = await load();
+
+      if (!result) return;
+
+      setClassroom(result.classroom);
+      setRelationships(result.relationships);
+      setClassrooms(result.classrooms);
+      setError(result.error);
     } finally {
       setLoading(false);
     }
-  }, [classroomId, t]);
-  useEffect(() => { void load(); }, [load]);
+  }, [load]);
+
   const available = useMemo(() => {
     const members = new Set(classrooms.flatMap((item) => item.students.map((student) => student.relationshipId)));
     return relationships.filter((relationship) => !members.has(relationship.id));
@@ -47,7 +97,8 @@ export default function TeacherClassroomDetailPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       await addStudentToClassroom(classroomId, selectedRelationshipId);
-      setNotice(t("classrooms.addSuccess")); setSelectedRelationshipId(""); await load();
+      setNotice(t("classrooms.addSuccess")); setSelectedRelationshipId(""); 
+      await refreshClassroom();
     } catch {
       setError(t("classrooms.operationError"));
     } finally { setBusy(false); }
@@ -56,7 +107,8 @@ export default function TeacherClassroomDetailPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       await removeStudentFromClassroom(classroomId, relationshipId);
-      setNotice(t("classrooms.removeSuccess")); await load();
+      setNotice(t("classrooms.removeSuccess")); 
+      await refreshClassroom();
     } catch {
       setError(t("classrooms.operationError"));
     } finally { setBusy(false); }
