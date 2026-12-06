@@ -8,6 +8,7 @@ import {
   teacherSubscriptionService,
 } from "@/modules/subscriptions/services/teacherSubscriptionService";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import type {
   TeacherEntitlements,
   TeacherSubscriptionStatus,
@@ -33,6 +34,10 @@ function hasSubscriptionToManage(status: TeacherSubscriptionStatus): boolean {
 
 export default function TeacherSubscriptionPage() {
   const { t, locale } = useTranslation();
+  const { user } = useAuth();
+  const isTeacherAdmin =
+    user?.roles.includes("TEACHER") === true &&
+    user.roles.includes("ADMIN");
   const statusLabels: Record<TeacherSubscriptionStatus, string> = {
     FREE: t("subscription.status.free"),
     PENDING: t("subscription.status.pending"),
@@ -109,8 +114,13 @@ export default function TeacherSubscriptionPage() {
   }
 
   const status = entitlements?.subscriptionStatus ?? "FREE";
-  const isPaid = entitlements?.planCode === "TEACHER_MONTHLY";
-  const canManage = hasSubscriptionToManage(status);
+  const isPaid = isTeacherAdmin || entitlements?.planCode === "TEACHER_MONTHLY";
+  const canManage = !isTeacherAdmin && hasSubscriptionToManage(status);
+  const displayedPlanName = isTeacherAdmin ? t("subscription.teacher") : entitlements?.planName ?? "";
+  const displayedStatus = isTeacherAdmin ? t("subscription.teacher") : statusLabels[status];
+  const displayedStorage = isTeacherAdmin ? 5 * 1024 ** 3 : entitlements?.storageLimitBytes ?? 0;
+  const displayedStudentLimit = isTeacherAdmin ? null : entitlements?.studentLimit ?? 0;
+  const displayedRemovesAds = isTeacherAdmin || entitlements?.removesAds === true;
 
   return (
     <RoleBasedLayout
@@ -148,37 +158,37 @@ export default function TeacherSubscriptionPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-sm font-medium text-muted">{t("subscription.currentPlan")}</p>
-                    <h2 className="mt-1 text-2xl font-bold text-dark">{entitlements.planName}</h2>
-                    <p className="mt-2 text-sm text-muted">{statusLabels[status]}</p>
+                    <h2 className="mt-1 text-2xl font-bold text-dark">{displayedPlanName}</h2>
+                    <p className="mt-2 text-sm text-muted">{displayedStatus}</p>
                   </div>
-                  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${status === "ACTIVE" ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-800"}`}>
-                    {status === "ACTIVE" ? <Check size={15} aria-hidden="true" /> : <CreditCard size={15} aria-hidden="true" />}
-                    {statusLabels[status]}
+                  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${isTeacherAdmin || status === "ACTIVE" ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-800"}`}>
+                    {isTeacherAdmin || status === "ACTIVE" ? <Check size={15} aria-hidden="true" /> : <CreditCard size={15} aria-hidden="true" />}
+                    {displayedStatus}
                   </span>
                 </div>
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs font-medium text-muted">{t("subscription.storage")}</p>
-                    <p className="mt-1 text-lg font-bold text-dark">{formatStorage(entitlements.storageLimitBytes, locale)}</p>
+                    <p className="mt-1 text-lg font-bold text-dark">{formatStorage(displayedStorage, locale)}</p>
                   </div>
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs font-medium text-muted">{t("subscription.students")}</p>
                     <p className="mt-1 text-lg font-bold text-dark">
-                      {entitlements.studentLimit === null ? t("subscription.unlimited") : `${entitlements.reservedStudents} ${t("subscription.of")} ${entitlements.studentLimit}`}
+                      {displayedStudentLimit === null ? t("subscription.unlimited") : `${entitlements.reservedStudents} ${t("subscription.of")} ${displayedStudentLimit}`}
                     </p>
-                    {entitlements.studentsRemaining !== null && (
+                    {!isTeacherAdmin && entitlements.studentsRemaining !== null && (
                       <p className="mt-1 text-xs text-muted">{entitlements.studentsRemaining} {t("subscription.spotsAvailable")}</p>
                     )}
                   </div>
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs font-medium text-muted">{t("subscription.ads")}</p>
-                    <p className="mt-1 text-lg font-bold text-dark">{entitlements.removesAds ? t("subscription.adsRemoved") : t("subscription.adsShown")}</p>
+                    <p className="mt-1 text-lg font-bold text-dark">{displayedRemovesAds ? t("subscription.adsRemoved") : t("subscription.adsShown")}</p>
                   </div>
                 </div>
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                  {canManage ? (
+                  {!isTeacherAdmin && (canManage ? (
                     <button
                       type="button"
                       onClick={() => void handleCancel()}
@@ -199,7 +209,7 @@ export default function TeacherSubscriptionPage() {
                       <CreditCard size={17} aria-hidden="true" />
                       {isSubmitting ? t("subscription.checkoutPreparing") : entitlements.paymentIntegrationEnabled ? t("subscription.subscribePrice") : t("subscription.comingSoon")}
                     </button>
-                  )}
+                  ))}
                   <button
                     type="button"
                     onClick={() => void loadEntitlements()}
