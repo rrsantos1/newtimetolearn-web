@@ -556,23 +556,10 @@ export function NotebookWorkspace({
       form.reset();
       setShowAttachmentModal(false);
       const updatedDays = await loadContent();
-      const orderedUpdatedDays = [...updatedDays].reverse();
-      let targetPageIndex = -1;
-      let pageOffset = 0;
-      for (const day of orderedUpdatedDays) {
-        const entryIndex = day.entries.findIndex(
-          (entry) => entry.id === created.entry.id,
-        );
-        if (entryIndex >= 0) {
-          targetPageIndex =
-            pageOffset + Math.floor(entryIndex / entriesPerPage);
-          break;
-        }
-        pageOffset += Math.max(
-          1,
-          Math.ceil(day.entries.length / entriesPerPage),
-        );
-      }
+      const targetPageIndex = findEntryPageIndex(
+        updatedDays,
+        created.entry.id,
+      );
       if (targetPageIndex >= 0) {
         setCurrentSpreadIndex(
           Math.floor(targetPageIndex / (twoPages && !isSmallScreen ? 2 : 1)),
@@ -609,18 +596,11 @@ export function NotebookWorkspace({
     notebookDays: NotebookDay[],
     entryId: string,
   ): number {
-    let pageOffset = 0;
-    for (const day of [...notebookDays].reverse()) {
-      const entryIndex = day.entries.findIndex((entry) => entry.id === entryId);
-      if (entryIndex >= 0) {
-        return pageOffset + Math.floor(entryIndex / entriesPerPage);
-      }
-      pageOffset += Math.max(
-        1,
-        Math.ceil(day.entries.length / entriesPerPage),
-      );
-    }
-    return -1;
+    return allPageItems.findIndex((page) =>
+      page.sections.some((section) =>
+        section.entries.some((entry) => entry.id === entryId),
+      ),
+    );
   }
 
   function navigateToEntry(entryId: string, notebookDays: NotebookDay[]): void {
@@ -778,37 +758,65 @@ export function NotebookWorkspace({
     dayDate: today,
     entries: [],
   };
-  const allPageItems = [
-    ...orderedDays.flatMap((day) => {
-      if (day.entries.length === 0) {
-        return [{ day, entries: [], entryOffset: 0 }];
-      }
+  const daySections = orderedDays.flatMap((day) => {
+    if (day.entries.length === 0) {
+      return [{ day, entries: [] as NotebookDay["entries"], entryOffset: 0 }];
+    }
 
-      return Array.from(
-        { length: Math.ceil(day.entries.length / entriesPerPage) },
-        (_, pageIndex) => {
-          const entryOffset = pageIndex * entriesPerPage;
-          return {
-            day,
-            entries: day.entries.slice(
-              entryOffset,
-              entryOffset + entriesPerPage,
-            ),
-            entryOffset,
-          };
-        },
-      );
-    }),
-    ...(isCreatingText && isCreatingNewDay && !hasTodayPage
-      ? [
-          {
-            day: draftDay,
-            entries: [] as NotebookDay["entries"],
-            entryOffset: 0,
-          },
-        ]
-      : []),
-  ];
+    return Array.from(
+      { length: Math.ceil(day.entries.length / entriesPerPage) },
+      (_, pageIndex) => {
+        const entryOffset = pageIndex * entriesPerPage;
+        return {
+          day,
+          entries: day.entries.slice(entryOffset, entryOffset + entriesPerPage),
+          entryOffset,
+        };
+      },
+    );
+  });
+
+  const allPageItems: Array<{
+    sections: typeof daySections;
+  }> = [];
+  let currentSections: typeof daySections = [];
+  let currentEntryCount = 0;
+
+  const pushCurrentPage = (): void => {
+    if (currentSections.length === 0) return;
+    allPageItems.push({ sections: currentSections });
+    currentSections = [];
+    currentEntryCount = 0;
+  };
+
+  for (const section of daySections) {
+    if (
+      currentSections.length > 0 &&
+      section.entries.length > 0 &&
+      currentEntryCount + section.entries.length > entriesPerPage
+    ) {
+      pushCurrentPage();
+    }
+
+    currentSections.push(section);
+    currentEntryCount += section.entries.length;
+
+    if (currentEntryCount >= entriesPerPage) pushCurrentPage();
+  }
+
+  if (isCreatingText && isCreatingNewDay && !hasTodayPage) {
+    const draftSection = {
+      day: draftDay,
+      entries: [] as NotebookDay["entries"],
+      entryOffset: 0,
+    };
+    if (currentSections.length > 0) {
+      currentSections.push(draftSection);
+    } else {
+      currentSections = [draftSection];
+    }
+  }
+  pushCurrentPage();
   const selectedEntryRecord = days
     .flatMap((day) =>
       day.entries.map((entry) => ({ day, entry })),
@@ -906,7 +914,7 @@ export function NotebookWorkspace({
                     )}
                   </article>
                 ) : (
-                  pageItems.map(({ day, entries, entryOffset }, index) => (
+                  pageItems.map(({ sections }, index) => (
                     <article
                       key={`${day.id}-${index}`}
                       className={
@@ -918,16 +926,17 @@ export function NotebookWorkspace({
                           : "md:col-start-1")
                       }
                     >
-                      <div className="mb-5 flex items-center justify-between border-b border-[#d8c9a9] pb-2">
-                        <h3 className="text-sm font-bold capitalize text-red-700">
-                          {formatDay(day.dayDate, locale)}
-                        </h3>
-                        <span className="text-xs text-[#998b70]">
-                          TimeToLearn
-                        </span>
+                      <div className="mb-3 flex items-center justify-end border-b border-[#d8c9a9] pb-2">
+                        <span className="text-xs text-[#998b70]">TimeToLearn</span>
                       </div>
-                      <div className="space-y-4">
-                        {entries.map((entry, entryIndex) => {
+                      <div className="space-y-3">
+                        {sections.map(({ day, entries, entryOffset }) => (
+                          <section key={day.id}>
+                            <h3 className="mb-2 border-b border-[#eadfc9] pb-1 text-xs font-bold capitalize text-red-700">
+                              {formatDay(day.dayDate, locale)}
+                            </h3>
+                            <div className="space-y-2">
+                              {entries.map((entry, entryIndex) => {
                           const absoluteIndex = entryIndex + entryOffset;
                           const isEditingText =
                             editingEntryId === entry.id &&
@@ -945,8 +954,7 @@ export function NotebookWorkspace({
                                     : "")
                               }
                             >
-                              {mode === "teacher" && (
-                                <button
+                              <button
                                   type="button"
                                   onClick={() =>
                                     setSelectedEntryId((current) =>
@@ -959,8 +967,7 @@ export function NotebookWorkspace({
                                   {selectedEntryId === entry.id
                                     ? locale === "en" ? "Selected block" : "Bloco selecionado"
                                     : locale === "en" ? "Select block" : "Selecionar bloco"}
-                                </button>
-                              )}
+                              </button>
                               {entry.kind === "IMAGE" ? (
                                 <div className="p-2">
                                   <NotebookAttachmentImage
@@ -1041,7 +1048,7 @@ export function NotebookWorkspace({
                                     aria-hidden="true"
                                   />
                                   <div className="min-w-0 flex-1">
-                                    <p className="break-all text-sm font-semibold text-[#51452f]">
+                                    <p className="break-all text-base font-semibold text-[#51452f]">
                                       {contentText(entry.content.fileName) ||
                                         "Anexo"}
                                     </p>
@@ -1124,13 +1131,16 @@ export function NotebookWorkspace({
                                   </div>
                                 </div>
                               ) : (
-                                <div className="p-2 text-sm leading-7 text-[#51452f]">
+                                <div className="p-2 text-base leading-8 text-[#51452f]">
                                   {renderNotebookText(entry.content)}
                                 </div>
                               )}
                             </div>
                           );
-                        })}
+                              })}
+                            </div>
+                          </section>
+                        ))}
                         {mode === "teacher" &&
                           isCreatingText &&
                           safeSpreadIndex * pagesPerSpread + index ===
@@ -1208,7 +1218,9 @@ export function NotebookWorkspace({
                       const todayDate = getLocalDateValue();
                       const todayPageIndexes = allPageItems
                         .map((item, index) =>
-                          item.day.dayDate.slice(0, 10) === todayDate
+                          item.sections.some(
+                            (section) => section.day.dayDate.slice(0, 10) === todayDate,
+                          )
                             ? index
                             : -1,
                         )
@@ -1476,7 +1488,10 @@ export function NotebookWorkspace({
                 onSubmit={(event) => {
                   event.preventDefault();
                   const pageIndex = allPageItems.findIndex(
-                    (item) => item.day.dayDate.slice(0, 10) === dateLookup,
+                    (item) =>
+                      item.sections.some(
+                        (section) => section.day.dayDate.slice(0, 10) === dateLookup,
+                      ),
                   );
                   if (pageIndex < 0) {
                     setError(t("notebook.noContentForDate"));
