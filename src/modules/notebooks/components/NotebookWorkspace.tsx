@@ -314,6 +314,7 @@ export function NotebookWorkspace({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploadingAttachment, setIsUploadingAttachment] = useState(false);
   const [focusedEntryId, setFocusedEntryId] = useState<string | null>(null);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [activeAttachmentAction, setActiveAttachmentAction] = useState<{
     entryId: string;
     action: "download" | "open";
@@ -808,6 +809,12 @@ export function NotebookWorkspace({
         ]
       : []),
   ];
+  const selectedEntryRecord = days
+    .flatMap((day) =>
+      day.entries.map((entry) => ({ day, entry })),
+    )
+    .find(({ entry }) => entry.id === selectedEntryId);
+
   const pagesPerSpread = twoPages && !isSmallScreen ? 2 : 1;
   const totalSpreads = Math.max(
     1,
@@ -931,259 +938,28 @@ export function NotebookWorkspace({
                               key={entry.id}
                               className={
                                 "py-2" +
-                                (focusedEntryId === entry.id
-                                  ? " rounded-xl ring-2 ring-[#d4a72c] ring-offset-2 transition-shadow"
-                                  : "")
+                                (selectedEntryId === entry.id
+                                  ? " rounded-xl ring-2 ring-[#8b6b2e] ring-offset-2"
+                                  : focusedEntryId === entry.id
+                                    ? " rounded-xl ring-2 ring-[#d4a72c] ring-offset-2 transition-shadow"
+                                    : "")
                               }
                             >
-                              {isReordering &&
-                                renderOrderControls(day, absoluteIndex)}
                               {mode === "teacher" && (
-                                <div className="mb-2 flex flex-wrap items-center justify-end gap-1">
-                                  {entry.kind === "TEXT" && (
-                                    <button
-                                      type="button"
-                                      onClick={() => startTextEdit(entry)}
-                                      aria-label={t("notebook.editText")}
-                                      title={t("notebook.editText")}
-                                      className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] hover:bg-[#f5efdf]"
-                                    >
-                                      <Pencil size={15} aria-hidden="true" />
-                                    </button>
-                                  )}
-                                  {entry.kind === "ACTIVITY_LINK" && (
-                                    <button
-                                      type="button"
-                                      onClick={() => startLinkEdit(entry)}
-                                      aria-label={t("notebook.editLink")}
-                                      title={t("notebook.editLink")}
-                                      className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] hover:bg-[#f5efdf]"
-                                    >
-                                      <Pencil size={15} aria-hidden="true" />
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setDateEntry({
-                                        entryId: entry.id,
-                                        date: day.dayDate.slice(0, 10),
-                                      })
-                                    }
-                                    aria-label={t("notebook.changeDate")}
-                                    title={t("notebook.changeDate")}
-                                    className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] hover:bg-[#f5efdf]"
-                                  >
-                                    <CalendarDays
-                                      size={15}
-                                      aria-hidden="true"
-                                    />
-                                  </button>
-                                  {entry.kind === "FILE" && (
-                                    <>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          void handleAttachmentDownload(
-                                            entry.id,
-                                            contentText(
-                                              entry.content.fileName,
-                                            ) || "anexo",
-                                            contentText(
-                                              entry.content.contentType,
-                                            ).startsWith("video/")
-                                              ? 360_000
-                                              : 60_000,
-                                          )
-                                        }
-                                        disabled={
-                                          activeAttachmentAction !== null
-                                        }
-                                        aria-label={`Baixar ${contentText(entry.content.fileName) || t("notebook.file")}`}
-                                        title={
-                                          activeAttachmentAction?.entryId ===
-                                            entry.id &&
-                                          activeAttachmentAction.action ===
-                                            "download"
-                                            ? t("notebook.downloading")
-                                            : t("notebook.downloadFile")
-                                        }
-                                        className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] hover:bg-[#f5efdf] disabled:cursor-wait disabled:opacity-50"
-                                      >
-                                        {activeAttachmentAction?.entryId ===
-                                          entry.id &&
-                                        activeAttachmentAction.action ===
-                                          "download" ? (
-                                          <LoaderCircle
-                                            size={15}
-                                            className="animate-spin"
-                                            aria-hidden="true"
-                                          />
-                                        ) : (
-                                          <Download
-                                            size={15}
-                                            aria-hidden="true"
-                                          />
-                                        )}
-                                      </button>
-                                      {!contentText(
-                                        entry.content.contentType,
-                                      ).startsWith("video/") && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            void handleOpenAttachment(entry.id)
-                                          }
-                                          disabled={
-                                            activeAttachmentAction !== null
-                                          }
-                                          aria-label={`Abrir ${contentText(entry.content.fileName) || t("notebook.document")} no navegador`}
-                                          title={
-                                            activeAttachmentAction?.entryId ===
-                                              entry.id &&
-                                            activeAttachmentAction.action ===
-                                              "open"
-                                              ? t("notebook.opening")
-                                              : t("notebook.openInBrowser")
-                                          }
-                                          className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] hover:bg-[#f5efdf] disabled:cursor-wait disabled:opacity-50"
-                                        >
-                                          {activeAttachmentAction?.entryId ===
-                                            entry.id &&
-                                          activeAttachmentAction.action ===
-                                            "open" ? (
-                                            <LoaderCircle
-                                              size={15}
-                                              className="animate-spin"
-                                              aria-hidden="true"
-                                            />
-                                          ) : (
-                                            <Eye size={15} aria-hidden="true" />
-                                          )}
-                                        </button>
-                                      )}
-                                    </>
-                                  )}
-                                  {entry.kind === "IMAGE" && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setResizingImageEntryId((current) =>
-                                          current === entry.id
-                                            ? null
-                                            : entry.id,
-                                        )
-                                      }
-                                      aria-label={
-                                        resizingImageEntryId === entry.id
-                                          ? t("notebook.closeResize")
-                                          : t("notebook.resizeImage")
-                                      }
-                                      aria-expanded={
-                                        resizingImageEntryId === entry.id
-                                      }
-                                      title={t("notebook.resizeImage")}
-                                      className={
-                                        resizingImageEntryId === entry.id
-                                          ? "inline-flex size-8 items-center justify-center rounded-lg border border-[#8b6b2e] bg-[#f5efdf] text-[#51452f]"
-                                          : "inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] hover:bg-[#f5efdf]"
-                                      }
-                                    >
-                                      <SlidersHorizontal
-                                        size={15}
-                                        aria-hidden="true"
-                                      />
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleDeleteEntry(entry.id)
-                                    }
-                                    disabled={isSavingEdit}
-                                    aria-label={t("notebook.removeContent")}
-                                    title={t("notebook.removeContent")}
-                                    className="inline-flex size-8 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 hover:bg-red-50 disabled:opacity-40"
-                                  >
-                                    <Trash2 size={15} aria-hidden="true" />
-                                  </button>
-                                </div>
-                              )}
-                              {mode === "student" && entry.kind === "FILE" && (
-                                <div className="mb-2 flex items-center justify-end gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleAttachmentDownload(
-                                        entry.id,
-                                        contentText(entry.content.fileName) ||
-                                          "anexo",
-                                        contentText(
-                                          entry.content.contentType,
-                                        ).startsWith("video/")
-                                          ? 360_000
-                                          : 60_000,
-                                      )
-                                    }
-                                    disabled={activeAttachmentAction !== null}
-                                    aria-label={`Baixar ${contentText(entry.content.fileName) || t("notebook.file")}`}
-                                    title={
-                                      activeAttachmentAction?.entryId ===
-                                        entry.id &&
-                                      activeAttachmentAction.action ===
-                                        "download"
-                                        ? t("notebook.downloading")
-                                        : t("notebook.downloadFile")
-                                    }
-                                    className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] disabled:cursor-wait disabled:opacity-50"
-                                  >
-                                    {activeAttachmentAction?.entryId ===
-                                      entry.id &&
-                                    activeAttachmentAction.action ===
-                                      "download" ? (
-                                      <LoaderCircle
-                                        size={15}
-                                        className="animate-spin"
-                                        aria-hidden="true"
-                                      />
-                                    ) : (
-                                      <Download size={15} aria-hidden="true" />
-                                    )}
-                                  </button>
-                                  {!contentText(
-                                    entry.content.contentType,
-                                  ).startsWith("video/") && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void handleOpenAttachment(entry.id)
-                                      }
-                                      disabled={activeAttachmentAction !== null}
-                                      aria-label={`Abrir ${contentText(entry.content.fileName) || t("notebook.document")} no navegador`}
-                                      title={
-                                        activeAttachmentAction?.entryId ===
-                                          entry.id &&
-                                        activeAttachmentAction.action === "open"
-                                          ? t("notebook.opening")
-                                          : t("notebook.openInBrowser")
-                                      }
-                                      className="inline-flex size-8 items-center justify-center rounded-lg border border-[#c8b994] bg-white text-[#51452f] disabled:cursor-wait disabled:opacity-50"
-                                    >
-                                      {activeAttachmentAction?.entryId ===
-                                        entry.id &&
-                                      activeAttachmentAction.action ===
-                                        "open" ? (
-                                        <LoaderCircle
-                                          size={15}
-                                          className="animate-spin"
-                                          aria-hidden="true"
-                                        />
-                                      ) : (
-                                        <Eye size={15} aria-hidden="true" />
-                                      )}
-                                    </button>
-                                  )}
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedEntryId((current) =>
+                                      current === entry.id ? null : entry.id,
+                                    )
+                                  }
+                                  aria-pressed={selectedEntryId === entry.id}
+                                  className="mb-1 text-[11px] font-semibold text-[#8b6b2e] underline underline-offset-2"
+                                >
+                                  {selectedEntryId === entry.id
+                                    ? locale === "en" ? "Selected block" : "Bloco selecionado"
+                                    : locale === "en" ? "Select block" : "Selecionar bloco"}
+                                </button>
                               )}
                               {entry.kind === "IMAGE" ? (
                                 <div className="p-2">
@@ -1532,6 +1308,128 @@ export function NotebookWorkspace({
                   <BookOpen size={18} aria-hidden="true" />
                 </button>
               )}
+              {mode === "teacher" && (
+                <>
+                  <span className="my-1 h-px w-8 bg-[#c8b994]" aria-hidden="true" />
+                  <button
+                    type="button"
+                    disabled={!selectedEntryRecord || selectedEntryRecord.entry.kind !== "TEXT" && selectedEntryRecord.entry.kind !== "ACTIVITY_LINK"}
+                    onClick={() => {
+                      if (!selectedEntryRecord) return;
+                      if (selectedEntryRecord.entry.kind === "TEXT") startTextEdit(selectedEntryRecord.entry);
+                      if (selectedEntryRecord.entry.kind === "ACTIVITY_LINK") startLinkEdit(selectedEntryRecord.entry);
+                    }}
+                    aria-label={locale === "en" ? "Edit selected block" : "Editar bloco selecionado"}
+                    title={locale === "en" ? "Edit selected block" : "Editar bloco selecionado"}
+                    className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <Pencil size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!selectedEntryRecord}
+                    onClick={() => {
+                      if (selectedEntryRecord) {
+                        setDateEntry({
+                          entryId: selectedEntryRecord.entry.id,
+                          date: selectedEntryRecord.day.dayDate.slice(0, 10),
+                        });
+                      }
+                    }}
+                    aria-label={locale === "en" ? "Change selected block date" : "Alterar data do bloco selecionado"}
+                    title={locale === "en" ? "Change date" : "Alterar data"}
+                    className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <CalendarDays size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!selectedEntryRecord || selectedEntryRecord.entry.kind !== "IMAGE"}
+                    onClick={() => {
+                      if (selectedEntryRecord?.entry.kind === "IMAGE") {
+                        setResizingImageEntryId((current) =>
+                          current === selectedEntryRecord.entry.id ? null : selectedEntryRecord.entry.id,
+                        );
+                      }
+                    }}
+                    aria-label={locale === "en" ? "Resize selected image" : "Redimensionar imagem selecionada"}
+                    title={locale === "en" ? "Resize image" : "Redimensionar imagem"}
+                    className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <SlidersHorizontal size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!selectedEntryRecord}
+                    onClick={() => {
+                      if (selectedEntryRecord) void handleDeleteEntry(selectedEntryRecord.entry.id);
+                    }}
+                    aria-label={locale === "en" ? "Delete selected block" : "Excluir bloco selecionado"}
+                    title={locale === "en" ? "Delete block" : "Excluir bloco"}
+                    className="inline-flex size-10 items-center justify-center rounded-xl border border-red-200 bg-[#fffdf5] text-red-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <Trash2 size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!selectedEntryRecord || !isReordering || selectedEntryRecord.entry.kind === "IMAGE"}
+                    onClick={() => {
+                      if (!selectedEntryRecord) return;
+                      const index = selectedEntryRecord.day.entries.findIndex((entry) => entry.id === selectedEntryRecord.entry.id);
+                      void moveEntry(selectedEntryRecord.day, index, -1);
+                    }}
+                    aria-label={locale === "en" ? "Move selected block up" : "Mover bloco selecionado para cima"}
+                    title={locale === "en" ? "Move up" : "Mover para cima"}
+                    className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ArrowUp size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!selectedEntryRecord || !isReordering}
+                    onClick={() => {
+                      if (!selectedEntryRecord) return;
+                      const index = selectedEntryRecord.day.entries.findIndex((entry) => entry.id === selectedEntryRecord.entry.id);
+                      void moveEntry(selectedEntryRecord.day, index, 1);
+                    }}
+                    aria-label={locale === "en" ? "Move selected block down" : "Mover bloco selecionado para baixo"}
+                    title={locale === "en" ? "Move down" : "Mover para baixo"}
+                    className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ArrowDown size={18} aria-hidden="true" />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                disabled={!selectedEntryRecord || selectedEntryRecord.entry.kind !== "FILE"}
+                onClick={() => {
+                  if (selectedEntryRecord?.entry.kind !== "FILE") return;
+                  const entry = selectedEntryRecord.entry;
+                  void handleAttachmentDownload(
+                    entry.id,
+                    contentText(entry.content.fileName) || "anexo",
+                    contentText(entry.content.contentType).startsWith("video/") ? 360_000 : 60_000,
+                  );
+                }}
+                aria-label={locale === "en" ? "Download selected file" : "Baixar arquivo selecionado"}
+                title={locale === "en" ? "Download file" : "Baixar arquivo"}
+                className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                {activeAttachmentAction?.action === "download" ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Download size={18} aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                disabled={!selectedEntryRecord || selectedEntryRecord.entry.kind !== "FILE" || contentText(selectedEntryRecord.entry.content.contentType).startsWith("video/")}
+                onClick={() => {
+                  if (selectedEntryRecord?.entry.kind === "FILE") void handleOpenAttachment(selectedEntryRecord.entry.id);
+                }}
+                aria-label={locale === "en" ? "View selected file" : "Visualizar arquivo selecionado"}
+                title={locale === "en" ? "View file" : "Visualizar arquivo"}
+                className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                {activeAttachmentAction?.action === "open" ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
               <button
                 type="button"
                 onClick={() => setShowNotes((value) => !value)}
