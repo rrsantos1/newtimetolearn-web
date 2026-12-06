@@ -10,6 +10,7 @@ interface NotebookAttachmentImageProps {
   fileName: string;
   initialWidth?: number;
   canResize?: boolean;
+  priority?: boolean;
   resizeOpen?: boolean;
   onCancelResize?: () => void;
   onSaveWidth?: (width: number) => Promise<void>;
@@ -21,6 +22,7 @@ export function NotebookAttachmentImage({
   fileName,
   initialWidth = 100,
   canResize = false,
+  priority = false,
   resizeOpen = false,
   onCancelResize,
   onSaveWidth,
@@ -38,6 +40,11 @@ export function NotebookAttachmentImage({
   useEffect(() => {
     const element = containerRef.current;
     if (!element || shouldLoad) return;
+
+    if (priority) {
+      setShouldLoad(true);
+      return;
+    }
 
     if (typeof IntersectionObserver === "undefined") {
       let isActive = true;
@@ -61,7 +68,7 @@ export function NotebookAttachmentImage({
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [shouldLoad]);
+  }, [priority, shouldLoad]);
 
   useEffect(() => {
     if (!shouldLoad) return;
@@ -133,7 +140,7 @@ export function NotebookAttachmentImage({
             alt={fileName}
             fill
             unoptimized
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
             sizes="(max-width: 768px) 90vw, 40vw"
             className="object-contain" quality={95}
           />
