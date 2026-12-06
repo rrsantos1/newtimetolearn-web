@@ -432,37 +432,6 @@ export function NotebookWorkspace({
     }
   }
 
-  function renderOrderControls(
-    day: NotebookDay,
-    entryIndex: number,
-  ): ReactNode {
-    return (
-      <div className="mb-2 flex items-center justify-end gap-1">
-        <span className="mr-auto text-[11px] font-semibold text-[#76694f]">
-          {t("notebook.orderPosition")} {entryIndex + 1}
-        </span>
-        <button
-          type="button"
-          disabled={isSavingOrder || entryIndex === 0}
-          onClick={() => void moveEntry(day, entryIndex, -1)}
-          aria-label={t("notebook.moveUp")}
-          className="inline-flex size-8 items-center justify-center rounded-md border border-[#c8b994] bg-white text-[#51452f] disabled:opacity-30"
-        >
-          <ArrowUp size={15} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          disabled={isSavingOrder || entryIndex === day.entries.length - 1}
-          onClick={() => void moveEntry(day, entryIndex, 1)}
-          aria-label={t("notebook.moveDown")}
-          className="inline-flex size-8 items-center justify-center rounded-md border border-[#c8b994] bg-white text-[#51452f] disabled:opacity-30"
-        >
-          <ArrowDown size={15} aria-hidden="true" />
-        </button>
-      </div>
-    );
-  }
-
   async function handleAttachmentDownload(
     entryId: string,
     fileName: string,
