@@ -108,9 +108,9 @@ export default function PublicActivitiesPage() {
         ) : result?.items.length ? (
           <>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {result.items.map((activity) => (
+              {result.items.map((activity, index) => (
                 <article key={activity.slug} className="flex flex-col rounded-2xl border border-border bg-white p-5 shadow-sm">
-                  <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? getActivityName(activity)} />
+                  <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? getActivityName(activity)} loading={index === 0 ? "eager" : "lazy"} />
                   <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{t(activityTypeKeys[activity.type])}</p>
                   <h2 className="mt-2 text-lg font-bold text-dark">{getActivityName(activity)}</h2>
                   {activity.latestVersion?.description && <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{activity.latestVersion.description}</p>}
