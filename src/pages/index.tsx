@@ -209,9 +209,9 @@ export default function Home() {
             </Link>
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {publicActivities.map((activity) => (
+            {publicActivities.map((activity, index) => (
               <article key={activity.slug} className="flex flex-col rounded-2xl border border-border bg-white p-5 shadow-sm">
-                <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? activity.latestVersion?.name} />
+                <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? activity.latestVersion?.name} loading={index === 0 ? "eager" : "lazy"} />
                 <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{activity.type.replaceAll("_", " ")}</p>
                 <h3 className="mt-2 text-lg font-bold text-dark">{activity.latestVersion?.name ?? activity.publishedVersion?.name ?? "Atividade"}</h3>
                 {activity.latestVersion?.description && <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{activity.latestVersion.description}</p>}
