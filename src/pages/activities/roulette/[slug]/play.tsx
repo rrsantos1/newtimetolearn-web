@@ -122,14 +122,17 @@ export default function RoulettePlayPage() {
     setRotation((current) => current % 360);
     setSpinning(false);
   }
+  const longestTopicLength = Math.max(0, ...wheelTopics.map((topic) => topic.length));
   const labelFontClass =
-    wheelTopics.length > 20
-      ? "text-sm sm:text-[15px]"
-      : wheelTopics.length > 14
-        ? "text-[15px] sm:text-base"
-        : wheelTopics.length > 8
-          ? "text-base sm:text-lg"
-          : "text-lg sm:text-xl";
+    longestTopicLength > 80
+      ? "text-[10px] sm:text-xs"
+      : wheelTopics.length > 20
+        ? "text-sm sm:text-[15px]"
+        : wheelTopics.length > 14
+          ? "text-[15px] sm:text-base"
+          : wheelTopics.length > 8
+            ? "text-base sm:text-lg"
+            : "text-lg sm:text-xl";
   const gradient =
     wheelTopics.length > 0
       ? `conic-gradient(${wheelTopics.map((_, index) => `${COLORS[index % COLORS.length]} ${(index / wheelTopics.length) * 100}% ${((index + 1) / wheelTopics.length) * 100}%`).join(", ")})`
