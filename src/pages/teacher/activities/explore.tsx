@@ -278,7 +278,7 @@ export default function ExploreActivitiesPage() {
             aria-label={t("teacherExplore.libraryLabel")}
             className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
-            {result.items.map((activity) => (
+            {result.items.map((activity, index) => (
               <article
                 key={activity.slug}
                 className="group h-full overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg sm:p-5"
@@ -290,6 +290,7 @@ export default function ExploreActivitiesPage() {
                       coverImageUrl={activity.coverImageUrl}
                       altText={activity.coverAltText ?? getActivityName(activity)}
                       className="aspect-[16/9] w-full rounded-xl bg-background transition duration-300 group-hover:scale-[1.02]"
+                      loading={index === 0 ? "eager" : "lazy"}
                     />
                   </div>
                   <aside className="flex min-w-0 flex-wrap content-start gap-x-4 gap-y-2 text-xs text-muted lg:flex-col lg:gap-3 lg:pt-1">
