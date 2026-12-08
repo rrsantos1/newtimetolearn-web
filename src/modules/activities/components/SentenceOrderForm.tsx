@@ -1,4 +1,4 @@
-import { Field, FieldArray, Form, Formik } from "formik";
+import { Field, FieldArray, Form, Formik, getIn } from "formik";
 import * as Yup from "yup";
 import { useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
@@ -60,7 +60,8 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
             <FieldArray name={`content.sentences.${sentenceIndex}.words`}>{({ push: addWord, remove: removeWord }) => <div className="space-y-3">
               {sentence.words.map((word, wordIndex) => <div key={word.id} className="flex items-end gap-2">
                 <label className="flex-1 text-sm text-dark">Palavra {wordIndex + 1}
-                  <Field name={`content.sentences.${sentenceIndex}.words.${wordIndex}.text`} maxLength={150} className={inputClass} aria-invalid={Boolean(errors.content && submitCount > 0)} />
+                  <Field name={`content.sentences.${sentenceIndex}.words.${wordIndex}.text`} maxLength={150} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.words.${wordIndex}.text`) && submitCount > 0)} />
+                  {getIn(errors, `content.sentences.${sentenceIndex}.words.${wordIndex}.text`) && submitCount > 0 && <span role="alert" className="mt-1 block text-sm text-red-600">{String(getIn(errors, `content.sentences.${sentenceIndex}.words.${wordIndex}.text`))}</span>}
                 </label>
                 <button type="button" onClick={() => removeWord(wordIndex)} disabled={sentence.words.length <= 2} aria-label={`Remover palavra ${wordIndex + 1}`} className="mb-0.5 inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-3 text-red-600 disabled:opacity-40"><Trash2 size={16} /></button>
               </div>)}
