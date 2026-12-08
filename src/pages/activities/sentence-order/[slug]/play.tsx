@@ -82,6 +82,14 @@ export default function SentenceOrderPlayPage() {
     return total + (sentence?.words[position]?.id === answer.selectedId ? 1 : 0);
   }, 0);
   const previewPoints = Math.max(0, 100 - (completedAnswers.length - finalCorrectCount));
+  const wordColors = [
+    "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100",
+    "border-sky-300 bg-sky-50 text-sky-950 hover:bg-sky-100",
+    "border-violet-300 bg-violet-50 text-violet-950 hover:bg-violet-100",
+    "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100",
+    "border-rose-300 bg-rose-50 text-rose-950 hover:bg-rose-100",
+    "border-orange-300 bg-orange-50 text-orange-950 hover:bg-orange-100",
+  ];
 
   useEffect(() => {
     if (!router.isReady || !slug) return;
@@ -137,12 +145,15 @@ export default function SentenceOrderPlayPage() {
     }
     setCompletedAnswers(nextAnswers);
     setPhase("finished");
-    if (!isStudent || !activity) return;
+    if (!isStudent || !activity) {
+      if (previewPoints === 100) playActivitySound("applause");
+      return;
+    }
     setSubmitting(true);
     try {
       const submitted = await dragDropActivityService.submit(activity.slug, "sentence-order", nextAnswers, attemptToken);
       setResult(submitted);
-      if (submitted.attempt.correctCount === submitted.attempt.totalItems) playActivitySound("applause");
+      if (submitted.attempt.score === 100) playActivitySound("applause");
       else if (submitted.attempt.correctCount > 0) playActivitySound("success");
       else playActivitySound("error");
     } catch (submitFailure: unknown) {
@@ -154,7 +165,7 @@ export default function SentenceOrderPlayPage() {
     titleActions={<div className="flex items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted"><ArrowLeft size={16} />{t("activities.play.sentenceOrder.back")}</Link></div>}>
     {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">{t("activities.play.sentenceOrder.loading")}</p>
     : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
-    : activity ? <div className="mx-auto w-full max-w-7xl space-y-5">
+    : activity ? <div className="mx-auto w-full max-w-screen-2xl space-y-6 px-1 sm:px-2">
       {phase === "ready" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} /></div>
         <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.sentenceOrder.readyTitle")}</h2>
@@ -162,12 +173,12 @@ export default function SentenceOrderPlayPage() {
         <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
         <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
-      {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
+      {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>
-        <h2 className="mt-6 text-lg font-semibold text-dark">{t("activities.play.sentenceOrder.shuffledWords")}</h2>
-        <p className="mt-1 text-sm text-muted">{t("activities.play.sentenceOrder.selectHint")}</p>
+        <h2 className="mt-7 text-xl font-bold text-sky-950 sm:text-2xl">{t("activities.play.sentenceOrder.shuffledWords")}</h2>
+        <p className="mt-1 text-base text-slate-600 sm:text-lg">{t("activities.play.sentenceOrder.selectHint")}</p>
         <div
-          className="mt-4 flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-5"
+          className="mt-5 flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-100/70 p-6 sm:min-h-44 sm:gap-4 sm:p-8"
           aria-label={t("activities.play.sentenceOrder.availableLabel")}
         >
           {availableWords.length > 0 ? availableWords.map((word) => (
@@ -181,17 +192,17 @@ export default function SentenceOrderPlayPage() {
                 setOrderedWords((current) => [...current, word]);
                 setAvailableWords((current) => current.filter((item) => item.id !== word.id));
               }}
-              className="cursor-grab rounded-lg border border-border bg-surface px-5 py-4 text-base font-semibold text-dark shadow-sm transition hover:border-primary/50 hover:bg-primary/5 active:cursor-grabbing"
+              className={`cursor-grab rounded-xl border-2 px-6 py-4 text-lg font-bold shadow-sm transition active:cursor-grabbing sm:px-7 sm:py-5 sm:text-xl ${wordColors[availableWords.findIndex((item) => item.id === word.id) % wordColors.length]}`}
             >
               {word.text}
             </button>
           )) : <p className="text-sm text-muted">{t("activities.play.sentenceOrder.allSelected")}</p>}
         </div>
 
-        <h3 className="mt-6 text-base font-semibold text-dark">{t("activities.play.sentenceOrder.yourSentence")}</h3>
-        <p className="mt-1 text-sm text-muted">{t("activities.play.sentenceOrder.answerHint")}</p>
+        <h3 className="mt-8 text-xl font-bold text-violet-950 sm:text-2xl">{t("activities.play.sentenceOrder.yourSentence")}</h3>
+        <p className="mt-1 text-base text-slate-600 sm:text-lg">{t("activities.play.sentenceOrder.answerHint")}</p>
         <ol
-          className="mt-4 flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-background p-5"
+          className="mt-5 flex min-h-40 flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50/80 p-6 sm:min-h-48 sm:gap-4 sm:p-8"
           aria-label={t("activities.play.sentenceOrder.answerLabel")}
           onDragOver={(event) => event.preventDefault()}
           onDrop={() => {
@@ -226,10 +237,10 @@ export default function SentenceOrderPlayPage() {
                 setDraggedWordId(null);
               }}
               onDragEnd={() => setDraggedIndex(null)}
-              className={`flex items-center gap-1 rounded-lg border p-1.5 ${isSentenceComplete && currentSentence.words[index]?.id === word.id ? "border-green-300 bg-green-50/60" : isSentenceComplete ? "border-red-300 bg-red-50/60" : "border-primary/30 bg-primary/5"}`}
+              className={`flex items-center gap-1 rounded-xl border-2 p-2 shadow-sm ${isSentenceComplete && currentSentence.words[index]?.id === word.id ? "border-green-400 bg-green-100" : isSentenceComplete ? "border-red-400 bg-red-100" : wordColors[index % wordColors.length]}`}
             >
               <span className="sr-only">{t("activities.play.sentenceOrder.position", { position: index + 1 })} </span>
-              <span className="rounded-md bg-surface px-4 py-3 text-base font-semibold text-dark">{word.text}</span>
+              <span className="rounded-lg bg-white/80 px-5 py-3 text-lg font-bold sm:px-6 sm:py-4 sm:text-xl">{word.text}</span>
               <button type="button" onClick={() => {
                 setOrderedWords((current) => current.filter((item) => item.id !== word.id));
                 setAvailableWords((current) => [...current, word]);
@@ -237,9 +248,9 @@ export default function SentenceOrderPlayPage() {
             </li>
           )) : <li className="list-none text-sm text-muted">{t("activities.play.sentenceOrder.dropWords")}</li>}
         </ol>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-sky-200 pt-6">
           {isSentenceComplete && <p className="text-sm text-muted">{t("activities.play.sentenceOrder.correctPositions", { correct: currentCorrect, total: currentSentence.words.length })}</p>}
-          <button type="button" onClick={() => void advance()} disabled={submitting || orderedWords.length !== currentSentence.words.length} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>
+          <button type="button" onClick={() => void advance()} disabled={submitting || orderedWords.length !== currentSentence.words.length} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-7 text-base font-bold text-white shadow-md transition hover:bg-blue-800 disabled:opacity-50 sm:min-h-14 sm:text-lg" style={{ color: "var(--primary-foreground)" }}>
             {sentenceIndex === sentences.length - 1 ? t("activities.play.sentenceOrder.finish") : t("activities.play.sentenceOrder.next")}
           </button>
         </div>
