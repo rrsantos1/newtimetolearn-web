@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
-import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, Play, Trophy } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import api from "@/lib/api";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
@@ -146,20 +146,20 @@ export default function SentenceOrderPlayPage() {
     titleActions={<div className="flex items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted"><ArrowLeft size={16} />Voltar</Link></div>}>
     {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">Carregando atividade...</p>
     : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
-    : activity ? <div className="mx-auto max-w-4xl space-y-5">
+    : activity ? <div className="mx-auto w-full max-w-7xl space-y-5">
       {phase === "ready" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} /></div>
         <h2 className="mt-4 text-xl font-bold text-dark">Prepare-se!</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">Arraste as palavras para organizar a frase. Também é possível usar as setas para mudar a ordem. Ao terminar cada frase, clique em Próxima frase.</p>
+        <p className="mt-2 text-sm leading-6 text-muted">Arraste as palavras para organizar a frase. Para desfazer uma escolha, use o botão × na palavra. Ao terminar cada frase, clique em Próxima frase.</p>
         <p className="mt-4 text-sm font-semibold text-dark">{sentences.length} frase(s) · {totalWords} palavras</p>
         <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? "Começar" : "Testar atividade"}</button>
       </section>}
-      {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-8">
+      {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">Frase {sentenceIndex + 1} de {sentences.length}</span><span className="text-sm font-semibold text-dark">{previewPoints} pontos</span></div>
         <h2 className="mt-6 text-lg font-semibold text-dark">Palavras embaralhadas</h2>
         <p className="mt-1 text-sm text-muted">Arraste cada palavra para a área de resposta abaixo ou toque nela para adicioná-la.</p>
         <div
-          className="mt-4 flex min-h-20 flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3"
+          className="mt-4 flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-5"
           aria-label="Palavras disponíveis"
         >
           {availableWords.length > 0 ? availableWords.map((word) => (
@@ -173,7 +173,7 @@ export default function SentenceOrderPlayPage() {
                 setOrderedWords((current) => [...current, word]);
                 setAvailableWords((current) => current.filter((item) => item.id !== word.id));
               }}
-              className="cursor-grab rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold text-dark shadow-sm transition hover:border-primary/50 hover:bg-primary/5 active:cursor-grabbing"
+              className="cursor-grab rounded-lg border border-border bg-surface px-5 py-4 text-base font-semibold text-dark shadow-sm transition hover:border-primary/50 hover:bg-primary/5 active:cursor-grabbing"
             >
               {word.text}
             </button>
@@ -181,9 +181,9 @@ export default function SentenceOrderPlayPage() {
         </div>
 
         <h3 className="mt-6 text-base font-semibold text-dark">Sua frase</h3>
-        <p className="mt-1 text-sm text-muted">Solte as palavras aqui na ordem correta. Você também pode reorganizá-las ou usar as setas.</p>
+        <p className="mt-1 text-sm text-muted">Solte as palavras aqui na ordem correta. Você pode arrastá-las para reorganizar ou usar o × para devolvê-las.</p>
         <ol
-          className="mt-4 flex min-h-24 flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background p-3"
+          className="mt-4 flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-background p-5"
           aria-label="Área para organizar a frase"
           onDragOver={(event) => event.preventDefault()}
           onDrop={() => {
@@ -221,13 +221,11 @@ export default function SentenceOrderPlayPage() {
               className={`flex items-center gap-1 rounded-lg border p-1.5 ${currentSentence.words[index]?.id === word.id ? "border-green-300 bg-green-50/60" : "border-primary/30 bg-primary/5"}`}
             >
               <span className="sr-only">Posição {index + 1}: </span>
-              <span className="rounded-md bg-surface px-3 py-2 text-sm font-semibold text-dark">{word.text}</span>
+              <span className="rounded-md bg-surface px-4 py-3 text-base font-semibold text-dark">{word.text}</span>
               <button type="button" onClick={() => {
                 setOrderedWords((current) => current.filter((item) => item.id !== word.id));
                 setAvailableWords((current) => [...current, word]);
               }} aria-label={`Remover ${word.text} da frase`} className="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-red-50 hover:text-red-600">×</button>
-              <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index - 1))} disabled={index === 0} aria-label={`Mover ${word.text} para a esquerda`} className="inline-flex size-8 items-center justify-center rounded-md border border-border text-dark disabled:opacity-30"><ArrowUp size={15} /></button>
-              <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index + 1))} disabled={index === orderedWords.length - 1} aria-label={`Mover ${word.text} para a direita`} className="inline-flex size-8 items-center justify-center rounded-md border border-border text-dark disabled:opacity-30"><ArrowDown size={15} /></button>
             </li>
           )) : <li className="list-none text-sm text-muted">Arraste as palavras para cá, na ordem correta.</li>}
         </ol>
