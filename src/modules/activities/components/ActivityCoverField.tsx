@@ -150,7 +150,7 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
       </div>
 
       {pendingGeneratedCover && (
-        <div className={`mb-4 ${compact ? "max-w-sm" : "max-w-xl"} rounded-xl border border-accent/30 bg-background p-4">
+        <div className={`mb-4 ${compact ? "max-w-sm" : "max-w-xl"} rounded-xl border border-accent/30 bg-background p-4`}>
           <p className="mb-2 text-sm font-semibold text-dark">{t("activity.cover.generatedReady")}</p>
           <div className="relative aspect-video overflow-hidden rounded-xl border border-border">
             <Image src={pendingGeneratedCover.publicUrl} alt={pendingGeneratedCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" quality={95} className="object-cover" />
