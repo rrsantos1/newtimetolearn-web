@@ -20,6 +20,20 @@ interface CleanupResponse {
   data: CleanupResult;
 }
 
+interface NotebookCleanupResult {
+  scanned: number;
+  eligibleForDeletion: number;
+  deletedDays: number;
+  deletedEntries: number;
+  remaining: number;
+  dryRun: boolean;
+}
+
+interface NotebookCleanupResponse {
+  success: true;
+  data: NotebookCleanupResult;
+}
+
 function getErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { error?: { message?: string }; message?: string } | undefined;
@@ -31,6 +45,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export default function AdminSettingsPage() {
   const { t } = useTranslation();
   const [result, setResult] = useState<CleanupResult | null>(null);
+  const [notebookResult, setNotebookResult] = useState<NotebookCleanupResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -59,6 +74,35 @@ export default function AdminSettingsPage() {
         confirmDeletion
           ? t("adminSettings.cleanupSuccess")
           : t("adminSettings.checkSuccess"),
+      );
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error, t("adminSettings.operationError")));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function runNotebookCleanup(confirmDeletion: boolean): Promise<void> {
+    if (loading) return;
+
+    if (confirmDeletion && !window.confirm(t("adminSettings.notebookDeleteConfirm"))) {
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    try {
+      const response = await api.post<NotebookCleanupResponse>(
+        "/notebooks/maintenance/cleanup-orphan-days",
+        confirmDeletion ? { confirm: true } : {},
+      );
+      setNotebookResult(response.data.data);
+      setSuccessMessage(
+        confirmDeletion
+          ? t("adminSettings.notebookCleanupSuccess")
+          : t("adminSettings.notebookCheckSuccess"),
       );
     } catch (error: unknown) {
       setErrorMessage(getErrorMessage(error, t("adminSettings.operationError")));
@@ -164,6 +208,89 @@ export default function AdminSettingsPage() {
             </dl>
             {result.dryRun && result.eligibleForDeletion === 0 && (
               <p className="mt-4 text-sm text-muted">{t("adminSettings.noneEligible")}</p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-6 max-w-3xl rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <Trash2 size={22} aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="font-semibold text-dark">{t("adminSettings.notebookCleanupTitle")}</h2>
+            <p className="mt-1 text-sm leading-6 text-muted">
+              {t("adminSettings.notebookCleanupDescription")}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-start gap-2 text-amber-900">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <p className="text-sm leading-6">{t("adminSettings.notebookCleanupWarning")}</p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => void runNotebookCleanup(false)}
+            disabled={loading}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-dark hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <RefreshCw size={16} aria-hidden="true" className={loading ? "animate-spin" : undefined} />
+            {loading ? t("adminSettings.checking") : t("adminSettings.notebookCheckDays")}
+          </button>
+          {notebookResult?.dryRun && notebookResult.eligibleForDeletion > 0 && (
+            <button
+              type="button"
+              onClick={() => void runNotebookCleanup(true)}
+              disabled={loading}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              {loading
+                ? t("adminSettings.processing")
+                : t("adminSettings.notebookDeleteDays", { count: notebookResult.eligibleForDeletion })}
+            </button>
+          )}
+        </div>
+
+        {notebookResult && (
+          <div className="mt-6 border-t border-border pt-5">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={18} className="text-green-600" aria-hidden="true" />
+              <h3 className="font-semibold text-dark">
+                {notebookResult.dryRun
+                  ? t("adminSettings.notebookCheckResult")
+                  : t("adminSettings.notebookCleanupResult")}
+              </h3>
+            </div>
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              {[
+                [t("adminSettings.notebookScanned"), notebookResult.scanned],
+                [t("adminSettings.notebookEligible"), notebookResult.eligibleForDeletion],
+                ...(!notebookResult.dryRun
+                  ? [
+                      [t("adminSettings.notebookDeleted"), notebookResult.deletedDays] as [string, number],
+                      [t("adminSettings.notebookDeletedEntries"), notebookResult.deletedEntries] as [string, number],
+                      [t("adminSettings.notebookRemaining"), notebookResult.remaining] as [string, number],
+                    ]
+                  : []),
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-background p-4">
+                  <dt className="text-sm text-muted">{label}</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums text-dark">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {notebookResult.dryRun && notebookResult.eligibleForDeletion === 0 && (
+              <p className="mt-4 text-sm text-muted">{t("adminSettings.notebookNoneEligible")}</p>
+            )}
+            {!notebookResult.dryRun && notebookResult.remaining > 0 && (
+              <p className="mt-4 text-sm text-muted">{t("adminSettings.notebookMoreRemain")}</p>
             )}
           </div>
         )}
