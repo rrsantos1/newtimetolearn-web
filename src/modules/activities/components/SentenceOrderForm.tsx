@@ -19,11 +19,11 @@ const schema = Yup.object({
       id: Yup.string().required(),
       text: Yup.string().trim().required("Digite a frase.")
         .test("word-count", "A frase precisa ter entre 2 e 100 palavras.", value => {
-          const count = value?.trim().split(/\\s+/u).filter(Boolean).length ?? 0;
+          const count = value?.trim().split(/\s+/u).filter(Boolean).length ?? 0;
           return count >= 2 && count <= 100;
         })
         .test("word-length", "Cada palavra pode ter no máximo 150 caracteres.", value =>
-          (value?.trim().split(/\\s+/u).filter(Boolean) ?? []).every(word => word.length <= 150),
+          (value?.trim().split(/\s+/u).filter(Boolean) ?? []).every(word => word.length <= 150),
         ),
     })).min(1, "Adicione pelo menos uma frase.").max(10, "O limite é de 10 frases.").required(),
   }),
@@ -60,7 +60,7 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
       content: {
         sentences: values.content.sentences.map(sentence => ({
           id: sentence.id,
-          words: sentence.text.trim().split(/\\s+/u).filter(Boolean).map(text => ({
+          words: sentence.text.trim().split(/\s+/u).filter(Boolean).map(text => ({
             id: createDragDropId("word"),
             text,
           })),
@@ -92,7 +92,7 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
         <FieldArray name="content.sentences">{({ push, remove }) => <div className="mt-4 space-y-5">
           {values.content.sentences.map((sentence, sentenceIndex) => {
             const textError = getIn(errors, `content.sentences.${sentenceIndex}.text`);
-            const wordCount = sentence.text.trim().split(/\\s+/u).filter(Boolean).length;
+            const wordCount = sentence.text.trim().split(/\s+/u).filter(Boolean).length;
             return <fieldset key={sentence.id} className="rounded-xl border border-border p-4">
               <legend className="px-1 text-sm font-semibold text-dark">Frase {sentenceIndex + 1}</legend>
               <label className="block text-sm font-medium text-dark" htmlFor={`sentence-order-${sentence.id}`}>Digite a frase completa
