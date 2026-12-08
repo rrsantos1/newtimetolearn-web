@@ -317,8 +317,18 @@ export function WordSearchGame({
           <div
             role="group"
             aria-label={t("wordSearch.game.gridLabel")}
-            onPointerUp={finishSelection}
+            onPointerUp={(event) => {
+              if (event.pointerType !== "touch") finishSelection();
+            }}
             onPointerCancel={finishSelection}
+            onPointerMove={(event) => {
+              if (!selectionStart || isAnimating) return;
+              const target = event.target;
+              if (!(target instanceof HTMLElement)) return;
+              const cell = target.closest<HTMLElement>("[data-row][data-col]");
+              if (!cell) return;
+              handleCellPointerEnter(Number(cell.dataset.row), Number(cell.dataset.col));
+            }}
             className="grid aspect-square w-full max-w-[min(100%,calc(100dvh-17rem))] select-none gap-px touch-none"
             style={{
               gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))`,
