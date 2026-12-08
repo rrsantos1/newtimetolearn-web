@@ -82,9 +82,9 @@ export function RoleBasedLayout({
           </header>
         ) : (
           <header className="border-b border-[#315987] bg-[#142b4a]">
-            <div className="mx-auto flex min-h-22 w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+            <div className="mx-auto flex w-full flex-col items-stretch justify-center gap-3 px-4 py-3 sm:min-h-22 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:py-0 lg:px-10">
               <BrandLogo href="/dashboard" />
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:gap-3">
                 <LanguageSwitcher />
                 {isTeacher && area === "admin" && (
                   <Link href="/teacher" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3 text-xs font-semibold text-red-600! transition-colors hover:bg-red-600 hover:text-white! sm:text-sm">{t("common.teacherArea")}</Link>
