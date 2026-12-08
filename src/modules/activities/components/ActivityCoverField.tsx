@@ -21,11 +21,11 @@ interface CoverFormValues {
   coverAltText?: string | null;
 }
 
-interface ActivityCoverFieldProps { fieldPrefix?: string; title?: string; description?: string; }
+interface ActivityCoverFieldProps { fieldPrefix?: string; title?: string; description?: string; compact?: boolean; }
 
 const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50";
 
-export function ActivityCoverField({ fieldPrefix = "", title, description }: Readonly<ActivityCoverFieldProps>) {
+export function ActivityCoverField({ fieldPrefix = "", title, description, compact = false }: Readonly<ActivityCoverFieldProps>) {
   const { t } = useTranslation();
   const coverTitle = title ?? t("activity.cover.title");
   const coverDescription = description ?? t("activity.cover.description");
@@ -143,14 +143,14 @@ export function ActivityCoverField({ fieldPrefix = "", title, description }: Rea
     : null);
 
   return (
-    <section ref={sectionRef} className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
+    <section ref={sectionRef} className={`rounded-2xl border border-border bg-surface shadow-sm ${compact ? "p-4 sm:p-5" : "p-5 sm:p-7"}`}>
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-dark">{coverTitle} <span className="text-sm font-normal text-muted">({t("activity.cover.optional")})</span></h2>
         <p className="mt-1 text-sm leading-6 text-muted">{coverDescription}</p>
       </div>
 
       {pendingGeneratedCover && (
-        <div className="mb-4 max-w-xl rounded-xl border border-accent/30 bg-background p-4">
+        <div className={`mb-4 ${compact ? "max-w-sm" : "max-w-xl"} rounded-xl border border-accent/30 bg-background p-4">
           <p className="mb-2 text-sm font-semibold text-dark">{t("activity.cover.generatedReady")}</p>
           <div className="relative aspect-video overflow-hidden rounded-xl border border-border">
             <Image src={pendingGeneratedCover.publicUrl} alt={pendingGeneratedCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" quality={95} className="object-cover" />
@@ -163,7 +163,7 @@ export function ActivityCoverField({ fieldPrefix = "", title, description }: Rea
       )}
 
       {visibleCover && (
-        <div className="mb-4 max-w-xl">
+        <div className={`mb-4 ${compact ? "max-w-sm" : "max-w-xl"}`}>
           <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-background">
             <Image src={visibleCover.publicUrl} alt={visibleCover.altText} fill sizes="(max-width: 640px) 100vw, 576px" className="object-cover" />
           </div>
