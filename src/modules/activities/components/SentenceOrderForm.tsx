@@ -27,7 +27,7 @@ function createSchema(t: (key: string) => string) {
         .test("word-length", t("sentenceOrder.form.wordLengthError"), value =>
           (value?.trim().split(/\s+/u).filter(Boolean) ?? []).every(word => word.length <= 150),
         ),
-    })).min(1, t("sentenceOrder.form.minimumSentences")).max(10, t("sentenceOrder.form.maximumSentences")).required(),
+    })).min(1, t("sentenceOrder.form.minimumSentences")).max(12, t("sentenceOrder.form.maximumSentences")).required(),
   }),
   });
 }
@@ -178,7 +178,7 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
               <button type="button" onClick={() => remove(sentenceIndex)} disabled={values.content.sentences.length <= 1} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-red-600 disabled:opacity-40"><Trash2 size={15} /> {t("sentenceOrder.form.removeSentence")}</button>
             </fieldset>;
           })}
-          <button type="button" onClick={() => push({ id: createDragDropId("sentence"), text: "" })} disabled={values.content.sentences.length >= 10} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-dark disabled:opacity-40"><Plus size={17} /> {t("sentenceOrder.form.addSentence", { count: values.content.sentences.length })}</button>
+          <button type="button" onClick={() => push({ id: createDragDropId("sentence"), text: "" })} disabled={values.content.sentences.length >= 12} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-dark disabled:opacity-40"><Plus size={17} /> {t("sentenceOrder.form.addSentence", { count: values.content.sentences.length })}</button>
         </div>}</FieldArray>
       </section>
       {submitError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{submitError}</p>}
