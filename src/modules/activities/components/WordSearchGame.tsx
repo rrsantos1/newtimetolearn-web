@@ -320,7 +320,7 @@ export function WordSearchGame({
             onPointerUp={(event) => {
               if (event.pointerType !== "touch") finishSelection();
             }}
-            onPointerCancel={finishSelection}
+            onPointerCancel={() => finishSelection()}
             onPointerMove={(event) => {
               if (!selectionStart || isAnimating) return;
               const target = event.target;
