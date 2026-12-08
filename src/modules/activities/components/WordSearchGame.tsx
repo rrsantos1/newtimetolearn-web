@@ -329,6 +329,8 @@ export function WordSearchGame({
                     key={key}
                     type="button"
                     aria-label={`Linha ${rowIndex + 1}, coluna ${colIndex + 1}, letra ${letter}`}
+                    data-row={rowIndex}
+                    data-col={colIndex}
                     onPointerDown={(event) => {
                       event.preventDefault();
                       handleCellPointerDown(rowIndex, colIndex);
