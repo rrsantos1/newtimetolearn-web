@@ -16,9 +16,10 @@ const schema = Yup.object({
       words: Yup.array().of(Yup.object({
         id: Yup.string().required(),
         text: Yup.string().trim().required("Informe todas as palavras.").max(150),
-      })).min(2, "Cada frase precisa ter pelo menos duas palavras.").required()
+      })).min(2, "Cada frase precisa ter pelo menos duas palavras.").max(100, "Cada frase pode ter no máximo 100 palavras.").required()
         .test("no-empty-words", "Preencha todas as palavras.", words => Boolean(words?.every(word => word?.text.trim()))),
-    })).min(1, "Adicione pelo menos uma frase.").max(10, "O limite é de 10 frases.").required(),
+    })).min(1, "Adicione pelo menos uma frase.").max(10, "O limite é de 10 frases.").required()
+      .test("max-total-words", "A atividade pode conter no máximo 200 palavras no total.", sentences => (sentences ?? []).reduce((total, sentence) => total + (sentence?.words?.length ?? 0), 0) <= 200),
   }),
 });
 const inputClass = "min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
