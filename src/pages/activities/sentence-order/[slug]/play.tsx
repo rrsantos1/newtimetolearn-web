@@ -152,8 +152,8 @@ export default function SentenceOrderPlayPage() {
           {orderedWords.map((word, index) => <li key={word.id} draggable onDragStart={() => setDraggedIndex(index)} onDragOver={(event) => event.preventDefault()} onDrop={() => {
             if (draggedIndex !== null) setOrderedWords((current) => moveItem(current, draggedIndex, index));
             setDraggedIndex(null);
-          }} onDragEnd={() => setDraggedIndex(null)} className="flex items-center gap-2 rounded-xl border border-border bg-background p-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-dark">{index + 1}</span>
+          }} onDragEnd={() => setDraggedIndex(null)} className={`flex items-center gap-2 rounded-xl border p-2 ${currentSentence.words[index]?.id === word.id ? "border-green-300 bg-green-50/60" : "border-border bg-background"}`}>
+            <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${currentSentence.words[index]?.id === word.id ? "bg-green-100 text-green-800" : "bg-primary/10 text-dark"}`}>{index + 1}</span>
             <span className="min-w-0 flex-1 cursor-grab rounded-lg bg-surface px-3 py-3 text-sm font-semibold text-dark">{word.text}</span>
             <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index - 1))} disabled={index === 0} aria-label={`Mover ${word.text} para cima`} className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-dark disabled:opacity-30"><ArrowUp size={17} /></button>
             <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index + 1))} disabled={index === orderedWords.length - 1} aria-label={`Mover ${word.text} para baixo`} className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-dark disabled:opacity-30"><ArrowDown size={17} /></button>
