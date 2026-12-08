@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
-import { ArrowLeft, CheckCircle2, Play, Trophy } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import api from "@/lib/api";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
@@ -240,7 +240,9 @@ export default function SentenceOrderPlayPage() {
               className={`flex items-center gap-1 rounded-xl border-2 p-2 shadow-sm ${isSentenceComplete && currentSentence.words[index]?.id === word.id ? "border-green-400 bg-green-100" : isSentenceComplete ? "border-red-400 bg-red-100" : wordColors[index % wordColors.length]}`}
             >
               <span className="sr-only">{t("activities.play.sentenceOrder.position", { position: index + 1 })} </span>
-              <span className="rounded-lg bg-white/80 px-5 py-3 text-lg font-bold sm:px-6 sm:py-4 sm:text-xl">{word.text}</span>
+              <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index - 1))} disabled={index === 0} aria-label={`Mover ${word.text} para a esquerda`} className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/80 text-slate-700 disabled:cursor-not-allowed disabled:opacity-30"><ChevronLeft size={18} aria-hidden="true" /></button>
+              <span className="rounded-lg bg-white/80 px-3 py-3 text-base font-bold sm:px-6 sm:py-4 sm:text-xl">{word.text}</span>
+              <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index + 1))} disabled={index === orderedWords.length - 1} aria-label={`Mover ${word.text} para a direita`} className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/80 text-slate-700 disabled:cursor-not-allowed disabled:opacity-30"><ChevronRight size={18} aria-hidden="true" /></button>
               <button type="button" onClick={() => {
                 setOrderedWords((current) => current.filter((item) => item.id !== word.id));
                 setAvailableWords((current) => [...current, word]);
