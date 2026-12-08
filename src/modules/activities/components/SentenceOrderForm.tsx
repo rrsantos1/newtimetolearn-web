@@ -1,6 +1,6 @@
-import { Field, FieldArray, Form, Formik, getIn } from "formik";
+import { Field, FieldArray, Form, Formik, getIn, useFormikContext } from "formik";
 import * as Yup from "yup";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
 import { createDragDropId } from "@/modules/activities/schemas/createDragDropSchemas";
@@ -12,7 +12,7 @@ interface SentenceOrderDraftValues extends Omit<CreateSentenceOrderFormValues, "
 
 const schema = Yup.object({
   name: Yup.string().trim().required("Informe o nome da atividade.").max(120),
-  description: Yup.string().max(2000).defined(),
+  description: Yup.string().ensure().max(2000),
   difficulty: Yup.mixed<"EASY" | "MEDIUM" | "HARD">().oneOf(["EASY", "MEDIUM", "HARD"]).required(),
   content: Yup.object({
     sentences: Yup.array().of(Yup.object({
@@ -30,6 +30,61 @@ const schema = Yup.object({
 });
 
 const inputClass = "min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+
+function ScrollToFirstError() {
+  const { errors, submitCount, isValidating } = useFormikContext<SentenceOrderDraftValues>();
+  const [handledSubmitCount, setHandledSubmitCount] = useState(0);
+
+  useEffect(() => {
+    if (submitCount <= handledSubmitCount || isValidating || Object.keys(errors).length === 0) return;
+
+    const timeoutId = window.setTimeout(() => {
+      const invalidField = document.querySelector<HTMLElement>(
+        'input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"]',
+      );
+      const errorSummary = document.getElementById("sentence-order-validation-summary");
+      const target = invalidField ?? errorSummary ?? document.querySelector<HTMLElement>('[name="name"]');
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      target?.focus({ preventScroll: true });
+      setHandledSubmitCount(submitCount);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [errors, handledSubmitCount, isValidating, submitCount]);
+
+  return null;
+}
+
+function ValidationErrorSummary() {
+  const { errors, submitCount, isValidating } = useFormikContext<SentenceOrderDraftValues>();
+
+  function collectMessages(value: unknown): string[] {
+    if (typeof value === "string") return [value];
+    if (Array.isArray(value)) return value.flatMap(collectMessages);
+    if (value !== null && typeof value === "object") {
+      return Object.values(value).flatMap(collectMessages);
+    }
+    return [];
+  }
+
+  const messages = collectMessages(errors);
+  if (submitCount === 0 || isValidating || messages.length === 0) return null;
+
+  return (
+    <section
+      id="sentence-order-validation-summary"
+      role="alert"
+      tabIndex={-1}
+      aria-labelledby="sentence-order-validation-title"
+      className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+    >
+      <h2 id="sentence-order-validation-title" className="font-semibold">Verifique os campos destacados:</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {[...new Set(messages)].map((message, index) => <li key={`${message}-${index}`}>{message}</li>)}
+      </ul>
+    </section>
+  );
+}
 
 function toDraftValues(values: CreateSentenceOrderFormValues): SentenceOrderDraftValues {
   return {
@@ -72,7 +127,9 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
 
   return <Formik enableReinitialize initialValues={initialValues} validationSchema={schema} onSubmit={handleSubmit}>
     {({ values, errors, submitCount, isSubmitting }) => <Form noValidate className="space-y-6">
+      <ScrollToFirstError />
       <ActivityCoverField compact />
+      <ValidationErrorSummary />
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
         <h2 className="text-lg font-semibold text-dark">Informações da atividade</h2>
         <div className="mt-4 grid gap-4">
@@ -80,7 +137,7 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
             <Field name="name" maxLength={120} className={inputClass} aria-required="true" aria-invalid={Boolean(errors.name && submitCount > 0)} />
             {errors.name && submitCount > 0 && <span role="alert" className="text-sm text-red-600">{errors.name}</span>}
           </label>
-          <label className="text-sm font-medium text-dark">Instruções<Field as="textarea" name="description" rows={3} maxLength={2000} className={inputClass} /></label>
+          <label className="text-sm font-medium text-dark">Instruções<Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} /></label>
           <label className="text-sm font-medium text-dark">Dificuldade
             <Field as="select" name="difficulty" className={inputClass}><option value="EASY">Fácil</option><option value="MEDIUM">Média</option><option value="HARD">Difícil</option></Field>
           </label>
