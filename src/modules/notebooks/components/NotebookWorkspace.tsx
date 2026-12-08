@@ -748,7 +748,9 @@ export function NotebookWorkspace({
     (safeNotesPage + 1) * notesPerPage,
   );
 
-  const orderedDays = [...days].reverse();
+  const orderedDays = days
+    .filter((day) => day.entries.length > 0)
+    .reverse();
   const today = getLocalDateValue();
   const hasTodayPage = orderedDays.some(
     (day) => day.dayDate.slice(0, 10) === today,
