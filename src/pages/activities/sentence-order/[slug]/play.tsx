@@ -52,9 +52,11 @@ export default function SentenceOrderPlayPage() {
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
   const [sentenceIndex, setSentenceIndex] = useState(0);
+  const [availableWords, setAvailableWords] = useState<Word[]>([]);
   const [orderedWords, setOrderedWords] = useState<Word[]>([]);
   const [completedAnswers, setCompletedAnswers] = useState<DragDropAnswer[]>([]);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [draggedWordId, setDraggedWordId] = useState<string | null>(null);
   const [attemptToken, setAttemptToken] = useState("");
   const [result, setResult] = useState<DragDropAttemptResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -85,7 +87,8 @@ export default function SentenceOrderPlayPage() {
         if (!active) return;
         if (loaded.type !== "sentence_order") throw new Error("Esta atividade não é do tipo Sentence Order.");
         setActivity(loaded);
-        setOrderedWords(shuffle(loaded.version.content.sentences[0]?.words ?? []));
+        setAvailableWords(shuffle(loaded.version.content.sentences[0]?.words ?? []));
+        setOrderedWords([]);
       } catch (loadError: unknown) {
         if (active) setError(getError(loadError, "Não foi possível carregar a atividade."));
       } finally { if (active) setLoading(false); }
@@ -97,7 +100,10 @@ export default function SentenceOrderPlayPage() {
     if (!activity) return;
     setSentenceIndex(0);
     setCompletedAnswers([]);
-    setOrderedWords(shuffle(activity.version.content.sentences[0]?.words ?? []));
+    setAvailableWords(shuffle(activity.version.content.sentences[0]?.words ?? []));
+    setOrderedWords([]);
+    setDraggedIndex(null);
+    setDraggedWordId(null);
     setAttemptToken(globalThis.crypto.randomUUID());
     setResult(null);
     setSubmitError("");
@@ -114,7 +120,10 @@ export default function SentenceOrderPlayPage() {
       setCompletedAnswers(nextAnswers);
       const nextIndex = sentenceIndex + 1;
       setSentenceIndex(nextIndex);
-      setOrderedWords(shuffle(sentences[nextIndex]?.words ?? []));
+      setAvailableWords(shuffle(sentences[nextIndex]?.words ?? []));
+      setOrderedWords([]);
+      setDraggedIndex(null);
+      setDraggedWordId(null);
       playActivitySound("success");
       return;
     }
@@ -147,19 +156,87 @@ export default function SentenceOrderPlayPage() {
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">Frase {sentenceIndex + 1} de {sentences.length}</span><span className="text-sm font-semibold text-dark">{previewPoints} pontos</span></div>
-        <h2 className="mt-6 text-lg font-semibold text-dark">Organize as palavras na ordem correta:</h2>
-        <ol className="mt-5 space-y-2" aria-label="Palavras em ordem editável">
-          {orderedWords.map((word, index) => <li key={word.id} draggable onDragStart={() => setDraggedIndex(index)} onDragOver={(event) => event.preventDefault()} onDrop={() => {
-            if (draggedIndex !== null) setOrderedWords((current) => moveItem(current, draggedIndex, index));
-            setDraggedIndex(null);
-          }} onDragEnd={() => setDraggedIndex(null)} className={`flex items-center gap-2 rounded-xl border p-2 ${currentSentence.words[index]?.id === word.id ? "border-green-300 bg-green-50/60" : "border-border bg-background"}`}>
-            <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${currentSentence.words[index]?.id === word.id ? "bg-green-100 text-green-800" : "bg-primary/10 text-dark"}`}>{index + 1}</span>
-            <span className="min-w-0 flex-1 cursor-grab rounded-lg bg-surface px-3 py-3 text-sm font-semibold text-dark">{word.text}</span>
-            <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index - 1))} disabled={index === 0} aria-label={`Mover ${word.text} para cima`} className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-dark disabled:opacity-30"><ArrowUp size={17} /></button>
-            <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index + 1))} disabled={index === orderedWords.length - 1} aria-label={`Mover ${word.text} para baixo`} className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-dark disabled:opacity-30"><ArrowDown size={17} /></button>
-          </li>)}
+        <h2 className="mt-6 text-lg font-semibold text-dark">Palavras embaralhadas</h2>
+        <p className="mt-1 text-sm text-muted">Arraste cada palavra para a área de resposta abaixo ou toque nela para adicioná-la.</p>
+        <div
+          className="mt-4 flex min-h-20 flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3"
+          aria-label="Palavras disponíveis"
+        >
+          {availableWords.length > 0 ? availableWords.map((word) => (
+            <button
+              key={word.id}
+              type="button"
+              draggable
+              onDragStart={() => setDraggedWordId(word.id)}
+              onDragEnd={() => setDraggedWordId(null)}
+              onClick={() => {
+                setOrderedWords((current) => [...current, word]);
+                setAvailableWords((current) => current.filter((item) => item.id !== word.id));
+              }}
+              className="cursor-grab rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold text-dark shadow-sm transition hover:border-primary/50 hover:bg-primary/5 active:cursor-grabbing"
+            >
+              {word.text}
+            </button>
+          )) : <p className="text-sm text-muted">Todas as palavras foram selecionadas.</p>}
+        </div>
+
+        <h3 className="mt-6 text-base font-semibold text-dark">Sua frase</h3>
+        <p className="mt-1 text-sm text-muted">Solte as palavras aqui na ordem correta. Você também pode reorganizá-las ou usar as setas.</p>
+        <ol
+          className="mt-4 flex min-h-24 flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background p-3"
+          aria-label="Área para organizar a frase"
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={() => {
+            if (draggedWordId) {
+              const selectedWord = availableWords.find((word) => word.id === draggedWordId);
+              if (selectedWord) {
+                setOrderedWords((current) => [...current, selectedWord]);
+                setAvailableWords((current) => current.filter((word) => word.id !== draggedWordId));
+              }
+              setDraggedWordId(null);
+            }
+          }}
+        >
+          {orderedWords.length > 0 ? orderedWords.map((word, index) => (
+            <li
+              key={word.id}
+              draggable
+              onDragStart={() => setDraggedIndex(index)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.stopPropagation();
+                if (draggedIndex !== null) {
+                  setOrderedWords((current) => moveItem(current, draggedIndex, index));
+                } else if (draggedWordId) {
+                  const selectedWord = availableWords.find((item) => item.id === draggedWordId);
+                  if (selectedWord) {
+                    setOrderedWords((current) => [...current.slice(0, index), selectedWord, ...current.slice(index)]);
+                    setAvailableWords((current) => current.filter((item) => item.id !== draggedWordId));
+                  }
+                }
+                setDraggedIndex(null);
+                setDraggedWordId(null);
+              }}
+              onDragEnd={() => setDraggedIndex(null)}
+              className={`flex items-center gap-1 rounded-lg border p-1.5 ${currentSentence.words[index]?.id === word.id ? "border-green-300 bg-green-50/60" : "border-primary/30 bg-primary/5"}`}
+            >
+              <span className="sr-only">Posição {index + 1}: </span>
+              <span className="rounded-md bg-surface px-3 py-2 text-sm font-semibold text-dark">{word.text}</span>
+              <button type="button" onClick={() => {
+                setOrderedWords((current) => current.filter((item) => item.id !== word.id));
+                setAvailableWords((current) => [...current, word]);
+              }} aria-label={`Remover ${word.text} da frase`} className="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-red-50 hover:text-red-600">×</button>
+              <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index - 1))} disabled={index === 0} aria-label={`Mover ${word.text} para a esquerda`} className="inline-flex size-8 items-center justify-center rounded-md border border-border text-dark disabled:opacity-30"><ArrowUp size={15} /></button>
+              <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index + 1))} disabled={index === orderedWords.length - 1} aria-label={`Mover ${word.text} para a direita`} className="inline-flex size-8 items-center justify-center rounded-md border border-border text-dark disabled:opacity-30"><ArrowDown size={15} /></button>
+            </li>
+          )) : <li className="list-none text-sm text-muted">Arraste as palavras para cá, na ordem correta.</li>}
         </ol>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"><p className="text-sm text-muted">{currentCorrect} de {currentSentence.words.length} posições corretas</p><button type="button" onClick={() => void advance()} disabled={submitting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>{sentenceIndex === sentences.length - 1 ? "Concluir atividade" : "Próxima frase"}</button></div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <p className="text-sm text-muted">{currentCorrect} de {currentSentence.words.length} posições corretas</p>
+          <button type="button" onClick={() => void advance()} disabled={submitting || orderedWords.length !== currentSentence.words.length} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>
+            {sentenceIndex === sentences.length - 1 ? "Concluir atividade" : "Próxima frase"}
+          </button>
+        </div>
       </section>}
       {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         {result?.attempt.score === 100 && <ConfettiCelebration active={true} />}
