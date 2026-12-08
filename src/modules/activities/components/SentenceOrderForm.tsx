@@ -59,6 +59,7 @@ function ScrollToFirstError() {
 }
 
 function ValidationErrorSummary() {
+  const { t } = useTranslation();
   const { errors, submitCount, isValidating } = useFormikContext<SentenceOrderDraftValues>();
 
   function collectMessages(value: unknown): string[] {
@@ -81,7 +82,7 @@ function ValidationErrorSummary() {
       aria-labelledby="sentence-order-validation-title"
       className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
     >
-      <h2 id="sentence-order-validation-title" className="font-semibold">Verifique os campos destacados:</h2>
+      <h2 id="sentence-order-validation-title" className="font-semibold">{t("sentenceOrder.form.validationTitle")}</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {[...new Set(messages)].map((message, index) => <li key={`${message}-${index}`}>{message}</li>)}
       </ul>
@@ -138,12 +139,12 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
         <h2 className="text-lg font-semibold text-dark">{t("sentenceOrder.form.activityInfo")}</h2>
         <div className="mt-4 grid gap-4">
-          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.name")
+          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.name")}
             <Field name="name" maxLength={120} className={inputClass} aria-required="true" aria-invalid={Boolean(errors.name && submitCount > 0)} />
             {errors.name && submitCount > 0 && <span role="alert" className="text-sm text-red-600">{errors.name}</span>}
           </label>
           <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.instructions")}<Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} /></label>
-          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.difficulty")
+          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.difficulty")}
             <Field as="select" name="difficulty" className={inputClass}><option value="EASY">{t("sentenceOrder.form.easy")}</option><option value="MEDIUM">{t("sentenceOrder.form.medium")}</option><option value="HARD">{t("sentenceOrder.form.hard")}</option></Field>
           </label>
         </div>
@@ -157,7 +158,7 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
             const wordCount = sentence.text.trim().split(/\s+/u).filter(Boolean).length;
             return <fieldset key={sentence.id} className="rounded-xl border border-border p-4">
               <legend className="px-1 text-sm font-semibold text-dark">{t("sentenceOrder.form.sentence", { index: sentenceIndex + 1 })}</legend>
-              <label className="block text-sm font-medium text-dark" htmlFor={`sentence-order-${sentence.id}`}>{t("sentenceOrder.form.enterSentence")
+              <label className="block text-sm font-medium text-dark" htmlFor={`sentence-order-${sentence.id}`}>{t("sentenceOrder.form.enterSentence")}
                 <Field
                   as="textarea"
                   id={`sentence-order-${sentence.id}`}
