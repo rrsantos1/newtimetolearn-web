@@ -37,7 +37,7 @@ export interface DragDropAnswer {
 }
 
 export const dragDropActivityService = {
-  async getRanking(slug: string, kind: "word-matching" | "sentence-completion" | "multiple-choice"): Promise<DragDropRankingEntry[]> {
+  async getRanking(slug: string, kind: "word-matching" | "sentence-completion" | "multiple-choice" | "sentence-order): Promise<DragDropRankingEntry[]> {
     const response = await api.get<RankingResponse>(`/activities/${encodeURIComponent(slug)}/${kind}/ranking`);
     return response.data.data.ranking;
   },
