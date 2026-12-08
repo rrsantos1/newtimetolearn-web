@@ -51,9 +51,9 @@ export function AuthenticatedLayout({ children, title }: AuthenticatedLayoutProp
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-[#315987] bg-[#142b4a]">
-        <div className="mx-auto flex min-h-[5.5rem] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex w-full flex-col items-stretch justify-center gap-3 px-4 py-3 sm:min-h-[5.5rem] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:py-0 lg:px-10">
           <BrandLogo href="/dashboard" />
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:gap-3">
             <LanguageSwitcher />
             {isAdmin && (
               <Link
