@@ -53,7 +53,7 @@ export const activityCatalog: readonly ActivityCatalogItem[] = [
   { type: "multiple_choice", label: "Múltipla escolha", description: "Veja um item por vez e escolha sua correspondência entre todas as opções.", createHref: "/teacher/activities/multiple-choice/new", available: true },
   { type: "fill_in_the_blank", label: "Complete a lacuna", description: "Digite a resposta que completa uma frase.", available: false },
   { type: "drag_drop", label: "Arrastar e soltar", description: "Associe elementos arrastando-os para os lugares corretos.", available: false },
-  { type: "sentence_order", label: "Ordenar frases", description: "Organize palavras ou trechos na sequência correta.", available: false },
+  { type: "sentence_order", label: "Ordenar frases", description: "Organize as palavras para formar frases corretamente.", createHref: "/teacher/activities/sentence-order/new", available: true },
   { type: "board_game", label: "Jogo de tabuleiro", description: "Avance pelo tabuleiro resolvendo desafios.", available: false },
   { type: "roulette", label: "Roleta", description: "Sorteie assuntos para estimular a conversação em sala de aula.", createHref: "/teacher/activities/roulette/new", available: true },
   { type: "hangman", label: "Forca", description: "Descubra palavras usando dicas e imagens, escolhendo as letras corretas.", createHref: "/teacher/activities/hangman/new", available: true },
