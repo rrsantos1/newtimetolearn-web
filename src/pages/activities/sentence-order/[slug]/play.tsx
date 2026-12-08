@@ -23,6 +23,9 @@ function shuffle<T>(items: T[]): T[] {
     const target = Math.floor(Math.random() * (index + 1));
     [result[index], result[target]] = [result[target]!, result[index]!];
   }
+  if (result.length > 1 && result.every((word, index) => word.id === items[index]?.id)) {
+    result.push(result.shift()!);
+  }
   return result;
 }
 function moveItem(items: Word[], from: number, to: number): Word[] {
