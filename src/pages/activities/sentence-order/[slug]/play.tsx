@@ -97,7 +97,7 @@ export default function SentenceOrderPlayPage() {
       } finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  }, [router.isReady, slug, user]);
+  }, [router.isReady, slug, user, t]);
 
   function start(): void {
     if (!activity) return;
