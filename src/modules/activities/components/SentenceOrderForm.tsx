@@ -5,29 +5,32 @@ import { Plus, Trash2 } from "lucide-react";
 import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
 import { createDragDropId } from "@/modules/activities/schemas/createDragDropSchemas";
 import type { CreateSentenceOrderFormValues } from "@/modules/activities/schemas/createDragDropSchemas";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface SentenceOrderDraftValues extends Omit<CreateSentenceOrderFormValues, "content"> {
   content: { sentences: Array<{ id: string; text: string }> };
 }
 
-const schema = Yup.object({
-  name: Yup.string().trim().required("Informe o nome da atividade.").max(120),
+function createSchema(t: (key: string) => string) {
+  return Yup.object({
+  name: Yup.string().trim().required(t("sentenceOrder.form.nameRequired")).max(120),
   description: Yup.string().ensure().max(2000),
   difficulty: Yup.mixed<"EASY" | "MEDIUM" | "HARD">().oneOf(["EASY", "MEDIUM", "HARD"]).required(),
   content: Yup.object({
     sentences: Yup.array().of(Yup.object({
       id: Yup.string().required(),
-      text: Yup.string().trim().required("Digite a frase.")
-        .test("word-count", "A frase precisa ter entre 2 e 100 palavras.", value => {
+      text: Yup.string().trim().required(t("sentenceOrder.form.sentenceRequired"))
+        .test("word-count", t("sentenceOrder.form.wordCountError"), value => {
           const count = value?.trim().split(/\s+/u).filter(Boolean).length ?? 0;
           return count >= 2 && count <= 100;
         })
-        .test("word-length", "Cada palavra pode ter no máximo 150 caracteres.", value =>
+        .test("word-length", t("sentenceOrder.form.wordLengthError"), value =>
           (value?.trim().split(/\s+/u).filter(Boolean) ?? []).every(word => word.length <= 150),
         ),
-    })).min(1, "Adicione pelo menos uma frase.").max(10, "O limite é de 10 frases.").required(),
+    })).min(1, t("sentenceOrder.form.minimumSentences")).max(10, t("sentenceOrder.form.maximumSentences")).required(),
   }),
-});
+  });
+}
 
 const inputClass = "min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
@@ -103,6 +106,8 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
   submitError: string;
   initialValues?: CreateSentenceOrderFormValues;
 }>) {
+  const { t } = useTranslation();
+  const schema = useMemo(() => createSchema(t), [t]);
   const defaultInitialValues = useMemo<SentenceOrderDraftValues>(() => ({
     name: "", description: "", difficulty: "EASY",
     content: { sentences: [{ id: createDragDropId("sentence"), text: "" }] },
@@ -131,52 +136,52 @@ export function SentenceOrderForm({ onSubmit, submitError, initialValues: suppli
       <ActivityCoverField compact />
       <ValidationErrorSummary />
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
-        <h2 className="text-lg font-semibold text-dark">Informações da atividade</h2>
+        <h2 className="text-lg font-semibold text-dark">{t("sentenceOrder.form.activityInfo")}</h2>
         <div className="mt-4 grid gap-4">
-          <label className="text-sm font-medium text-dark">Nome *
+          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.name")
             <Field name="name" maxLength={120} className={inputClass} aria-required="true" aria-invalid={Boolean(errors.name && submitCount > 0)} />
             {errors.name && submitCount > 0 && <span role="alert" className="text-sm text-red-600">{errors.name}</span>}
           </label>
-          <label className="text-sm font-medium text-dark">Instruções<Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} /></label>
-          <label className="text-sm font-medium text-dark">Dificuldade
-            <Field as="select" name="difficulty" className={inputClass}><option value="EASY">Fácil</option><option value="MEDIUM">Média</option><option value="HARD">Difícil</option></Field>
+          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.instructions")}<Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} /></label>
+          <label className="text-sm font-medium text-dark">{t("sentenceOrder.form.difficulty")
+            <Field as="select" name="difficulty" className={inputClass}><option value="EASY">{t("sentenceOrder.form.easy")}</option><option value="MEDIUM">{t("sentenceOrder.form.medium")}</option><option value="HARD">{t("sentenceOrder.form.hard")}</option></Field>
           </label>
         </div>
       </section>
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
-        <h2 className="text-lg font-semibold text-dark">Frases (1 a 10)</h2>
-        <p className="mt-1 text-sm text-muted">Escreva cada frase normalmente. O sistema separará as palavras automaticamente pelos espaços, mantendo a pontuação junto à palavra.</p>
+        <h2 className="text-lg font-semibold text-dark">{t("sentenceOrder.form.sentences")}</h2>
+        <p className="mt-1 text-sm text-muted">{t("sentenceOrder.form.sentencesHint")}</p>
         <FieldArray name="content.sentences">{({ push, remove }) => <div className="mt-4 space-y-5">
           {values.content.sentences.map((sentence, sentenceIndex) => {
             const textError = getIn(errors, `content.sentences.${sentenceIndex}.text`);
             const wordCount = sentence.text.trim().split(/\s+/u).filter(Boolean).length;
             return <fieldset key={sentence.id} className="rounded-xl border border-border p-4">
-              <legend className="px-1 text-sm font-semibold text-dark">Frase {sentenceIndex + 1}</legend>
-              <label className="block text-sm font-medium text-dark" htmlFor={`sentence-order-${sentence.id}`}>Digite a frase completa
+              <legend className="px-1 text-sm font-semibold text-dark">{t("sentenceOrder.form.sentence", { index: sentenceIndex + 1 })}</legend>
+              <label className="block text-sm font-medium text-dark" htmlFor={`sentence-order-${sentence.id}`}>{t("sentenceOrder.form.enterSentence")
                 <Field
                   as="textarea"
                   id={`sentence-order-${sentence.id}`}
                   name={`content.sentences.${sentenceIndex}.text`}
                   rows={3}
                   maxLength={15000}
-                  placeholder="Ex.: The student reads a book every day."
+                  placeholder={t("sentenceOrder.form.example")}
                   className={`${inputClass} mt-2 min-h-24 resize-y`}
                   aria-invalid={Boolean(textError && submitCount > 0)}
                   aria-describedby={textError && submitCount > 0 ? `sentence-error-${sentence.id}` : undefined}
                 />
               </label>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs text-muted">{wordCount} palavra(s) · mínimo 2, máximo 100</span>
+                <span className="text-xs text-muted">{t("sentenceOrder.form.wordCount", { count: wordCount })}</span>
                 {textError && submitCount > 0 && <span id={`sentence-error-${sentence.id}`} role="alert" className="text-sm text-red-600">{String(textError)}</span>}
               </div>
-              <button type="button" onClick={() => remove(sentenceIndex)} disabled={values.content.sentences.length <= 1} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-red-600 disabled:opacity-40"><Trash2 size={15} /> Remover frase</button>
+              <button type="button" onClick={() => remove(sentenceIndex)} disabled={values.content.sentences.length <= 1} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-red-600 disabled:opacity-40"><Trash2 size={15} /> {t("sentenceOrder.form.removeSentence")}</button>
             </fieldset>;
           })}
-          <button type="button" onClick={() => push({ id: createDragDropId("sentence"), text: "" })} disabled={values.content.sentences.length >= 10} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-dark disabled:opacity-40"><Plus size={17} /> Adicionar frase ({values.content.sentences.length}/10)</button>
+          <button type="button" onClick={() => push({ id: createDragDropId("sentence"), text: "" })} disabled={values.content.sentences.length >= 10} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-dark disabled:opacity-40"><Plus size={17} /> {t("sentenceOrder.form.addSentence", { count: values.content.sentences.length })}</button>
         </div>}</FieldArray>
       </section>
       {submitError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{submitError}</p>}
-      <div className="flex justify-end"><button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-dark px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{isSubmitting ? "Salvando..." : "Salvar rascunho"}</button></div>
+      <div className="flex justify-end"><button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-dark px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{isSubmitting ? t("sentenceOrder.form.saving") : t("sentenceOrder.form.saveDraft")}</button></div>
     </Form>}
   </Formik>;
 }
