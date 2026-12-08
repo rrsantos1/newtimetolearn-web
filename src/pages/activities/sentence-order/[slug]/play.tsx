@@ -17,7 +17,7 @@ interface Sentence { id: string; words: Word[] }
 interface ActivityData { slug: string; type: string; version: { name: string; description: string | null; content: { sentences: Sentence[] } } }
 interface ActivityResponse { success: true; data: ActivityData }
 type Phase = "ready" | "playing" | "finished";
-function shuffle<T>(items: T[]): T[] {
+function shuffle<T extends { id: string }>(items: T[]): T[] {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
     const target = Math.floor(Math.random() * (index + 1));
@@ -62,7 +62,7 @@ export default function SentenceOrderPlayPage() {
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
 
-  const sentences = activity?.version.content.sentences ?? [];
+  const sentences = useMemo(() => activity?.version.content.sentences ?? [], [activity]);
   const currentSentence = sentences[sentenceIndex];
   const totalWords = useMemo(() => sentences.reduce((total, sentence) => total + sentence.words.length, 0), [sentences]);
   const completedCorrect = useMemo(() => completedAnswers.reduce((total, answer) => {
@@ -162,7 +162,7 @@ export default function SentenceOrderPlayPage() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"><p className="text-sm text-muted">{currentCorrect} de {currentSentence.words.length} posições corretas</p><button type="button" onClick={() => void advance()} disabled={submitting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>{sentenceIndex === sentences.length - 1 ? "Concluir atividade" : "Próxima frase"}</button></div>
       </section>}
       {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-        {result?.attempt.score === 100 && <ConfettiCelebration />}
+        {result?.attempt.score === 100 && <ConfettiCelebration active={true} />}
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
         <h2 className="mt-4 text-2xl font-bold text-dark">Atividade concluída!</h2>
         {isStudent && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
