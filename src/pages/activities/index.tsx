@@ -48,6 +48,7 @@ function getPlayHref(activity: ListedActivity): string {
     multiple_choice: "multiple-choice",
     word_matching: "word-matching",
     sentence_completion: "sentence-completion",
+    sentence_order: "sentence-order",
     word_search: "word-search",
     mole_hit: "mole-hit",
     hangman: "hangman",
