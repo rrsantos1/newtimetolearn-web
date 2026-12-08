@@ -11,6 +11,7 @@ import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySou
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { dragDropActivityService, type DragDropAnswer, type DragDropAttemptResult } from "@/modules/activities/services/dragDropActivityService";
 import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface Word { id: string; text: string }
 interface Sentence { id: string; words: Word[] }
@@ -45,6 +46,7 @@ function getError(error: unknown, fallback: string): string {
 }
 export default function SentenceOrderPlayPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
   const isStudent = user?.roles.includes("STUDENT") ?? false;
@@ -74,7 +76,8 @@ export default function SentenceOrderPlayPage() {
     return total + (sentence?.words[position]?.id === answer.selectedId ? 1 : 0);
   }, 0), [completedAnswers, sentences]);
   const currentCorrect = currentSentence ? orderedWords.filter((word, index) => currentSentence.words[index]?.id === word.id).length : 0;
-  const previewPoints = totalWords > 0 ? Math.round(((completedCorrect + currentCorrect) / totalWords) * 100) : 0;
+  const misplacedWords = (completedAnswers.length - completedCorrect) + (orderedWords.length - currentCorrect);
+  const previewPoints = Math.max(0, 100 - misplacedWords);
 
   useEffect(() => {
     if (!router.isReady || !slug) return;
@@ -85,12 +88,12 @@ export default function SentenceOrderPlayPage() {
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
           : await getPublicActivityExecutionService.execute<ActivityData>(slug);
         if (!active) return;
-        if (loaded.type !== "sentence_order") throw new Error("Esta atividade não é do tipo Sentence Order.");
+        if (loaded.type !== "sentence_order") throw new Error(t("activities.play.sentenceOrder.typeError"));
         setActivity(loaded);
         setAvailableWords(shuffle(loaded.version.content.sentences[0]?.words ?? []));
         setOrderedWords([]);
       } catch (loadError: unknown) {
-        if (active) setError(getError(loadError, "Não foi possível carregar a atividade."));
+        if (active) setError(getError(loadError, t("activities.play.sentenceOrder.loadError")));
       } finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
@@ -138,29 +141,29 @@ export default function SentenceOrderPlayPage() {
       else if (submitted.attempt.correctCount > 0) playActivitySound("success");
       else playActivitySound("error");
     } catch (submitFailure: unknown) {
-      setSubmitError(getError(submitFailure, "Não foi possível registrar o resultado."));
+      setSubmitError(getError(submitFailure, t("activities.play.sentenceOrder.submitError")));
     } finally { setSubmitting(false); }
   }
 
-  return <PublicActivityLayout immersive title={activity?.version.name ?? "Sentence Order"} description={activity?.version.description ?? "Organize as palavras para formar cada frase."}
-    titleActions={<div className="flex items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted"><ArrowLeft size={16} />Voltar</Link></div>}>
-    {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">Carregando atividade...</p>
+  return <PublicActivityLayout immersive title={activity?.version.name ?? t("activities.play.sentenceOrder.title")} description={activity?.version.description ?? t("activities.play.sentenceOrder.description")}
+    titleActions={<div className="flex items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted"><ArrowLeft size={16} />{t("activities.play.sentenceOrder.back")}</Link></div>}>
+    {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">{t("activities.play.sentenceOrder.loadError")}</p>
     : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
     : activity ? <div className="mx-auto w-full max-w-7xl space-y-5">
       {phase === "ready" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} /></div>
-        <h2 className="mt-4 text-xl font-bold text-dark">Prepare-se!</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">Arraste as palavras para organizar a frase. Para desfazer uma escolha, use o botão × na palavra. Ao terminar cada frase, clique em Próxima frase.</p>
-        <p className="mt-4 text-sm font-semibold text-dark">{sentences.length} frase(s) · {totalWords} palavras</p>
-        <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? "Começar" : "Testar atividade"}</button>
+        <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.sentenceOrder.readyTitle")}</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.sentenceOrder.instructions")}</p>
+        <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
+        <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">Frase {sentenceIndex + 1} de {sentences.length}</span><span className="text-sm font-semibold text-dark">{previewPoints} pontos</span></div>
-        <h2 className="mt-6 text-lg font-semibold text-dark">Palavras embaralhadas</h2>
-        <p className="mt-1 text-sm text-muted">Arraste cada palavra para a área de resposta abaixo ou toque nela para adicioná-la.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span><span className="text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.points", { points: previewPoints })}</span></div>
+        <h2 className="mt-6 text-lg font-semibold text-dark">{t("activities.play.sentenceOrder.shuffledWords")}</h2>
+        <p className="mt-1 text-sm text-muted">{t("activities.play.sentenceOrder.selectHint")}</p>
         <div
           className="mt-4 flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-5"
-          aria-label="Palavras disponíveis"
+          aria-label={t("activities.play.sentenceOrder.availableLabel")}
         >
           {availableWords.length > 0 ? availableWords.map((word) => (
             <button
@@ -177,14 +180,14 @@ export default function SentenceOrderPlayPage() {
             >
               {word.text}
             </button>
-          )) : <p className="text-sm text-muted">Todas as palavras foram selecionadas.</p>}
+          )) : <p className="text-sm text-muted">{t("activities.play.sentenceOrder.allSelected")}</p>}
         </div>
 
-        <h3 className="mt-6 text-base font-semibold text-dark">Sua frase</h3>
-        <p className="mt-1 text-sm text-muted">Solte as palavras aqui na ordem correta. Você pode arrastá-las para reorganizar ou usar o × para devolvê-las.</p>
+        <h3 className="mt-6 text-base font-semibold text-dark">{t("activities.play.sentenceOrder.yourSentence")}</h3>
+        <p className="mt-1 text-sm text-muted">{t("activities.play.sentenceOrder.answerHint")}</p>
         <ol
           className="mt-4 flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-background p-5"
-          aria-label="Área para organizar a frase"
+          aria-label={t("activities.play.sentenceOrder.answerLabel")}
           onDragOver={(event) => event.preventDefault()}
           onDrop={() => {
             if (draggedWordId) {
@@ -220,35 +223,35 @@ export default function SentenceOrderPlayPage() {
               onDragEnd={() => setDraggedIndex(null)}
               className={`flex items-center gap-1 rounded-lg border p-1.5 ${currentSentence.words[index]?.id === word.id ? "border-green-300 bg-green-50/60" : "border-primary/30 bg-primary/5"}`}
             >
-              <span className="sr-only">Posição {index + 1}: </span>
+              <span className="sr-only">{t("activities.play.sentenceOrder.position", { position: index + 1 })} </span>
               <span className="rounded-md bg-surface px-4 py-3 text-base font-semibold text-dark">{word.text}</span>
               <button type="button" onClick={() => {
                 setOrderedWords((current) => current.filter((item) => item.id !== word.id));
                 setAvailableWords((current) => [...current, word]);
-              }} aria-label={`Remover ${word.text} da frase`} className="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-red-50 hover:text-red-600">×</button>
+              }} aria-label={t("activities.play.sentenceOrder.removeWord", { word: word.text })} className="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-red-50 hover:text-red-600">×</button>
             </li>
-          )) : <li className="list-none text-sm text-muted">Arraste as palavras para cá, na ordem correta.</li>}
+          )) : <li className="list-none text-sm text-muted">{t("activities.play.sentenceOrder.dropWords")}</li>}
         </ol>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <p className="text-sm text-muted">{currentCorrect} de {currentSentence.words.length} posições corretas</p>
+          <p className="text-sm text-muted">{t("activities.play.sentenceOrder.correctPositions", { correct: currentCorrect, total: currentSentence.words.length })}</p>
           <button type="button" onClick={() => void advance()} disabled={submitting || orderedWords.length !== currentSentence.words.length} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>
-            {sentenceIndex === sentences.length - 1 ? "Concluir atividade" : "Próxima frase"}
+            {sentenceIndex === sentences.length - 1 ? t("activities.play.sentenceOrder.finish") : t("activities.play.sentenceOrder.next")}
           </button>
         </div>
       </section>}
       {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         {result?.attempt.score === 100 && <ConfettiCelebration active={true} />}
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
-        <h2 className="mt-4 text-2xl font-bold text-dark">Atividade concluída!</h2>
+        <h2 className="mt-4 text-2xl font-bold text-dark">{t("activities.play.sentenceOrder.completed")}</h2>
         {isStudent && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">Pontuação</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.score}/100</p></div>
-          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">Posições corretas</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.correctCount}/{result.attempt.totalItems}</p></div>
-          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">Frases</p><p className="mt-1 text-2xl font-bold text-dark">{sentences.length}</p></div>
-        </div> : <p className="mt-3 text-sm text-muted">Pontuação de teste: {previewPoints}/100. O resultado não foi registrado.</p>}
-        {submitting && <p role="status" className="mt-4 text-sm text-muted">Registrando resultado...</p>}
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.score")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.score}/100</p></div>
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.correctAnswers")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.correctCount}/{result.attempt.totalItems}</p></div>
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.sentences")}</p><p className="mt-1 text-2xl font-bold text-dark">{sentences.length}</p></div>
+        </div> : <p className="mt-3 text-sm text-muted">{t("activities.play.sentenceOrder.testScore", { score: previewPoints })}</p>}
+        {submitting && <p role="status" className="mt-4 text-sm text-muted">{t("activities.play.sentenceOrder.registering")}</p>}
         {submitError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
-        {result?.ranking.length ? <section className="mt-6"><h3 className="font-semibold text-dark">Ranking</h3><ol className="mt-3 space-y-2">{result.ranking.slice(0,5).map(item => <li key={`${item.position}-${item.createdAt}`} className="flex justify-between rounded-lg bg-background p-3 text-sm"><span>{item.position}. {item.studentName}</span><strong>{item.score} pts</strong></li>)}</ol></section> : null}
-        <button type="button" onClick={start} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><CheckCircle2 size={17} />Jogar novamente</button>
+        {result?.ranking.length ? <section className="mt-6"><h3 className="font-semibold text-dark">{t("activities.play.sentenceOrder.ranking")}</h3><ol className="mt-3 space-y-2">{result.ranking.slice(0,5).map(item => <li key={`${item.position}-${item.createdAt}`} className="flex justify-between rounded-lg bg-background p-3 text-sm"><span>{item.position}. {item.studentName}</span><strong>{item.score} pts</strong></li>)}</ol></section> : null}
+        <button type="button" onClick={start} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><CheckCircle2 size={17} />{t("activities.play.sentenceOrder.retry")}</button>
       </section>}
     </div> : null}
   </PublicActivityLayout>;
