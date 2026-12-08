@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import Link from "next/link";
+import axios from "axios";
+import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, Play, Trophy } from "lucide-react";
+import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import api from "@/lib/api";
+import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
+import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
+import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
+import { playActivitySound } from "@/modules/users/utils/activitySounds";
+import { dragDropActivityService, type DragDropAnswer, type DragDropAttemptResult } from "@/modules/activities/services/dragDropActivityService";
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
+
+interface Word { id: string; text: string }
+interface Sentence { id: string; words: Word[] }
+interface ActivityData { slug: string; type: string; version: { name: string; description: string | null; content: { sentences: Sentence[] } } }
+interface ActivityResponse { success: true; data: ActivityData }
+type Phase = "ready" | "playing" | "finished";
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(Math.random() * (index + 1));
+    [result[index], result[target]] = [result[target]!, result[index]!];
+  }
+  return result;
+}
+function moveItem(items: Word[], from: number, to: number): Word[] {
+  if (to < 0 || to >= items.length || from === to) return items;
+  const next = [...items];
+  const [moved] = next.splice(from, 1);
+  if (!moved) return items;
+  next.splice(to, 0, moved);
+  return next;
+}
+function getError(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { error?: { message?: string }; message?: string } | undefined;
+    return data?.error?.message ?? data?.message ?? fallback;
+  }
+  return fallback;
+}
+export default function SentenceOrderPlayPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const slug = typeof router.query.slug === "string" ? router.query.slug : "";
+  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
+  const [activity, setActivity] = useState<ActivityData | null>(null);
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [sentenceIndex, setSentenceIndex] = useState(0);
+  const [orderedWords, setOrderedWords] = useState<Word[]>([]);
+  const [completedAnswers, setCompletedAnswers] = useState<DragDropAnswer[]>([]);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [attemptToken, setAttemptToken] = useState("");
+  const [result, setResult] = useState<DragDropAttemptResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+
+  const sentences = activity?.version.content.sentences ?? [];
+  const currentSentence = sentences[sentenceIndex];
+  const totalWords = useMemo(() => sentences.reduce((total, sentence) => total + sentence.words.length, 0), [sentences]);
+  const completedCorrect = useMemo(() => completedAnswers.reduce((total, answer) => {
+    const separator = answer.itemId.lastIndexOf(":");
+    const sentence = sentences.find((item) => item.id === answer.itemId.slice(0, separator));
+    const position = Number(answer.itemId.slice(separator + 1));
+    return total + (sentence?.words[position]?.id === answer.selectedId ? 1 : 0);
+  }, 0), [completedAnswers, sentences]);
+  const currentCorrect = currentSentence ? orderedWords.filter((word, index) => currentSentence.words[index]?.id === word.id).length : 0;
+  const previewPoints = totalWords > 0 ? Math.round(((completedCorrect + currentCorrect) / totalWords) * 100) : 0;
+
+  useEffect(() => {
+    if (!router.isReady || !slug) return;
+    let active = true;
+    void (async () => {
+      try {
+        const loaded = user
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await getPublicActivityExecutionService.execute<ActivityData>(slug);
+        if (!active) return;
+        if (loaded.type !== "sentence_order") throw new Error("Esta atividade não é do tipo Sentence Order.");
+        setActivity(loaded);
+        setOrderedWords(shuffle(loaded.version.content.sentences[0]?.words ?? []));
+      } catch (loadError: unknown) {
+        if (active) setError(getError(loadError, "Não foi possível carregar a atividade."));
+      } finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, [router.isReady, slug, user]);
+
+  function start(): void {
+    if (!activity) return;
+    setSentenceIndex(0);
+    setCompletedAnswers([]);
+    setOrderedWords(shuffle(activity.version.content.sentences[0]?.words ?? []));
+    setAttemptToken(globalThis.crypto.randomUUID());
+    setResult(null);
+    setSubmitError("");
+    setPhase("playing");
+  }
+  function currentAnswers(): DragDropAnswer[] {
+    if (!currentSentence) return [];
+    return orderedWords.map((word, position) => ({ itemId: `${currentSentence.id}:${position}`, selectedId: word.id }));
+  }
+  async function advance(): Promise<void> {
+    if (!currentSentence || submitting) return;
+    const nextAnswers = [...completedAnswers, ...currentAnswers()];
+    if (sentenceIndex < sentences.length - 1) {
+      setCompletedAnswers(nextAnswers);
+      const nextIndex = sentenceIndex + 1;
+      setSentenceIndex(nextIndex);
+      setOrderedWords(shuffle(sentences[nextIndex]?.words ?? []));
+      playActivitySound("success");
+      return;
+    }
+    setCompletedAnswers(nextAnswers);
+    setPhase("finished");
+    if (!isStudent || !activity) return;
+    setSubmitting(true);
+    try {
+      const submitted = await dragDropActivityService.submit(activity.slug, "sentence-order", nextAnswers, attemptToken);
+      setResult(submitted);
+      if (submitted.attempt.correctCount === submitted.attempt.totalItems) playActivitySound("applause");
+      else if (submitted.attempt.correctCount > 0) playActivitySound("success");
+      else playActivitySound("error");
+    } catch (submitFailure: unknown) {
+      setSubmitError(getError(submitFailure, "Não foi possível registrar o resultado."));
+    } finally { setSubmitting(false); }
+  }
+
+  return <PublicActivityLayout immersive title={activity?.version.name ?? "Sentence Order"} description={activity?.version.description ?? "Organize as palavras para formar cada frase."}
+    titleActions={<div className="flex items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted"><ArrowLeft size={16} />Voltar</Link></div>}>
+    {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">Carregando atividade...</p>
+    : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
+    : activity ? <div className="mx-auto max-w-4xl space-y-5">
+      {phase === "ready" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+        <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} /></div>
+        <h2 className="mt-4 text-xl font-bold text-dark">Prepare-se!</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Arraste as palavras para organizar a frase. Também é possível usar as setas para mudar a ordem. Ao terminar cada frase, clique em Próxima frase.</p>
+        <p className="mt-4 text-sm font-semibold text-dark">{sentences.length} frase(s) · {totalWords} palavras</p>
+        <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? "Começar" : "Testar atividade"}</button>
+      </section>}
+      {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">Frase {sentenceIndex + 1} de {sentences.length}</span><span className="text-sm font-semibold text-dark">{previewPoints} pontos</span></div>
+        <h2 className="mt-6 text-lg font-semibold text-dark">Organize as palavras na ordem correta:</h2>
+        <ol className="mt-5 space-y-2" aria-label="Palavras em ordem editável">
+          {orderedWords.map((word, index) => <li key={word.id} draggable onDragStart={() => setDraggedIndex(index)} onDragOver={(event) => event.preventDefault()} onDrop={() => {
+            if (draggedIndex !== null) setOrderedWords((current) => moveItem(current, draggedIndex, index));
+            setDraggedIndex(null);
+          }} onDragEnd={() => setDraggedIndex(null)} className="flex items-center gap-2 rounded-xl border border-border bg-background p-2">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-dark">{index + 1}</span>
+            <span className="min-w-0 flex-1 cursor-grab rounded-lg bg-surface px-3 py-3 text-sm font-semibold text-dark">{word.text}</span>
+            <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index - 1))} disabled={index === 0} aria-label={`Mover ${word.text} para cima`} className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-dark disabled:opacity-30"><ArrowUp size={17} /></button>
+            <button type="button" onClick={() => setOrderedWords((current) => moveItem(current, index, index + 1))} disabled={index === orderedWords.length - 1} aria-label={`Mover ${word.text} para baixo`} className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-dark disabled:opacity-30"><ArrowDown size={17} /></button>
+          </li>)}
+        </ol>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"><p className="text-sm text-muted">{currentCorrect} de {currentSentence.words.length} posições corretas</p><button type="button" onClick={() => void advance()} disabled={submitting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>{sentenceIndex === sentences.length - 1 ? "Concluir atividade" : "Próxima frase"}</button></div>
+      </section>}
+      {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+        {result?.attempt.score === 100 && <ConfettiCelebration />}
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
+        <h2 className="mt-4 text-2xl font-bold text-dark">Atividade concluída!</h2>
+        {isStudent && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">Pontuação</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.score}/100</p></div>
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">Posições corretas</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.correctCount}/{result.attempt.totalItems}</p></div>
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">Frases</p><p className="mt-1 text-2xl font-bold text-dark">{sentences.length}</p></div>
+        </div> : <p className="mt-3 text-sm text-muted">Pontuação de teste: {previewPoints}/100. O resultado não foi registrado.</p>}
+        {submitting && <p role="status" className="mt-4 text-sm text-muted">Registrando resultado...</p>}
+        {submitError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
+        {result?.ranking.length ? <section className="mt-6"><h3 className="font-semibold text-dark">Ranking</h3><ol className="mt-3 space-y-2">{result.ranking.slice(0,5).map(item => <li key={`${item.position}-${item.createdAt}`} className="flex justify-between rounded-lg bg-background p-3 text-sm"><span>{item.position}. {item.studentName}</span><strong>{item.score} pts</strong></li>)}</ol></section> : null}
+        <button type="button" onClick={start} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><CheckCircle2 size={17} />Jogar novamente</button>
+      </section>}
+    </div> : null}
+  </PublicActivityLayout>;
+}
