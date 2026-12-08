@@ -37,12 +37,12 @@ export interface DragDropAnswer {
 }
 
 export const dragDropActivityService = {
-  async getRanking(slug: string, kind: "word-matching" | "sentence-completion" | "multiple-choice" | "sentence-order): Promise<DragDropRankingEntry[]> {
+  async getRanking(slug: string, kind: "word-matching" | "sentence-completion" | "multiple-choice" | "sentence-order": Promise<DragDropRankingEntry[]> {
     const response = await api.get<RankingResponse>(`/activities/${encodeURIComponent(slug)}/${kind}/ranking`);
     return response.data.data.ranking;
   },
 
-  async submit(slug: string, kind: "word-matching" | "sentence-completion" | "multiple-choice", answers: DragDropAnswer[], attemptToken: string): Promise<DragDropAttemptResult> {
+  async submit(slug: string, kind: "word-matching" | "sentence-completion" | "multiple-choice" | "sentence-order", answers: DragDropAnswer[], attemptToken: string): Promise<DragDropAttemptResult> {
     const response = await api.post<AttemptResponse>(`/activities/${encodeURIComponent(slug)}/${kind}/attempts`, {
       answers,
       attemptToken,
