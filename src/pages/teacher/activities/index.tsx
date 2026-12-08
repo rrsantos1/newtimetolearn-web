@@ -49,7 +49,10 @@ const difficultyTranslationKeys: Record<string, TranslationKey> = {
   HARD: "activities.difficulty.hard",
 };
 
-function getErrorMessage(error: unknown, t: (key: TranslationKey) => string): string {
+function getErrorMessage(
+  error: unknown,
+  t: (key: TranslationKey) => string,
+): string {
   if (axios.isAxiosError(error)) {
     const responseData = error.response?.data as
       | { error?: { message?: string }; message?: string }
@@ -65,7 +68,10 @@ function getErrorMessage(error: unknown, t: (key: TranslationKey) => string): st
   return t("activities.teacher.unexpectedLoadError");
 }
 
-function getDeleteErrorMessage(error: unknown, t: (key: TranslationKey) => string): string {
+function getDeleteErrorMessage(
+  error: unknown,
+  t: (key: TranslationKey) => string,
+): string {
   if (axios.isAxiosError(error)) {
     const responseData = error.response?.data as
       | { error?: { message?: string }; message?: string }
@@ -81,7 +87,10 @@ function getDeleteErrorMessage(error: unknown, t: (key: TranslationKey) => strin
   return t("activities.teacher.unexpectedDeleteError");
 }
 
-function getStatusLabel(activity: ListedActivity, t: (key: TranslationKey) => string): string {
+function getStatusLabel(
+  activity: ListedActivity,
+  t: (key: TranslationKey) => string,
+): string {
   const status = activity.latestVersion?.status ?? activity.status;
   const key = statusTranslationKeys[status];
   return key ? t(key) : status;
@@ -107,43 +116,68 @@ function getStatusClass(activity: ListedActivity): string {
 
 function canEditActivity(activity: ListedActivity): boolean {
   if (
-    (activity.type !== "word_search" && activity.type !== "crossword" && activity.type !== "quiz" && activity.type !== "memory" && activity.type !== "listening" && activity.type !== "word_matching" && activity.type !== "sentence_completion" && activity.type !== "sentence_order" && activity.type !== "multiple_choice" && activity.type !== "mole_hit" && activity.type !== "hangman" && activity.type !== "roulette") ||
+    (activity.type !== "word_search" &&
+      activity.type !== "crossword" &&
+      activity.type !== "quiz" &&
+      activity.type !== "memory" &&
+      activity.type !== "listening" &&
+      activity.type !== "word_matching" &&
+      activity.type !== "sentence_completion" &&
+      activity.type !== "sentence_order" &&
+      activity.type !== "multiple_choice" &&
+      activity.type !== "mole_hit" &&
+      activity.type !== "hangman" &&
+      activity.type !== "roulette") ||
     !activity.latestVersion
   ) {
     return false;
   }
 
-  return [
-    "DRAFT",
-    "PUBLISHED",
-    "REJECTED",
-    "CHANGES_REQUESTED",
-  ].includes(activity.latestVersion.status);
+  return ["DRAFT", "PUBLISHED", "REJECTED", "CHANGES_REQUESTED"].includes(
+    activity.latestVersion.status,
+  );
 }
 
-function getActivityTypeLabel(type: ListedActivity["type"], t: (key: TranslationKey) => string): string {
+function getActivityTypeLabel(
+  type: ListedActivity["type"],
+  t: (key: TranslationKey) => string,
+): string {
   const key = activityTypeTranslationKeys[type];
   return t(key);
 }
 
-
 function getEditHref(activity: ListedActivity): string {
   const slug = encodeURIComponent(activity.slug);
-  if (activity.type === "quiz") return "/teacher/activities/quiz/" + slug + "/edit";
-  if (activity.type === "crossword") return "/teacher/activities/crossword/" + slug + "/edit";
-  if (activity.type === "memory") return "/teacher/activities/memory/" + slug + "/edit";
-  if (activity.type === "listening") return "/teacher/activities/listening/" + slug + "/edit";
-  if (activity.type === "word_matching") return "/teacher/activities/word-matching/" + slug + "/edit";
-  if (activity.type === "sentence_completion") return "/teacher/activities/sentence-completion/" + slug + "/edit";
-  if (activity.type === "sentence_order") return "/teacher/activities/sentence-order/" + slug + "/edit";
-  if (activity.type === "multiple_choice") return "/teacher/activities/multiple-choice/" + slug + "/edit";
-  if (activity.type === "mole_hit") return "/teacher/activities/mole-hit/" + slug + "/edit";
-  if (activity.type === "hangman") return "/teacher/activities/hangman/" + slug + "/edit";
-  if (activity.type === "roulette") return "/teacher/activities/roulette/" + slug + "/edit";
+  if (activity.type === "quiz")
+    return "/teacher/activities/quiz/" + slug + "/edit";
+  if (activity.type === "crossword")
+    return "/teacher/activities/crossword/" + slug + "/edit";
+  if (activity.type === "memory")
+    return "/teacher/activities/memory/" + slug + "/edit";
+  if (activity.type === "listening")
+    return "/teacher/activities/listening/" + slug + "/edit";
+  if (activity.type === "word_matching")
+    return "/teacher/activities/word-matching/" + slug + "/edit";
+  if (activity.type === "sentence_completion")
+    return "/teacher/activities/sentence-completion/" + slug + "/edit";
+  if (activity.type === "sentence_order")
+    return "/teacher/activities/sentence-order/" + slug + "/edit";
+  if (activity.type === "multiple_choice")
+    return "/teacher/activities/multiple-choice/" + slug + "/edit";
+  if (activity.type === "mole_hit")
+    return "/teacher/activities/mole-hit/" + slug + "/edit";
+  if (activity.type === "hangman")
+    return "/teacher/activities/hangman/" + slug + "/edit";
+  if (activity.type === "roulette")
+    return "/teacher/activities/roulette/" + slug + "/edit";
   return "/teacher/activities/word-search/" + slug + "/edit";
 }
 
-function formatDate(value: string, locale: string, t: (key: TranslationKey) => string): string {
+function formatDate(
+  value: string,
+  locale: string,
+  t: (key: TranslationKey) => string,
+): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
@@ -157,7 +191,10 @@ function formatDate(value: string, locale: string, t: (key: TranslationKey) => s
   }).format(date);
 }
 
-function getActivityName(activity: ListedActivity, t: (key: TranslationKey) => string): string {
+function getActivityName(
+  activity: ListedActivity,
+  t: (key: TranslationKey) => string,
+): string {
   return (
     activity.latestVersion?.name ??
     activity.publishedVersion?.name ??
@@ -190,8 +227,12 @@ export default function TeacherActivitiesPage() {
     listActivitiesService
       .execute(page, 12, "mine", {
         ...(search.trim() ? { search: search.trim() } : {}),
-        ...(typeFilter !== "ALL" ? { type: typeFilter as ListedActivity["type"] } : {}),
-        ...(difficultyFilter !== "ALL" ? { difficulty: difficultyFilter as "EASY" | "MEDIUM" | "HARD" } : {}),
+        ...(typeFilter !== "ALL"
+          ? { type: typeFilter as ListedActivity["type"] }
+          : {}),
+        ...(difficultyFilter !== "ALL"
+          ? { difficulty: difficultyFilter as "EASY" | "MEDIUM" | "HARD" }
+          : {}),
         ...(favoritesOnly ? { favoritesOnly: true } : {}),
       })
       .then((data) => {
@@ -216,7 +257,9 @@ export default function TeacherActivitiesPage() {
     };
   }, [page, reloadKey, search, typeFilter, difficultyFilter, favoritesOnly, t]);
 
-  async function handleSubmitForApproval(activity: ListedActivity): Promise<void> {
+  async function handleSubmitForApproval(
+    activity: ListedActivity,
+  ): Promise<void> {
     if (submittingSlug || activity.latestVersion?.status !== "DRAFT") {
       return;
     }
@@ -228,7 +271,10 @@ export default function TeacherActivitiesPage() {
     try {
       await submitActivityVersionService.execute(activity.slug);
       setSuccessMessage(
-        t("activities.teacher.submitSuccess").replace("{name}", getActivityName(activity, t)),
+        t("activities.teacher.submitSuccess").replace(
+          "{name}",
+          getActivityName(activity, t),
+        ),
       );
       setReloadKey((current) => current + 1);
     } catch (error: unknown) {
@@ -272,7 +318,10 @@ export default function TeacherActivitiesPage() {
 
       setActivityToDelete(null);
       setSuccessMessage(
-        t("activities.teacher.deleteSuccess").replace("{name}", getActivityName(activity, t)),
+        t("activities.teacher.deleteSuccess").replace(
+          "{name}",
+          getActivityName(activity, t),
+        ),
       );
       setErrorMessage("");
 
@@ -295,7 +344,7 @@ export default function TeacherActivitiesPage() {
       allowedRoles={["TEACHER"]}
       title={t("activities.teacher.title")}
       description={t("activities.teacher.description")}
-      titleActions={(
+      titleActions={
         <Link
           href={CREATE_ACTIVITY_ROUTE}
           className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -304,41 +353,81 @@ export default function TeacherActivitiesPage() {
           <Plus size={18} aria-hidden="true" />
           {t("activities.create")}
         </Link>
-      )}
+      }
     >
       <section className="mb-6 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
-        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-dark"><SlidersHorizontal size={17} aria-hidden="true" /> {t("activities.filters")}</div>
+        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-dark">
+          <SlidersHorizontal size={17} aria-hidden="true" />{" "}
+          {t("activities.filters")}
+        </div>
         <div className="grid gap-3 md:grid-cols-3">
           <label className="relative block">
             <span className="sr-only">{t("activities.searchLabel")}</span>
-            <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <Search
+              size={17}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            />
             <input
               type="search"
               value={search}
-              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               placeholder={t("activities.searchPlaceholder")}
               className="min-h-11 w-full rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-dark outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </label>
           <label>
             <span className="sr-only">{t("activities.filterType")}</span>
-            <select value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-dark">
+            <select
+              value={typeFilter}
+              onChange={(event) => {
+                setTypeFilter(event.target.value);
+                setPage(1);
+              }}
+              className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-dark"
+            >
               <option value="ALL">{t("activities.allTypes")}</option>
-              {Object.entries(activityTypeTranslationKeys).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+              {Object.entries(activityTypeTranslationKeys).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {t(label)}
+                  </option>
+                ),
+              )}
             </select>
           </label>
           <label>
             <span className="sr-only">{t("activities.filterDifficulty")}</span>
-            <select value={difficultyFilter} onChange={(event) => { setDifficultyFilter(event.target.value); setPage(1); }} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-dark">
+            <select
+              value={difficultyFilter}
+              onChange={(event) => {
+                setDifficultyFilter(event.target.value);
+                setPage(1);
+              }}
+              className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-dark"
+            >
               <option value="ALL">{t("activities.allDifficulties")}</option>
               <option value="EASY">{t("activities.difficulty.easy")}</option>
-              <option value="MEDIUM">{t("activities.difficulty.medium")}</option>
+              <option value="MEDIUM">
+                {t("activities.difficulty.medium")}
+              </option>
               <option value="HARD">{t("activities.difficulty.hard")}</option>
             </select>
           </label>
         </div>
         <label className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-dark">
-          <input type="checkbox" checked={favoritesOnly} onChange={(event) => { setFavoritesOnly(event.target.checked); setPage(1); }} className="size-4 accent-current" />
+          <input
+            type="checkbox"
+            checked={favoritesOnly}
+            onChange={(event) => {
+              setFavoritesOnly(event.target.checked);
+              setPage(1);
+            }}
+            className="size-4 accent-current"
+          />
           {t("activities.favoritesOnly")}
         </label>
       </section>
@@ -348,7 +437,11 @@ export default function TeacherActivitiesPage() {
           role="status"
           className="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
         >
-          <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <CheckCircle2
+            size={18}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
           <p className="flex-1 leading-6">{successMessage}</p>
           <button
             type="button"
@@ -423,7 +516,8 @@ export default function TeacherActivitiesPage() {
 
           <Link
             href={CREATE_ACTIVITY_ROUTE}
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-semibold transition hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-semibold transition hover:bg-primary-hover"
+            style={{ color: "var(--primary-foreground)" }}
           >
             <Plus size={18} aria-hidden="true" />
             {t("activities.create")}
@@ -435,11 +529,16 @@ export default function TeacherActivitiesPage() {
             <p className="text-sm text-muted" aria-live="polite">
               {result.pagination.total === 1
                 ? t("activities.countOne")
-                : t("activities.countMany").replace("{count}", String(result.pagination.total))}
+                : t("activities.countMany").replace(
+                    "{count}",
+                    String(result.pagination.total),
+                  )}
             </p>
 
             {isLoading && (
-              <span className="text-xs text-muted">{t("activities.updating")}</span>
+              <span className="text-xs text-muted">
+                {t("activities.updating")}
+              </span>
             )}
           </div>
 
@@ -457,8 +556,10 @@ export default function TeacherActivitiesPage() {
                     <ActivityCoverImage
                       type={activity.type}
                       coverImageUrl={activity.coverImageUrl}
-                      altText={activity.coverAltText ?? getActivityName(activity, t)}
-                      className="aspect-[16/9] w-full rounded-xl bg-background"
+                      altText={
+                        activity.coverAltText ?? getActivityName(activity, t)
+                      }
+                      className="aspect-video w-full rounded-xl bg-background"
                       loading={index === 0 ? "eager" : "lazy"}
                     />
                   </div>
@@ -467,13 +568,19 @@ export default function TeacherActivitiesPage() {
                       {getActivityTypeLabel(activity.type, t)}
                     </span>
                     <span>
-                      {t("activities.teacher.createdAt", { date: formatDate(activity.createdAt, locale, t) })}
+                      {t("activities.teacher.createdAt", {
+                        date: formatDate(activity.createdAt, locale, t),
+                      })}
                     </span>
                     {activity.latestVersion && (
                       <span>
                         {t("activities.difficulty")}{" "}
                         <strong className="font-semibold text-dark">
-                          {t(difficultyTranslationKeys[activity.latestVersion.difficulty] ?? "activities.difficulty.medium")}
+                          {t(
+                            difficultyTranslationKeys[
+                              activity.latestVersion.difficulty
+                            ] ?? "activities.difficulty.medium",
+                          )}
                         </strong>
                       </span>
                     )}
@@ -499,100 +606,196 @@ export default function TeacherActivitiesPage() {
                         {t("activities.rejectedNotice")}
                       </p>
                     )}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 pb-1">
-                  <span className="text-xs text-muted">
-                    {activity.executionCount}{" "}
-                    {activity.executionCount === 1 ? t("activities.executionOne") : t("activities.executionMany")}
-                  </span>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 pb-1">
+                    <span className="text-xs text-muted">
+                      {activity.executionCount}{" "}
+                      {activity.executionCount === 1
+                        ? t("activities.executionOne")
+                        : t("activities.executionMany")}
+                    </span>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onClick={async () => { try { await favoriteActivityService.set(activity.slug, !activity.isFavorite); setResult((current) => current ? { ...current, items: current.items.map((item) => item.slug === activity.slug ? { ...item, isFavorite: !item.isFavorite } : item) } : current); if (favoritesOnly && activity.isFavorite) setReloadKey((current) => current + 1); } catch (error: unknown) { setErrorMessage(getErrorMessage(error, t)); } }} aria-label={activity.isFavorite ? t("activities.teacher.removeFavoriteAria").replace("{name}", getActivityName(activity, t)) : t("activities.teacher.addFavoriteAria").replace("{name}", getActivityName(activity, t))} title={activity.isFavorite ? t("activities.teacher.removeFavorite") : t("activities.teacher.addFavorite")} className={`inline-flex size-9 items-center justify-center rounded-lg border border-border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${activity.isFavorite ? "text-red-600" : "text-muted hover:text-red-600"}`}><Heart size={16} fill={activity.isFavorite ? "currentColor" : "none"} aria-hidden="true" /></button>
-                    {(activity.type === "word_search" || activity.type === "crossword" || activity.type === "quiz" || activity.type === "memory" || activity.type === "listening" || activity.type === "word_matching" || activity.type === "sentence_completion" || activity.type === "multiple_choice" || activity.type === "mole_hit" || activity.type === "hangman") && (
-                      <Link
-                        href={`/teacher/activities/${encodeURIComponent(activity.slug)}/attempts`}
-                        title={t("activities.history")}
-                        aria-label={`Ver histórico de ${getActivityName(activity, t)}`}
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await favoriteActivityService.set(
+                              activity.slug,
+                              !activity.isFavorite,
+                            );
+                            setResult((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    items: current.items.map((item) =>
+                                      item.slug === activity.slug
+                                        ? {
+                                            ...item,
+                                            isFavorite: !item.isFavorite,
+                                          }
+                                        : item,
+                                    ),
+                                  }
+                                : current,
+                            );
+                            if (favoritesOnly && activity.isFavorite)
+                              setReloadKey((current) => current + 1);
+                          } catch (error: unknown) {
+                            setErrorMessage(getErrorMessage(error, t));
+                          }
+                        }}
+                        aria-label={
+                          activity.isFavorite
+                            ? t(
+                                "activities.teacher.removeFavoriteAria",
+                              ).replace("{name}", getActivityName(activity, t))
+                            : t("activities.teacher.addFavoriteAria").replace(
+                                "{name}",
+                                getActivityName(activity, t),
+                              )
+                        }
+                        title={
+                          activity.isFavorite
+                            ? t("activities.teacher.removeFavorite")
+                            : t("activities.teacher.addFavorite")
+                        }
+                        className={`inline-flex size-9 items-center justify-center rounded-lg border border-border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${activity.isFavorite ? "text-red-600" : "text-muted hover:text-red-600"}`}
                       >
-                        <History size={16} aria-hidden="true" />
-                      </Link>
-                    )}
-
-                    {(activity.type === "word_search" || activity.type === "crossword" || activity.type === "quiz" || activity.type === "memory" || activity.type === "listening" || activity.type === "word_matching" || activity.type === "sentence_completion" || activity.type === "multiple_choice" || activity.type === "mole_hit" || activity.type === "hangman" || activity.type === "roulette") && (
-                      <Link
-                        href={activity.type === "quiz"
-                          ? `/activities/quiz/${encodeURIComponent(activity.slug)}/play`
-                          : activity.type === "crossword"
-                            ? `/activities/crossword/${encodeURIComponent(activity.slug)}/play`
-                            : activity.type === "memory"
-                              ? `/activities/memory/${encodeURIComponent(activity.slug)}/play`
-                              : activity.type === "listening"
-                                ? `/activities/listening/${encodeURIComponent(activity.slug)}/play`
-                                : activity.type === "word_matching"
-                                  ? `/activities/word-matching/${encodeURIComponent(activity.slug)}/play`
-                                  : activity.type === "sentence_completion"
-                                    ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
-                                    : activity.type === "multiple_choice"
-                                    ? `/activities/multiple-choice/${encodeURIComponent(activity.slug)}/play`
-                                      : activity.type === "mole_hit"
-                                        ? `/activities/mole-hit/${encodeURIComponent(activity.slug)}/play`
-                                        : activity.type === "hangman"
-                                          ? `/activities/hangman/${encodeURIComponent(activity.slug)}/play`
-                                          : activity.type === "roulette"
-                                            ? `/activities/roulette/${encodeURIComponent(activity.slug)}/play`
-                                            : `/activities/word-search/${encodeURIComponent(activity.slug)}/play`}
-                        title={t("activities.run")}
-                        aria-label={`Executar ${getActivityName(activity, t)}`}
-                        className="inline-flex size-9 items-center justify-center rounded-lg bg-dark text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                        style={{ color: "var(--primary-foreground)" }}
-                      >
-                        <Gamepad2 size={16} aria-hidden="true" />
-                      </Link>
-                    )}
-
-                    {activity.latestVersion?.status === "DRAFT" &&
-                      (activity.type === "word_search" || activity.type === "crossword" || activity.type === "quiz" || activity.type === "memory" || activity.type === "listening" || activity.type === "word_matching" || activity.type === "sentence_completion" || activity.type === "multiple_choice" || activity.type === "mole_hit" || activity.type === "hangman" || activity.type === "roulette") && (
-                        <button
-                          type="button"
-                          onClick={() => void handleSubmitForApproval(activity)}
-                          disabled={Boolean(submittingSlug)}
-                          title={t("activities.submitApproval")}
-                          aria-label={`Enviar ${getActivityName(activity, t)} para aprovação`}
-                          className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
-                          style={{ color: "var(--primary-foreground)" }}
+                        <Heart
+                          size={16}
+                          fill={activity.isFavorite ? "currentColor" : "none"}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {(activity.type === "word_search" ||
+                        activity.type === "crossword" ||
+                        activity.type === "quiz" ||
+                        activity.type === "memory" ||
+                        activity.type === "listening" ||
+                        activity.type === "word_matching" ||
+                        activity.type === "sentence_order" ||
+                        activity.type === "sentence_completion" ||
+                        activity.type === "multiple_choice" ||
+                        activity.type === "mole_hit" ||
+                        activity.type === "hangman") && (
+                        <Link
+                          href={`/teacher/activities/${encodeURIComponent(activity.slug)}/attempts`}
+                          title={t("activities.history")}
+                          aria-label={`Ver histórico de ${getActivityName(activity, t)}`}
+                          className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         >
-                          {submittingSlug === activity.slug
-                            ? <RefreshCw size={16} className="animate-spin" aria-hidden="true" />
-                            : <Send size={16} aria-hidden="true" />}
-                        </button>
+                          <History size={16} aria-hidden="true" />
+                        </Link>
                       )}
 
-                    {canEditActivity(activity) && (
-                      <Link
-                        href={getEditHref(activity)}
-                        title={t("activities.edit")}
-                        aria-label={`Editar ${getActivityName(activity, t)}`}
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      {(activity.type === "word_search" ||
+                        activity.type === "crossword" ||
+                        activity.type === "quiz" ||
+                        activity.type === "memory" ||
+                        activity.type === "listening" ||
+                        activity.type === "word_matching" ||
+                        activity.type === "sentence_order" ||
+                        activity.type === "sentence_completion" ||
+                        activity.type === "multiple_choice" ||
+                        activity.type === "mole_hit" ||
+                        activity.type === "hangman" ||
+                        activity.type === "roulette") && (
+                        <Link
+                          href={
+                            activity.type === "quiz"
+                              ? `/activities/quiz/${encodeURIComponent(activity.slug)}/play`
+                              : activity.type === "crossword"
+                                ? `/activities/crossword/${encodeURIComponent(activity.slug)}/play`
+                                : activity.type === "memory"
+                                  ? `/activities/memory/${encodeURIComponent(activity.slug)}/play`
+                                  : activity.type === "listening"
+                                    ? `/activities/listening/${encodeURIComponent(activity.slug)}/play`
+                                    : activity.type === "word_matching"
+                                      ? `/activities/word-matching/${encodeURIComponent(activity.slug)}/play`
+                                      : activity.type === "sentence_completion"
+                                        ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
+                                        : activity.type === "sentence_order"
+                                          ? `/activities/sentence-order/${encodeURIComponent(activity.slug)}/play`
+                                          : activity.type === "multiple_choice"
+                                            ? `/activities/multiple-choice/${encodeURIComponent(activity.slug)}/play`
+                                            : activity.type === "mole_hit"
+                                              ? `/activities/mole-hit/${encodeURIComponent(activity.slug)}/play`
+                                              : activity.type === "hangman"
+                                              ? `/activities/hangman/${encodeURIComponent(activity.slug)}/play`
+                                              : activity.type === "roulette"
+                                                ? `/activities/roulette/${encodeURIComponent(activity.slug)}/play`
+                                                : `/activities/word-search/${encodeURIComponent(activity.slug)}/play`
+                          }
+                          title={t("activities.run")}
+                          aria-label={`Executar ${getActivityName(activity, t)}`}
+                          className="inline-flex size-9 items-center justify-center rounded-lg bg-dark text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                          style={{ color: "var(--primary-foreground)" }}
+                        >
+                          <Gamepad2 size={16} aria-hidden="true" />
+                        </Link>
+                      )}
+
+                      {activity.latestVersion?.status === "DRAFT" &&
+                        (activity.type === "word_search" ||
+                          activity.type === "crossword" ||
+                          activity.type === "quiz" ||
+                          activity.type === "memory" ||
+                          activity.type === "listening" ||
+                          activity.type === "word_matching" ||
+                          activity.type === "sentence_order" ||
+                          activity.type === "sentence_completion" ||
+                          activity.type === "multiple_choice" ||
+                          activity.type === "mole_hit" ||
+                          activity.type === "hangman" ||
+                          activity.type === "roulette") && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleSubmitForApproval(activity)
+                            }
+                            disabled={Boolean(submittingSlug)}
+                            title={t("activities.submitApproval")}
+                            aria-label={`Enviar ${getActivityName(activity, t)} para aprovação`}
+                            className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+                            style={{ color: "var(--primary-foreground)" }}
+                          >
+                            {submittingSlug === activity.slug ? (
+                              <RefreshCw
+                                size={16}
+                                className="animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Send size={16} aria-hidden="true" />
+                            )}
+                          </button>
+                        )}
+
+                      {canEditActivity(activity) && (
+                        <Link
+                          href={getEditHref(activity)}
+                          title={t("activities.edit")}
+                          aria-label={`Editar ${getActivityName(activity, t)}`}
+                          className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          <ClipboardList size={16} aria-hidden="true" />
+                        </Link>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivityToDelete(activity);
+                          setDeleteErrorMessage("");
+                        }}
+                        title={t("activities.delete")}
+                        aria-label={`Excluir atividade ${getActivityName(activity, t)}`}
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-red-200 text-red-700 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       >
-                        <ClipboardList size={16} aria-hidden="true" />
-                      </Link>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActivityToDelete(activity);
-                        setDeleteErrorMessage("");
-                      }}
-                      title={t("activities.delete")}
-                      aria-label={`Excluir atividade ${getActivityName(activity, t)}`}
-                      className="inline-flex size-9 items-center justify-center rounded-lg border border-red-200 text-red-700 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                    >
-                      <Trash2 size={15} aria-hidden="true" />
-                    </button>
+                        <Trash2 size={15} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-
                 </div>
               </article>
             ))}
@@ -617,7 +820,9 @@ export default function TeacherActivitiesPage() {
               </button>
 
               <span className="text-sm text-muted">
-                {t("activities.pageOf").replace("{page}", String(result.pagination.page)).replace("{total}", String(result.pagination.totalPages))}
+                {t("activities.pageOf")
+                  .replace("{page}", String(result.pagination.page))
+                  .replace("{total}", String(result.pagination.totalPages))}
               </span>
 
               <button
@@ -628,9 +833,7 @@ export default function TeacherActivitiesPage() {
                     Math.min(result.pagination.totalPages, currentPage + 1),
                   );
                 }}
-                disabled={
-                  page >= result.pagination.totalPages || isLoading
-                }
+                disabled={page >= result.pagination.totalPages || isLoading}
                 className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-border px-3 text-sm font-medium text-dark transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {t("activities.next")}

@@ -12,7 +12,6 @@ import {
   ChevronRight,
   ChevronsRight,
   Download,
-  ExternalLink,
   Eye,
   FileText,
   FilePenLine,

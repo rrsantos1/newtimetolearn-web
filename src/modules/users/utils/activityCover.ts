@@ -8,7 +8,7 @@ const defaultCovers: Partial<Record<ActivityType, string>> = {
   listening: "/images/activities/listening.png",
   word_matching: "/images/activities/word-matching.png",
   sentence_completion: "/images/activities/sentence-completion.png",
-  sentence_order: "/images/activities/sentence-completion.png",
+  sentence_order: "/images/activities/sentence-order.png",
   multiple_choice: "/images/activities/multiple-choice.png",
   mole_hit: "/images/activities/mole.png",
   hangman: "/images/activities/hangman.png",

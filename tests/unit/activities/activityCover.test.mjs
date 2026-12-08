@@ -17,6 +17,7 @@ test("uses the default image for each supported activity type", () => {
     ["memory", "/images/activities/memory.png"],
     ["listening", "/images/activities/listening.png"],
     ["word_matching", "/images/activities/word-matching.png"],
+    ["sentence_order", "/images/activities/sentence-order.png"],
     ["sentence_completion", "/images/activities/sentence-completion.png"],
     ["multiple_choice", "/images/activities/multiple-choice.png"],
     ["mole_hit", "/images/activities/mole.png"],

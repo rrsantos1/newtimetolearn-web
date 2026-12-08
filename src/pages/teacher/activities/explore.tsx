@@ -289,7 +289,7 @@ export default function ExploreActivitiesPage() {
                       type={activity.type}
                       coverImageUrl={activity.coverImageUrl}
                       altText={activity.coverAltText ?? getActivityName(activity)}
-                      className="aspect-[16/9] w-full rounded-xl bg-background transition duration-300 group-hover:scale-[1.02]"
+                      className="aspect-video w-full rounded-xl bg-background transition duration-300 group-hover:scale-[1.02]"
                       loading={index === 0 ? "eager" : "lazy"}
                     />
                   </div>
@@ -408,7 +408,9 @@ export default function ExploreActivitiesPage() {
                       <Gamepad2 size={16} aria-hidden="true" /> {t("teacherExplore.execute")}
                     </Link>
                   ) : activity.type === "sentence_order" ? (
-                    <Link href={`/activities/sentence-order/${encodeURIComponent(activity.slug)}/play`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-dark px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}><Gamepad2 size={16} aria-hidden="true" /> {t("teacherExplore.execute")}</Link>
+                    <Link href={`/activities/sentence-order/${encodeURIComponent(activity.slug)}/play`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-dark px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                      <Gamepad2 size={16} aria-hidden="true" /> {t("teacherExplore.execute")}
+                    </Link>
                   ) : activity.type === "sentence_completion" ? (
                     <Link href={`/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-dark px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                       <Gamepad2 size={16} aria-hidden="true" /> {t("teacherExplore.execute")}
