@@ -369,8 +369,10 @@ export default function PendingActivitiesPage() {
                             ? `/activities/multiple-choice/${encodeURIComponent(activity.slug)}/play`
                             : activity.type === "word_matching"
                               ? `/activities/word-matching/${encodeURIComponent(activity.slug)}/play`
-                              : activity.type === "sentence_completion"
-                                ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
+                              : activity.type === "sentence_order"
+                                ? `/activities/sentence-order/${encodeURIComponent(activity.slug)}/play`
+                                : activity.type === "sentence_completion"
+                                  ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
                                 : activity.type === "mole_hit"
                                   ? `/activities/mole-hit/${encodeURIComponent(activity.slug)}/play`
                                   : `/activities/word-search/${encodeURIComponent(activity.slug)}/play`
