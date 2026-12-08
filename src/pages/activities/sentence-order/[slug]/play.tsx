@@ -147,7 +147,7 @@ export default function SentenceOrderPlayPage() {
 
   return <PublicActivityLayout immersive title={activity?.version.name ?? t("activities.play.sentenceOrder.title")} description={activity?.version.description ?? t("activities.play.sentenceOrder.description")}
     titleActions={<div className="flex items-center gap-2"><ActivitySoundToggle /><Link href={backHref} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted"><ArrowLeft size={16} />{t("activities.play.sentenceOrder.back")}</Link></div>}>
-    {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">{t("activities.play.sentenceOrder.loadError")}</p>
+    {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">{t("activities.play.sentenceOrder.loading")}</p>
     : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
     : activity ? <div className="mx-auto w-full max-w-7xl space-y-5">
       {phase === "ready" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
