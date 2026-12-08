@@ -34,6 +34,10 @@ export interface SentenceValue {
   parts: SentencePartValue[];
 }
 
+export interface SentenceOrderWordValue { id: string; text: string }
+export interface SentenceOrderSentenceValue { id: string; words: SentenceOrderWordValue[] }
+export interface CreateSentenceOrderFormValues extends DragDropBaseValues { content: { sentences: SentenceOrderSentenceValue[] } }
+
 export interface CreateSentenceCompletionFormValues extends DragDropBaseValues {
   content: {
     words: SentenceWordValue[];
