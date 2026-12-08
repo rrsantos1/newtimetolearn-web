@@ -69,12 +69,6 @@ export default function SentenceOrderPlayPage() {
   const sentences = useMemo(() => activity?.version.content.sentences ?? [], [activity]);
   const currentSentence = sentences[sentenceIndex];
   const totalWords = useMemo(() => sentences.reduce((total, sentence) => total + sentence.words.length, 0), [sentences]);
-  const completedCorrect = useMemo(() => completedAnswers.reduce((total, answer) => {
-    const separator = answer.itemId.lastIndexOf(":");
-    const sentence = sentences.find((item) => item.id === answer.itemId.slice(0, separator));
-    const position = Number(answer.itemId.slice(separator + 1));
-    return total + (sentence?.words[position]?.id === answer.selectedId ? 1 : 0);
-  }, 0), [completedAnswers, sentences]);
   const currentCorrect = currentSentence ? orderedWords.filter((word, index) => currentSentence.words[index]?.id === word.id).length : 0;
   const isSentenceComplete = Boolean(
     currentSentence &&
