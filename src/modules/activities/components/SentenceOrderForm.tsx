@@ -17,7 +17,7 @@ const schema = Yup.object({
         id: Yup.string().required(),
         text: Yup.string().trim().required("Informe todas as palavras.").max(150),
       })).min(2, "Cada frase precisa ter pelo menos duas palavras.").max(100, "Cada frase pode ter no máximo 100 palavras.").required()
-        .test("no-empty-words", "Preencha todas as palavras.", words => Boolean(words?.every(word => word?.text.trim()))),
+        .test("no-empty-words", "Preencha todas as palavras.", words => Boolean(words?.every(word => typeof word?.text === "string" && word.text.trim().length > 0))),
     })).min(1, "Adicione pelo menos uma frase.").max(10, "O limite é de 10 frases.").required(),
   }),
 });
