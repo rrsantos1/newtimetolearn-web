@@ -210,6 +210,7 @@ export function WordSearchGame({
     if (!start || selectedCells.length < 2) {
       setSelectionStart(null);
       setSelection([]);
+      setTapAnchor(null);
       return;
     }
 
@@ -354,7 +355,7 @@ export function WordSearchGame({
                         setTapAnchor(cell);
                         setSelectionStart(cell);
                         setSelection([cell]);
-                        setMessage("Selecione a última letra da palavra.");
+                        setMessage(t("wordSearch.game.tapLastLetter"));
                         return;
                       }
                       const selectedCells = getLine(tapAnchor, cell);
