@@ -81,8 +81,13 @@ export default function SentenceOrderPlayPage() {
     availableWords.length === 0 &&
     orderedWords.length === currentSentence.words.length,
   );
-  const misplacedWords = (completedAnswers.length - completedCorrect) + (orderedWords.length - currentCorrect);
-  const previewPoints = Math.max(0, 100 - misplacedWords);
+  const finalCorrectCount = completedAnswers.reduce((total, answer) => {
+    const separator = answer.itemId.lastIndexOf(":");
+    const sentence = sentences.find((item) => item.id === answer.itemId.slice(0, separator));
+    const position = Number(answer.itemId.slice(separator + 1));
+    return total + (sentence?.words[position]?.id === answer.selectedId ? 1 : 0);
+  }, 0);
+  const previewPoints = Math.max(0, 100 - (completedAnswers.length - finalCorrectCount));
 
   useEffect(() => {
     if (!router.isReady || !slug) return;
@@ -164,7 +169,7 @@ export default function SentenceOrderPlayPage() {
         <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span>{isSentenceComplete && <span className="text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.points", { points: previewPoints })}</span>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>
         <h2 className="mt-6 text-lg font-semibold text-dark">{t("activities.play.sentenceOrder.shuffledWords")}</h2>
         <p className="mt-1 text-sm text-muted">{t("activities.play.sentenceOrder.selectHint")}</p>
         <div
@@ -246,7 +251,7 @@ export default function SentenceOrderPlayPage() {
         </div>
       </section>}
       {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-        {result?.attempt.score === 100 && <ConfettiCelebration active={true} />}
+        {(isStudent ? result?.attempt.score === 100 : previewPoints === 100) && <ConfettiCelebration active={true} />}
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
         <h2 className="mt-4 text-2xl font-bold text-dark">{t("activities.play.sentenceOrder.completed")}</h2>
         {isStudent && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
