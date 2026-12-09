@@ -14,6 +14,7 @@ export const createCrosswordService = {
         name: input.name.trim(),
         description: input.description?.trim() ?? "",
         difficulty: input.difficulty,
+        coverMediaAssetId: input.coverMediaAssetId ?? null,
         words: input.words.map((entry) => ({
           word: entry.word.trim(),
           clue: entry.clue.trim(),
