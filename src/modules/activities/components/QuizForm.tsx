@@ -69,7 +69,7 @@ function ImageAttachments({ images, idPrefix, label, onChange }: Readonly<ImageA
   const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
-  const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload();
+  const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload(() => setError(t("activity.form.uploading")));
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.currentTarget.files?.[0];
