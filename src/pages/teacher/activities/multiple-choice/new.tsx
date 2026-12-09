@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/lib/i18n/translations";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
@@ -26,8 +25,6 @@ export default function NewWordMatchingPage() {
     setSubmitError("");
     try {
       const result = await createDragDropActivityService.createMultipleChoice(values);
-      const coverId = (values as CreateWordMatchingFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-      if (coverId) await activityCoverService.update(result.activity.slug, coverId);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(errorMessage(error, t));
