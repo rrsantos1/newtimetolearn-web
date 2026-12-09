@@ -1,7 +1,10 @@
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
+
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: apiBaseUrl,
+  withCredentials: true,
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
@@ -11,40 +14,86 @@ const api = axios.create({
 
 export const AUTH_TOKEN_KEY = "timetolearn_access_token";
 
+let refreshPromise: Promise<string> | null = null;
+
+interface RefreshResponse {
+  success: true;
+  data: {
+    accessToken: string;
+    tokenType: "Bearer";
+    expiresIn: number;
+  };
+}
+
+interface RetriableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+export async function renewAccessToken(): Promise<string> {
+  if (!refreshPromise) {
+    refreshPromise = axios.post<RefreshResponse>(
+      `${apiBaseUrl}/auth/refresh`,
+      {},
+      {
+        withCredentials: true,
+        timeout: 15_000,
+        headers: { Accept: "application/json" },
+      },
+    ).then((response) => {
+      const token = response.data.data.accessToken;
+      window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+      return token;
+    }).finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+}
+
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const token = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
-
     if (token) {
       config.headers.set("Authorization", `Bearer ${token}`);
     }
   }
-
   return config;
 });
 
 api.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
-    if (
-      axios.isAxiosError(error) &&
-      error.response?.status === 401 &&
-      typeof window !== "undefined"
-    ) {
-      const requestUrl = error.config?.url ?? "";
-      const isLoginRequest = /\/auth\/login(?:[?#]|$)/i.test(requestUrl);
-      const hasStoredToken = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
-
-      if (hasStoredToken && !isLoginRequest) {
-        window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-
-        if (window.location.pathname !== "/login") {
-          window.location.replace("/login?reason=session-expired");
-        }
-      }
+  async (error: unknown) => {
+    if (!axios.isAxiosError(error) || typeof window === "undefined") {
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    const originalRequest = error.config as RetriableRequestConfig | undefined;
+    const requestUrl = originalRequest?.url ?? "";
+    const isAuthRequest = /\/auth\/(login|register|refresh|logout)(?:[?#]|$)/i.test(requestUrl);
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      isAuthRequest
+    ) {
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      const token = await renewAccessToken();
+      originalRequest.headers.set("Authorization", `Bearer ${token}`);
+      return await api.request(originalRequest);
+    } catch (refreshError: unknown) {
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+      if (window.location.pathname !== "/login") {
+        window.location.replace("/login?reason=session-expired");
+      }
+      return Promise.reject(refreshError);
+    }
   },
 );
 
