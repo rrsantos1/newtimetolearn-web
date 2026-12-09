@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -77,8 +76,6 @@ export default function EditWordMatchingPage() {
     setSubmitError("");
     try {
       await createDragDropActivityService.updateMultipleChoice(slug, values);
-      const coverId = (values as CreateWordMatchingFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-      if (coverId !== undefined) await activityCoverService.update(slug, coverId);
       setSuccess(true);
     }
     catch (updateError: unknown) { setSubmitError(errorMessage(updateError)); }
