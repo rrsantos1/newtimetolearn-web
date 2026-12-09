@@ -24,7 +24,7 @@ export default function NewWordMatchingPage() {
   async function handleSubmit(values: CreateWordMatchingFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createDragDropActivityService.createWordMatching(values);
+      await createDragDropActivityService.createWordMatching(values);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(errorMessage(error, t));
