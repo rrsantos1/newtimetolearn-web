@@ -1,21 +1,40 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useRouter } from "next/router";
 import { Cookie } from "lucide-react";
 
 const STORAGE_KEY = "timetolearn_cookie_notice_v1";
+const CHANGE_EVENT = "timetolearn-cookie-notice-change";
+
+function subscribeToCookieNotice(onStoreChange: () => void): () => void {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(CHANGE_EVENT, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getCookieNoticeSnapshot(): boolean {
+  return window.localStorage.getItem(STORAGE_KEY) !== "acknowledged";
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
 
 export function CookieNotice() {
   const { locale } = useRouter();
-  const [visible, setVisible] = useState(false);
+  const visible = useSyncExternalStore(
+    subscribeToCookieNotice,
+    getCookieNoticeSnapshot,
+    getServerSnapshot,
+  );
   const isEnglish = locale === "en";
-
-  useEffect(() => {
-    setVisible(window.localStorage.getItem(STORAGE_KEY) !== "acknowledged");
-  }, []);
 
   function acknowledge(): void {
     window.localStorage.setItem(STORAGE_KEY, "acknowledged");
-    setVisible(false);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }
 
   if (!visible) return null;
