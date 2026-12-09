@@ -34,7 +34,7 @@ export default function NewCrosswordPage() {
     setSubmitError("");
 
     try {
-      const result = await createCrosswordService.execute({
+      await createCrosswordService.execute({
         name: values.name,
         description: values.description,
         difficulty: values.difficulty,
