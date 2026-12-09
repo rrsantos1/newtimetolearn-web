@@ -157,7 +157,7 @@ export default function NewListeningPage() {
   const [savedSlug, setSavedSlug] = useState("");
   const [saving, setSaving] = useState(false);
   const [cover, setCover] = useState<ActivityCoverSelection | null>(null);
-  const [coverGenerationState, setCoverGenerationState] =
+  const [, setCoverGenerationState] =
     useState<CoverGenerationState>("idle");
   const [generatingId, setGeneratingId] = useState("");
   const [previewingId, setPreviewingId] = useState("");
