@@ -7,7 +7,6 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { SentenceOrderForm } from "@/modules/activities/components/SentenceOrderForm";
 import type { CreateSentenceOrderFormValues } from "@/modules/activities/schemas/createDragDropSchemas";
 import { createDragDropActivityService } from "@/modules/activities/services/createDragDropActivityService";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import api from "@/lib/api";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -46,7 +45,6 @@ export default function EditSentenceOrderPage() {
     setSubmitError("");
     try {
       await createDragDropActivityService.updateSentenceOrder(slug, values);
-      if (values.coverMediaAssetId !== undefined) await activityCoverService.update(slug, values.coverMediaAssetId ?? null);
       setSuccess(true);
     } catch (saveError: unknown) { setSubmitError(getError(saveError, t("sentenceOrder.form.unexpectedError"))); }
   }
