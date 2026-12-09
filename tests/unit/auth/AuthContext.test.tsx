@@ -102,6 +102,19 @@ describe("AuthContext", () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
+  it("does not attempt refresh when the login page is opened without a session", async () => {
+    vi.mocked(useRouter).mockReturnValue({
+      pathname: "/login",
+      replace: replaceMock,
+    } as never);
+
+    renderAuthProvider();
+
+    expect(await screen.findByText("Não autenticado")).toBeInTheDocument();
+    expect(renewAccessToken).not.toHaveBeenCalled();
+    expect(api.get).not.toHaveBeenCalled();
+  });
+
   it("restores the user profile when a valid session token exists", async () => {
     window.sessionStorage.setItem(AUTH_TOKEN_KEY, "stored-token");
     vi.mocked(api.get).mockResolvedValue(resolvedProfile() as never);
