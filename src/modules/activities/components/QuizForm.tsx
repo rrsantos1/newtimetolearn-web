@@ -10,6 +10,7 @@ import { MediaLibraryPicker } from "@/modules/activities/components/MediaLibrary
 import { createQuizSchema } from "@/modules/activities/schemas/createQuizSchema";
 import { uploadMediaImageService } from "../services/uploadMediaImageService";
 import type { CreateQuizFormValues } from "@/modules/activities/schemas/createQuizSchema";
+import { useBlockSubmitDuringUpload } from "@/modules/activities/hooks/useBlockSubmitDuringUpload";
 
 function ScrollToFirstError() {
   const { errors, submitCount, isValidating } = useFormikContext<CreateQuizFormValues>();
@@ -68,6 +69,7 @@ function ImageAttachments({ images, idPrefix, label, onChange }: Readonly<ImageA
   const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload();
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.currentTarget.files?.[0];
@@ -81,6 +83,7 @@ function ImageAttachments({ images, idPrefix, label, onChange }: Readonly<ImageA
 
     setError("");
     setUploading(true);
+    setFormUploadPending(true);
     try {
       const uploaded = await uploadMediaImageService.execute(file);
       onChange([...images, uploaded]);
@@ -88,11 +91,12 @@ function ImageAttachments({ images, idPrefix, label, onChange }: Readonly<ImageA
       setError(uploadError instanceof Error ? uploadError.message : t("activity.creation.unexpectedError"));
     } finally {
       setUploading(false);
+      setFormUploadPending(false);
     }
   }
 
   return (
-    <div className="mt-4 space-y-3">
+    <div ref={containerRef} className="mt-4 space-y-3">
       <label htmlFor={`${idPrefix}-upload`} className="block text-sm font-medium text-dark">{label}</label>
       <div className="flex flex-wrap items-center gap-3">
         <input
