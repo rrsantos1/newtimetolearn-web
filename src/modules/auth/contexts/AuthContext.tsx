@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
-import api, { AUTH_TOKEN_KEY } from "@/lib/api";
+import api, { AUTH_TOKEN_KEY, renewAccessToken } from "@/lib/api";
 import type {
   AuthUser,
   UserProfileResponse,
@@ -40,6 +40,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [retryCount, setRetryCount] = useState(0);
 
   const logout = useCallback(() => {
+    void api.post("/auth/logout").catch(() => undefined);
     window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
     setUser(null);
     setSessionError(false);
@@ -60,9 +61,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const refreshProfile = useCallback(async () => {
-    const response =
-      await api.get<UserProfileResponse>("/users/me");
-
+    const response = await api.get<UserProfileResponse>("/users/me");
     const profile = response.data.data;
 
     setUser({
@@ -83,28 +82,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     let cancelled = false;
 
     async function restoreSession(): Promise<void> {
-      const token = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
-
-      if (!token) {
-        setUser(null);
-        setSessionError(false);
-        setIsLoading(false);
-        return;
-      }
-
       setIsLoading(true);
       setSessionError(false);
 
       try {
-        const response =
-          await api.get<UserProfileResponse>("/users/me");
-
-        if (cancelled) {
-          return;
+        if (!window.sessionStorage.getItem(AUTH_TOKEN_KEY)) {
+          await renewAccessToken();
         }
 
-        const profile = response.data.data;
+        const response = await api.get<UserProfileResponse>("/users/me");
+        if (cancelled) return;
 
+        const profile = response.data.data;
         setUser({
           id: profile.id,
           name: profile.name,
@@ -112,29 +101,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
           roles: profile.roles,
         });
       } catch (error: unknown) {
-        if (cancelled) {
-          return;
-        }
+        if (cancelled) return;
 
-        if (
-          axios.isAxiosError(error) &&
-          error.response?.status === 401
-        ) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
           window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
           setUser(null);
           setSessionError(false);
-        } else {
+        } else if (axios.isAxiosError(error) && !error.response) {
           setSessionError(true);
+        } else {
+          setUser(null);
+          setSessionError(false);
         }
       } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     void restoreSession();
-
     return () => {
       cancelled = true;
     };
@@ -151,30 +135,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refreshProfile,
       retrySession,
     }),
-    [
-      user,
-      isLoading,
-      sessionError,
-      setSession,
-      logout,
-      refreshProfile,
-      retrySession,
-    ],
+    [user, isLoading, sessionError, setSession, logout, refreshProfile, retrySession],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
-
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de AuthProvider.");
   }
-
   return context;
 }

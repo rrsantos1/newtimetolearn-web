@@ -52,6 +52,7 @@ describe("createMemoryService", () => {
       ...input,
       name: "Animais",
       description: "Encontre os pares",
+      coverMediaAssetId: null,
       content: {
         pairs: [
           {

@@ -44,10 +44,10 @@ test("uses the default cover when the optional URL is null", () => {
   );
 });
 
-test("uses the default cover when the optional URL is null", () => {
+test("uses the default mole hit cover when the optional URL is null", () => {
   assert.equal(
     getActivityCoverImage("mole_hit", null),
-    "/images/activities/mole-hit.png",
+    "/images/activities/mole.png",
   );
 });
 

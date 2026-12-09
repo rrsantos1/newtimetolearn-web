@@ -49,6 +49,7 @@ describe("createQuizService", () => {
       name: "Ciências",
       description: "Revisão da matéria",
       difficulty: "EASY",
+      coverMediaAssetId: null,
       content: {
         questions: [{
           id: "question-1",
