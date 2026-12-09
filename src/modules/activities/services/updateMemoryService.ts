@@ -15,6 +15,7 @@ export const updateMemoryService = {
       name: input.name.trim(),
       description: input.description.trim() || null,
       difficulty: input.difficulty,
+      coverMediaAssetId: input.coverMediaAssetId ?? null,
       content: {
         pairs: input.content.pairs.map((pair) => ({
           id: pair.id,
