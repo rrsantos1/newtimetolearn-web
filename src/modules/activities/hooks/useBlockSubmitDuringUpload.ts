@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 
 interface PendingUploadGuard {
-  containerRef: React.RefObject<HTMLDivElement | null>;
+  containerRef: RefObject<HTMLDivElement | null>;
   setUploading: (uploading: boolean) => void;
 }
 
-export function useBlockSubmitDuringUpload(message: string): PendingUploadGuard {
+export function useBlockSubmitDuringUpload(): PendingUploadGuard {
   const containerRef = useRef<HTMLDivElement>(null);
   const uploadingRef = useRef(false);
 
@@ -21,7 +22,7 @@ export function useBlockSubmitDuringUpload(message: string): PendingUploadGuard 
 
     form.addEventListener("submit", preventSubmit, true);
     return () => form.removeEventListener("submit", preventSubmit, true);
-  }, [message]);
+  }, []);
 
   function setUploading(uploading: boolean): void {
     uploadingRef.current = uploading;
