@@ -137,7 +137,7 @@ describe("AuthContext", () => {
 
   it("exposes a session error when profile restoration fails unexpectedly", async () => {
     window.sessionStorage.setItem(AUTH_TOKEN_KEY, "stored-token");
-    vi.mocked(api.get).mockRejectedValue(new Error("Network error"));
+    vi.mocked(api.get).mockRejectedValue(new AxiosError("Network Error", "ERR_NETWORK"));
 
     renderAuthProvider();
 
@@ -196,7 +196,7 @@ describe("AuthContext", () => {
   it("retries session restoration after a temporary failure", async () => {
     window.sessionStorage.setItem(AUTH_TOKEN_KEY, "stored-token");
     vi.mocked(api.get)
-      .mockRejectedValueOnce(new Error("Network error"))
+      .mockRejectedValueOnce(new AxiosError("Network Error", "ERR_NETWORK"))
       .mockResolvedValueOnce(resolvedProfile() as never);
 
     renderAuthProvider();
