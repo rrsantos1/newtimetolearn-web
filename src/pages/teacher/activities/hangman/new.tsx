@@ -20,7 +20,7 @@ export default function NewHangmanPage() {
   async function handleSubmit(values: CreateHangmanFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createHangmanService.execute(values);
+      await createHangmanService.execute(values);
       setSuccess(true);
     }
     catch (error: unknown) { setSubmitError(getErrorMessage(error, t)); }
