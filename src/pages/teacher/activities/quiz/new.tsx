@@ -25,7 +25,7 @@ export default function NewQuizPage() {
   async function handleSubmit(values: CreateQuizFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createQuizService.execute(values);
+      await createQuizService.execute(values);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error, t));
