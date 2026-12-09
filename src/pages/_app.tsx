@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import " "@/styles/globals.css";
+import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { AuthProvider } from "@/modules/auth/contexts/AuthContext";
 import { CookieNotice } from "@/components/layout/CookieNotice";
