@@ -76,7 +76,7 @@ export default function EditListeningPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [cover, setCover] = useState<ActivityCoverSelection | null>(null);
-  const [coverGenerationState, setCoverGenerationState] = useState<CoverGenerationState>("idle");
+  const [, setCoverGenerationState] = useState<CoverGenerationState>("idle");
   const [coverChanged, setCoverChanged] = useState(false);
   const [generatingId, setGeneratingId] = useState("");
   const [previewingId, setPreviewingId] = useState("");
