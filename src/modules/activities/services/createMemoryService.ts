@@ -15,6 +15,7 @@ export const createMemoryService = {
       ...input,
       name: input.name.trim(),
       description: input.description.trim() || null,
+      coverMediaAssetId: input.coverMediaAssetId ?? null,
       content: {
         pairs: input.content.pairs.map((pair) => ({
           id: pair.id,
