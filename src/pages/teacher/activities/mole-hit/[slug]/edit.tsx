@@ -8,6 +8,7 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { MoleHitForm } from "@/modules/activities/components/MoleHitForm";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
 import type { CreateMoleHitFormValues } from "@/modules/activities/schemas/createMoleHitSchema";
+import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 
 interface EditableMoleHitActivity {
   slug: string;

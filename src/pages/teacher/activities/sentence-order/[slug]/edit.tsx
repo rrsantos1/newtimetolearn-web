@@ -9,6 +9,7 @@ import type { CreateSentenceOrderFormValues } from "@/modules/activities/schemas
 import { createDragDropActivityService } from "@/modules/activities/services/createDragDropActivityService";
 import api from "@/lib/api";
 import { useTranslation } from "@/hooks/useTranslation";
+import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 
 interface Response {
   success: true;
@@ -92,14 +93,11 @@ export default function EditSentenceOrderPage() {
     setSubmitError("");
     try {
       await createDragDropActivityService.updateSentenceOrder(slug, values);
-<<<<<<< HEAD
       if (values.coverMediaAssetId !== undefined)
         await activityCoverService.update(
           slug,
           values.coverMediaAssetId ?? null,
         );
-=======
->>>>>>> e4c0f1f15e9349a4bbfae74dfa157b54e7989304
       setSuccess(true);
     } catch (saveError: unknown) {
       setSubmitError(

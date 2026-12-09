@@ -173,7 +173,7 @@ export default function SentenceOrderPlayPage() {
         <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
         <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
-      {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
+      {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>
         <h2 className="mt-7 text-xl font-bold text-sky-950 sm:text-2xl">{t("activities.play.sentenceOrder.shuffledWords")}</h2>
         <p className="mt-1 text-base text-slate-600 sm:text-lg">{t("activities.play.sentenceOrder.selectHint")}</p>
