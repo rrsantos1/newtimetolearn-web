@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/lib/i18n/translations";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
@@ -27,8 +26,6 @@ export default function NewQuizPage() {
     setSubmitError("");
     try {
       const result = await createQuizService.execute(values);
-      const coverId = (values as CreateQuizFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-      if (coverId) await activityCoverService.update(result.activity.slug, coverId);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error, t));
