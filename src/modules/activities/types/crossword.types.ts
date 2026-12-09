@@ -9,6 +9,7 @@ export interface CreateCrosswordInput {
   name: string;
   description?: string | null;
   difficulty: ActivityDifficulty;
+  coverMediaAssetId?: string | null;
   words: CrosswordWordInput[];
 }
 
