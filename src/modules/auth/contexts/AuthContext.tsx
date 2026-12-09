@@ -85,6 +85,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(true);
       setSessionError(false);
 
+      if (router.pathname === "/login") {
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
       try {
         if (!window.sessionStorage.getItem(AUTH_TOKEN_KEY)) {
           await renewAccessToken();
@@ -122,7 +128,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       cancelled = true;
     };
-  }, [retryCount]);
+  }, [retryCount, router.pathname]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
