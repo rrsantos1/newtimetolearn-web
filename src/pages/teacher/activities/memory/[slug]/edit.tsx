@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -87,8 +86,6 @@ export default function EditMemoryPage() {
     setSubmitError(""); setMessage("");
     try {
       const result = await updateMemoryService.execute(activity.slug, values);
-      const coverId = (values as CreateMemoryFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-      if (coverId !== undefined) await activityCoverService.update(activity.slug, coverId);
       setActivity((current) => current ? { ...current, version: { ...current.version, name: values.name, description: values.description.trim() || null, difficulty: values.difficulty, status: result.version.status, revision: result.version.revision, content: values.content, reviewFeedback: null } } : current);
       setInitialValues(values);
       setMessage(t("activity.page.updatedDraft"));

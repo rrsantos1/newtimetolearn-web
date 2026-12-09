@@ -154,6 +154,8 @@ export function WordSearchGame({
   const finishedRef = useRef(false);
   const [selectionStart, setSelectionStart] = useState<CellPosition | null>(null);
   const [selection, setSelection] = useState<CellPosition[]>([]);
+  const [tapAnchor, setTapAnchor] = useState<CellPosition | null>(null);
+  const lastPointerTypeRef = useRef<string>("mouse");
   const [message, setMessage] = useState("");
   const [animatingWord, setAnimatingWord] = useState<string | null>(null);
   const [isCellPopped, setIsCellPopped] = useState(false);
@@ -201,14 +203,18 @@ export function WordSearchGame({
   }, [foundWords, wordPositions]);
 
 
-  function finishSelection(): void {
-    if (!selectionStart || selection.length < 2) {
+  function finishSelection(
+    start: CellPosition | null = selectionStart,
+    selectedCells: CellPosition[] = selection,
+  ): void {
+    if (!start || selectedCells.length < 2) {
       setSelectionStart(null);
       setSelection([]);
+      setTapAnchor(null);
       return;
     }
 
-    const selectedForward = selection
+    const selectedForward = selectedCells
       .map(({ row, col }) => grid[row]?.[col] ?? "")
       .join("");
     const selectedReverse = Array.from(selectedForward).reverse().join("");
@@ -222,9 +228,9 @@ export function WordSearchGame({
       const reverseCells = [...forwardCells].reverse();
 
       return (
-        (sameCells(selection, forwardCells) &&
+        (sameCells(selectedCells, forwardCells) &&
           normalizeWord(selectedForward) === position.word) ||
-        (sameCells(selection, reverseCells) &&
+        (sameCells(selectedCells, reverseCells) &&
           normalizeWord(selectedReverse) === position.word)
       );
     });
@@ -258,6 +264,7 @@ export function WordSearchGame({
 
     setSelectionStart(null);
     setSelection([]);
+    setTapAnchor(null);
   }
 
   function handleCellPointerDown(row: number, col: number): void {
@@ -284,6 +291,7 @@ export function WordSearchGame({
     setFoundWords([]);
     setSelectionStart(null);
     setSelection([]);
+    setTapAnchor(null);
     setMessage("");
   }
 
@@ -309,8 +317,18 @@ export function WordSearchGame({
           <div
             role="group"
             aria-label={t("wordSearch.game.gridLabel")}
-            onPointerUp={finishSelection}
-            onPointerCancel={finishSelection}
+            onPointerUp={(event) => {
+              if (event.pointerType !== "touch") finishSelection();
+            }}
+            onPointerCancel={() => finishSelection()}
+            onPointerMove={(event) => {
+              if (!selectionStart || isAnimating) return;
+              const target = event.target;
+              if (!(target instanceof HTMLElement)) return;
+              const cell = target.closest<HTMLElement>("[data-row][data-col]");
+              if (!cell) return;
+              handleCellPointerEnter(Number(cell.dataset.row), Number(cell.dataset.col));
+            }}
             className="grid aspect-square w-full max-w-[min(100%,calc(100dvh-17rem))] select-none gap-px touch-none"
             style={{
               gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))`,
@@ -329,9 +347,29 @@ export function WordSearchGame({
                     key={key}
                     type="button"
                     aria-label={`Linha ${rowIndex + 1}, coluna ${colIndex + 1}, letra ${letter}`}
+                    data-row={rowIndex}
+                    data-col={colIndex}
                     onPointerDown={(event) => {
+                      lastPointerTypeRef.current = event.pointerType;
+                      if (event.pointerType === "touch") return;
                       event.preventDefault();
                       handleCellPointerDown(rowIndex, colIndex);
+                    }}
+                    onKeyDown={() => {
+                      lastPointerTypeRef.current = "keyboard";
+                    }}
+                    onClick={() => {
+                      if (lastPointerTypeRef.current === "mouse" || lastPointerTypeRef.current === "pen") return;
+                      const cell = { row: rowIndex, col: colIndex };
+                      if (!tapAnchor) {
+                        setTapAnchor(cell);
+                        setSelectionStart(cell);
+                        setSelection([cell]);
+                        setMessage(t("wordSearch.game.tapLastLetter"));
+                        return;
+                      }
+                      const selectedCells = getLine(tapAnchor, cell);
+                      finishSelection(tapAnchor, selectedCells);
                     }}
                     onPointerEnter={() => handleCellPointerEnter(rowIndex, colIndex)}
                     className={`flex aspect-square min-h-0 min-w-0 items-center justify-center rounded-sm text-[clamp(0.55rem,1.05vw,1rem)] font-extrabold uppercase leading-none transition-all duration-150 ${isAnimating && wordPositions.some((position) => position.word === animatingWord && getLine({ row: position.row, col: position.col }, getLineEnd(position)).some((cell) => cell.row === rowIndex && cell.col === colIndex)) ? `${isCellPopped ? "z-10 scale-125 shadow-md" : "scale-100"}` : ""} ${isFound ? FOUND_WORD_COLORS[(foundColorIndex ?? 0) % FOUND_WORD_COLORS.length].cell : isSelected ? "bg-amber-300 text-amber-950" : "bg-white text-slate-800 hover:bg-sky-100"}`}

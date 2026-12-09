@@ -16,6 +16,7 @@ export const createWordSearchService = {
         name: input.name.trim(),
         description: input.description?.trim() || undefined,
         difficulty: input.difficulty,
+        coverMediaAssetId: input.coverMediaAssetId ?? null,
         words: input.words.map((word) => word.trim()),
       },
     );

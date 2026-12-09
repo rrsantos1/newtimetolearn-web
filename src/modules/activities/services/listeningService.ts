@@ -63,6 +63,7 @@ export interface CreateListeningInput {
   name: string;
   description: string;
   difficulty: "EASY" | "MEDIUM" | "HARD";
+  coverMediaAssetId?: string | null;
   content: {
     language: string;
     instructions: string;

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/lib/i18n/translations";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
@@ -25,9 +24,7 @@ export default function NewSentenceCompletionPage() {
   async function handleSubmit(values: CreateSentenceCompletionFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createDragDropActivityService.createSentenceCompletion(values);
-      const coverId = (values as CreateSentenceCompletionFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-      if (coverId) await activityCoverService.update(result.activity.slug, coverId);
+      await createDragDropActivityService.createSentenceCompletion(values);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(errorMessage(error, t));

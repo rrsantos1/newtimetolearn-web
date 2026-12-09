@@ -37,36 +37,32 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
   const [cover, setCover] = useState<SelectedCover | null>(null);
   const [pendingGeneratedCover, setPendingGeneratedCover] = useState<SelectedCover | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const isUploadingRef = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const [generationStatus, setGenerationStatus] = useState<"PENDING" | "PROCESSING">("PENDING");
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState("");
   const [generationFailed, setGenerationFailed] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const generationStateRef = useRef<"idle" | "generating" | "awaiting_selection" | "failed">("idle");
+
 
   useEffect(() => {
     const form = sectionRef.current?.closest("form");
     if (!form) return;
 
-    function preventInvalidSubmit(event: SubmitEvent): void {
-      const state = generationStateRef.current;
-      if (state === "idle") return;
+    function preventSubmitDuringUpload(event: SubmitEvent): void {
+      if (!isUploadingRef.current) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      setError(state === "generating"
-        ? t("activity.cover.processingHelp")
-        : state === "awaiting_selection"
-          ? t("activity.cover.generatedReady")
-          : t("activity.cover.generateError"));
+      setError(t("activity.cover.uploadingHelp"));
     }
 
-    form.addEventListener("submit", preventInvalidSubmit, true);
-    return () => form.removeEventListener("submit", preventInvalidSubmit, true);
+    form.addEventListener("submit", preventSubmitDuringUpload, true);
+    return () => form.removeEventListener("submit", preventSubmitDuringUpload, true);
   }, [t]);
 
   function updateGenerationState(state: "idle" | "generating" | "awaiting_selection" | "failed"): void {
-    generationStateRef.current = state;
     setGenerationFailed(state === "failed");
   }
 
@@ -88,11 +84,16 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
     if (!file) return;
 
     setError("");
+    isUploadingRef.current = true;
+    setIsUploading(true);
     try {
       const uploaded = await uploadMediaImageService.execute(file, "Capa da atividade");
       selectCover({ id: uploaded.id, publicUrl: uploaded.publicUrl, thumbnailPublicUrl: uploaded.thumbnailPublicUrl, altText: uploaded.altText });
     } catch (uploadError: unknown) {
       setError(uploadError instanceof Error ? uploadError.message : t("activity.cover.uploadError"));
+    } finally {
+      isUploadingRef.current = false;
+      setIsUploading(false);
     }
   }
 
@@ -175,8 +176,8 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
 
       <div className="flex flex-wrap gap-3">
         <label className={`${buttonClass} cursor-pointer`}>
-          <Upload size={16} aria-hidden="true" /> {t("activity.cover.upload")}
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void handleUpload(event)} disabled={isSubmitting} className="sr-only" aria-label={t("activity.cover.upload")} />
+          <Upload size={16} aria-hidden="true" /> {isUploading ? t("activity.cover.uploading") : t("activity.cover.upload")}
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void handleUpload(event)} disabled={isSubmitting || isUploading} className="sr-only" aria-label={t("activity.cover.upload")} />
         </label>
         <MediaLibraryPicker disabled={isSubmitting} onSelect={selectLibraryAsset} />
         <button type="button" onClick={() => setIsAiModalOpen(true)} disabled={isSubmitting || isGenerating} className={buttonClass}>

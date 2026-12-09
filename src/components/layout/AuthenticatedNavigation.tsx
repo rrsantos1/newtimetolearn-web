@@ -50,7 +50,7 @@ export function AuthenticatedNavigation() {
   }
 
   return (
-    <nav aria-label={t("navigation.main")} className="relative flex w-full items-center justify-center gap-2">
+    <nav aria-label={t("navigation.main")} className="relative flex w-full items-center justify-end gap-2 md:justify-center">
       <div className="hidden items-center justify-center gap-1 md:mx-auto md:flex md:gap-2">
         {navigationItems.map(({ translationKey, href, icon: Icon, disabled }) => (
           <Link key={href} href={disabled ? "/dashboard" : href} aria-current={!disabled && isActive(href) ? "page" : undefined} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={disabled ? (event) => event.preventDefault() : undefined} className={getLinkClass(href, disabled)} style={!disabled && isActive(href) ? { color: "var(--primary-foreground)" } : undefined}>
@@ -60,8 +60,9 @@ export function AuthenticatedNavigation() {
         {renderTeacherLink()}
         {user?.roles.includes("STUDENT") && <Link href="/student/teachers" aria-current={isActive("/student/teachers") ? "page" : undefined} className={getLinkClass("/student/teachers")} style={isActive("/student/teachers") ? { color: "var(--primary-foreground)" } : undefined}><GraduationCap size={17} aria-hidden="true" />{t("navigation.myTeachers")}</Link>}
       </div>
-      <div className="absolute right-0"><NotificationBell /></div>
+      <div className="absolute right-0 hidden md:block"><NotificationBell /></div>
       <div className="flex items-center justify-end gap-2 md:hidden">
+        <NotificationBell />
         <button type="button" aria-label={isMenuOpen ? t("navigation.closeMenu") : t("navigation.openMenu")} aria-expanded={isMenuOpen} aria-controls="authenticated-mobile-menu" onClick={() => setIsMenuOpen((current) => !current)} className="flex size-11 items-center justify-center rounded-xl border border-border text-dark transition hover:bg-background">
           {isMenuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
         </button>

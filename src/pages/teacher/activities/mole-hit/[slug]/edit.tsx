@@ -7,7 +7,6 @@ import { ArrowLeft, CheckCircle2, LoaderCircle } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { MoleHitForm } from "@/modules/activities/components/MoleHitForm";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import type { CreateMoleHitFormValues } from "@/modules/activities/schemas/createMoleHitSchema";
 
 interface EditableMoleHitActivity {
@@ -127,6 +126,7 @@ export default function EditMoleHitPage() {
         name: values.name.trim(),
         description: values.description.trim() || null,
         difficulty: values.difficulty,
+        coverMediaAssetId: values.coverMediaAssetId ?? null,
         content: {
           holeCount: values.content.holeCount,
           correctOptions: values.content.correctOptions,

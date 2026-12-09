@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -124,10 +123,9 @@ export default function EditCrosswordPage() {
         name: values.name,
         description: values.description,
         difficulty: values.difficulty,
+        coverMediaAssetId: values.coverMediaAssetId ?? null,
         words: values.words,
       });
-      const coverId = (values as CreateCrosswordFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-      if (coverId !== undefined) await activityCoverService.update(activity.slug, coverId);
 
       setActivity((current) => current ? {
         ...current,

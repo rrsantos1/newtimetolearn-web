@@ -6,7 +6,6 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { SentenceOrderForm } from "@/modules/activities/components/SentenceOrderForm";
 import type { CreateSentenceOrderFormValues } from "@/modules/activities/schemas/createDragDropSchemas";
 import { createDragDropActivityService } from "@/modules/activities/services/createDragDropActivityService";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function NewSentenceOrderPage() {
@@ -16,8 +15,7 @@ export default function NewSentenceOrderPage() {
   async function handleSubmit(values: CreateSentenceOrderFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createDragDropActivityService.createSentenceOrder(values);
-      if (values.coverMediaAssetId) await activityCoverService.update(result.activity.slug, values.coverMediaAssetId);
+      await createDragDropActivityService.createSentenceOrder(values);
       setSuccess(true);
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {

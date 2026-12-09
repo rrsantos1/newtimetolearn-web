@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -146,10 +145,9 @@ export default function EditWordSearchPage() {
             description: values.description,
             difficulty: values.difficulty,
             words: values.words,
+            coverMediaAssetId: values.coverMediaAssetId ?? null,
             },
         );
-        const coverId = (values as CreateWordSearchFormValues & { coverMediaAssetId?: string | null }).coverMediaAssetId;
-        if (coverId !== undefined) await activityCoverService.update(activity.slug, coverId);
 
         setActivity((current) => {
             if (!current) {
