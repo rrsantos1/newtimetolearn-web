@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { ActivityCoverSelector, type ActivityCoverSelection } from "@/modules/activities/components/ActivityCoverSelector";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import type { ChangeEvent, MouseEvent } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -180,14 +179,6 @@ export default function EditListeningPage() {
   }
 
   async function handleSave(): Promise<void> {
-    if (coverGenerationState !== "idle") {
-      setError(coverGenerationState === "generating"
-        ? t("activity.listening.generateCoverWait")
-        : coverGenerationState === "awaiting_selection"
-          ? "Escolha usar ou descartar a capa gerada antes de salvar."
-          : t("activity.listening.generateCoverFailed"));
-      return;
-    }
     setError("");
     setNotice("");
     if (!name.trim()) { setError("Informe o nome da atividade."); return; }
@@ -199,12 +190,12 @@ export default function EditListeningPage() {
     try {
       await listeningService.edit(slug, {
         name: name.trim(), description: description.trim(), difficulty,
+        coverMediaAssetId: coverChanged ? cover?.id ?? null : undefined,
         content: {
           language, instructions: instructions.trim(),
           passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks })),
         },
       });
-      if (coverChanged) await activityCoverService.update(slug, cover?.id ?? null);
       let savedPreviewCount = 0;
       const previewErrors: string[] = [];
 
@@ -328,7 +319,7 @@ export default function EditListeningPage() {
               {passage.audio?.disclosure && <p className="mt-2 text-xs text-muted">{passage.audio.disclosure}</p>}
             </article>
           ))}
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-muted">{passages.length} texto(s) · {totalBlanks} lacuna(s)</p><button type="button" onClick={() => void handleSave()} disabled={saving || coverGenerationState !== "idle"} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Save aria-hidden="true" size={18} />{saving ? t("activity.page.saving") : t("activity.listening.saveChanges")}</button></div>
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-muted">{passages.length} texto(s) · {totalBlanks} lacuna(s)</p><button type="button" onClick={() => void handleSave()} disabled={saving} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Save aria-hidden="true" size={18} />{saving ? t("activity.page.saving") : t("activity.listening.saveChanges")}</button></div>
         </div>
       )}
     </RoleBasedLayout>
