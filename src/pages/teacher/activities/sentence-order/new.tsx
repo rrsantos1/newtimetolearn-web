@@ -15,8 +15,7 @@ export default function NewSentenceOrderPage() {
   async function handleSubmit(values: CreateSentenceOrderFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createDragDropActivityService.createSentenceOrder(values);
-      if (values.coverMediaAssetId) await activityCoverService.update(result.activity.slug, values.coverMediaAssetId);
+      await createDragDropActivityService.createSentenceOrder(values);
       setSuccess(true);
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
