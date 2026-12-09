@@ -6,7 +6,6 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { SentenceOrderForm } from "@/modules/activities/components/SentenceOrderForm";
 import type { CreateSentenceOrderFormValues } from "@/modules/activities/schemas/createDragDropSchemas";
 import { createDragDropActivityService } from "@/modules/activities/services/createDragDropActivityService";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function NewSentenceOrderPage() {
