@@ -19,9 +19,10 @@ export function useBlockSubmitDuringUpload(onBlocked?: () => void): PendingUploa
   }, [onBlocked]);
 
   useEffect(() => {
-    const form = containerRef.current?.closest("form");
-    if (!form) return;
+    const nearestForm = containerRef.current?.closest("form");
+    if (!nearestForm) return;
 
+    const form: HTMLFormElement = nearestForm;
     formRef.current = form;
 
     function preventSubmit(event: SubmitEvent): void {
