@@ -4,7 +4,6 @@ import {
   ActivityCoverSelector,
   type ActivityCoverSelection,
 } from "@/modules/activities/components/ActivityCoverSelector";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import type { ChangeEvent, MouseEvent } from "react";
 import Link from "next/link";
 import axios from "axios";
@@ -267,16 +266,6 @@ export default function NewListeningPage() {
   }
 
   async function handleSave(): Promise<void> {
-    if (coverGenerationState !== "idle") {
-      setError(
-        coverGenerationState === "generating"
-          ? t("activity.listening.generateCoverWait")
-          : coverGenerationState === "awaiting_selection"
-            ? t("activity.listening.coverSelectionRequired")
-            : t("activity.listening.generateCoverFailed"),
-      );
-      return;
-    }
     setError("");
     setNotice("");
     if (!name.trim()) {
@@ -301,6 +290,7 @@ export default function NewListeningPage() {
         name: name.trim(),
         description: description.trim(),
         difficulty,
+        coverMediaAssetId: cover?.id ?? null,
         content: {
           language: "pt-BR",
           instructions: instructions.trim(),
@@ -312,8 +302,6 @@ export default function NewListeningPage() {
           })),
         },
       });
-      if (cover)
-        await activityCoverService.update(result.activity.slug, cover.id);
       setSavedSlug(result.activity.slug);
 
       let savedPreviewCount = 0;
@@ -997,7 +985,7 @@ export default function NewListeningPage() {
             <button
               type="button"
               onClick={() => void handleSave()}
-              disabled={saving || coverGenerationState !== "idle"}
+              disabled={saving}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               <FileAudio aria-hidden="true" size={18} />{" "}
