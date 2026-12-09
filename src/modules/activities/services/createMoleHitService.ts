@@ -15,6 +15,7 @@ export const createMoleHitService = {
       name: input.name.trim(),
       description: input.description.trim() || null,
       difficulty: input.difficulty,
+      coverMediaAssetId: input.coverMediaAssetId ?? null,
       content: input.content,
     });
     return response.data.data;
