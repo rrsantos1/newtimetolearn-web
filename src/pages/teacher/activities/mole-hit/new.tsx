@@ -25,7 +25,7 @@ export default function NewMoleHitPage() {
   async function handleSubmit(values: CreateMoleHitFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createMoleHitService.execute(values);
+      await createMoleHitService.execute(values);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error, t));
