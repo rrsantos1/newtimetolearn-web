@@ -5,6 +5,7 @@ export interface CreateWordSearchInput {
   description?: string | null;
   difficulty: ActivityDifficulty;
   words: string[];
+  coverMediaAssetId?: string | null;
 }
 
 export interface WordSearchPreview {
