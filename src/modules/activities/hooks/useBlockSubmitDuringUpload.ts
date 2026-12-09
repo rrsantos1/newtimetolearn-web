@@ -6,27 +6,47 @@ interface PendingUploadGuard {
   setUploading: (uploading: boolean) => void;
 }
 
+const pendingUploadCounts = new WeakMap<HTMLFormElement, number>();
+
 export function useBlockSubmitDuringUpload(onBlocked?: () => void): PendingUploadGuard {
   const containerRef = useRef<HTMLDivElement>(null);
-  const uploadingRef = useRef(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const isPendingRef = useRef(false);
+  const onBlockedRef = useRef(onBlocked);
+  onBlockedRef.current = onBlocked;
 
   useEffect(() => {
     const form = containerRef.current?.closest("form");
     if (!form) return;
 
+    formRef.current = form;
+
     function preventSubmit(event: SubmitEvent): void {
-      if (!uploadingRef.current) return;
+      if ((pendingUploadCounts.get(form) ?? 0) === 0) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      onBlocked?.();
+      onBlockedRef.current?.();
     }
 
     form.addEventListener("submit", preventSubmit, true);
-    return () => form.removeEventListener("submit", preventSubmit, true);
-  }, [onBlocked]);
+    return () => {
+      form.removeEventListener("submit", preventSubmit, true);
+      if (isPendingRef.current) {
+        const count = pendingUploadCounts.get(form) ?? 0;
+        pendingUploadCounts.set(form, Math.max(0, count - 1));
+        isPendingRef.current = false;
+      }
+      formRef.current = null;
+    };
+  }, []);
 
   function setUploading(uploading: boolean): void {
-    uploadingRef.current = uploading;
+    const form = formRef.current;
+    if (!form || isPendingRef.current === uploading) return;
+
+    const count = pendingUploadCounts.get(form) ?? 0;
+    pendingUploadCounts.set(form, Math.max(0, count + (uploading ? 1 : -1)));
+    isPendingRef.current = uploading;
   }
 
   return { containerRef, setUploading };
