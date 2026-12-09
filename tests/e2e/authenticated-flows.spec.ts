@@ -53,7 +53,7 @@ test("successful login opens the student dashboard", async ({ page }) => {
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(
     page.getByRole("heading", { name: `Olá, ${student.name}!` }),
   ).toBeVisible();
@@ -84,7 +84,7 @@ test("invalid credentials show an accessible error and keep the user on login", 
   await page.getByRole("textbox", { name: "Senha" }).fill("senha-incorreta");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
-  await expect(page).toHaveURL(/\\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
   await expect(
     page.getByText("Nome de usuário, e-mail ou senha inválidos.", { exact: true }),
   ).toBeVisible();
@@ -99,10 +99,10 @@ test("student cannot access the teacher area", async ({ page }) => {
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
 
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/pt-BR/teacher");
 
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(
     page.getByRole("heading", { name: `Olá, ${student.name}!` }),
   ).toBeVisible();
@@ -118,7 +118,7 @@ test("session is restored after reload and logout removes the token", async ({
   await page.getByLabel("Nome de usuário ou e-mail").fill(student.email);
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
 
   await page.reload();
   await expect(
@@ -126,7 +126,7 @@ test("session is restored after reload and logout removes the token", async ({
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Sair" }).click();
-  await expect(page).toHaveURL(/\\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
   await expect
     .poll(() =>
       page.evaluate(() => window.sessionStorage.getItem("timetolearn_access_token")),
