@@ -24,7 +24,7 @@ export default function NewMemoryPage() {
   async function handleSubmit(values: CreateMemoryFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createMemoryService.execute(values);
+      await createMemoryService.execute(values);
       setSuccess(true);
     }
     catch (error: unknown) { setSubmitError(getErrorMessage(error, t)); }
