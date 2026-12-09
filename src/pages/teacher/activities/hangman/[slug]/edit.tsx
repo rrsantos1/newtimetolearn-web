@@ -81,6 +81,7 @@ export default function EditHangmanPage() {
         name: values.name.trim(),
         description: values.description.trim() || null,
         difficulty: values.difficulty,
+        coverMediaAssetId: values.coverMediaAssetId ?? null,
         content: { words: values.content.words.map((word) => ({
           id: word.id,
           word: word.word,
