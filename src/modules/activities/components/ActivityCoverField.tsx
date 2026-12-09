@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getIn, useFormikContext } from "formik";
 import { ImagePlus, LoaderCircle, Sparkles, Trash2, Upload, X } from "lucide-react";
@@ -37,11 +37,31 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
   const [cover, setCover] = useState<SelectedCover | null>(null);
   const [pendingGeneratedCover, setPendingGeneratedCover] = useState<SelectedCover | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const isUploadingRef = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const [generationStatus, setGenerationStatus] = useState<"PENDING" | "PROCESSING">("PENDING");
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState("");
   const [generationFailed, setGenerationFailed] = useState(false);
+
+
+  useEffect(() => {
+    const form = sectionRef.current?.closest("form");
+    if (!form) return;
+
+    function preventSubmitDuringUpload(event: SubmitEvent): void {
+      if (!isUploadingRef.current) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setError(t("activity.cover.uploadingHelp"));
+    }
+
+    form.addEventListener("submit", preventSubmitDuringUpload, true);
+    return () => form.removeEventListener("submit", preventSubmitDuringUpload, true);
+  }, [t]);
+
   function updateGenerationState(state: "idle" | "generating" | "awaiting_selection" | "failed"): void {
     setGenerationFailed(state === "failed");
   }
@@ -64,11 +84,16 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
     if (!file) return;
 
     setError("");
+    isUploadingRef.current = true;
+    setIsUploading(true);
     try {
       const uploaded = await uploadMediaImageService.execute(file, "Capa da atividade");
       selectCover({ id: uploaded.id, publicUrl: uploaded.publicUrl, thumbnailPublicUrl: uploaded.thumbnailPublicUrl, altText: uploaded.altText });
     } catch (uploadError: unknown) {
       setError(uploadError instanceof Error ? uploadError.message : t("activity.cover.uploadError"));
+    } finally {
+      isUploadingRef.current = false;
+      setIsUploading(false);
     }
   }
 
@@ -119,7 +144,7 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
     : null);
 
   return (
-    <section className={`rounded-2xl border border-border bg-surface shadow-sm ${compact ? "p-4 sm:p-5" : "p-5 sm:p-7"}`}>
+    <section ref={sectionRef} className={`rounded-2xl border border-border bg-surface shadow-sm ${compact ? "p-4 sm:p-5" : "p-5 sm:p-7"}`}>
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-dark">{coverTitle} <span className="text-sm font-normal text-muted">({t("activity.cover.optional")})</span></h2>
         <p className="mt-1 text-sm leading-6 text-muted">{coverDescription}</p>
@@ -151,8 +176,8 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
 
       <div className="flex flex-wrap gap-3">
         <label className={`${buttonClass} cursor-pointer`}>
-          <Upload size={16} aria-hidden="true" /> {t("activity.cover.upload")}
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void handleUpload(event)} disabled={isSubmitting} className="sr-only" aria-label={t("activity.cover.upload")} />
+          <Upload size={16} aria-hidden="true" /> {isUploading ? t("activity.cover.uploading") : t("activity.cover.upload")}
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void handleUpload(event)} disabled={isSubmitting || isUploading} className="sr-only" aria-label={t("activity.cover.upload")} />
         </label>
         <MediaLibraryPicker disabled={isSubmitting} onSelect={selectLibraryAsset} />
         <button type="button" onClick={() => setIsAiModalOpen(true)} disabled={isSubmitting || isGenerating} className={buttonClass}>
