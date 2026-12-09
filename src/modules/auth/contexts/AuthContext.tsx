@@ -85,8 +85,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(true);
       setSessionError(false);
 
-      if (router.pathname === "/login") {
-        setUser(null);
+      if (
+        router.pathname === "/login" &&
+        !window.sessionStorage.getItem(AUTH_TOKEN_KEY)
+      ) {
         setIsLoading(false);
         return;
       }
