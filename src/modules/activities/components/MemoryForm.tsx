@@ -66,7 +66,7 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
   const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
-  const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload();
+  const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload(() => setUploadError(t("activity.form.uploading")));
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.currentTarget.files?.[0];
