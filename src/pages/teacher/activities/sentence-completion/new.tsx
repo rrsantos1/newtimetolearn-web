@@ -24,7 +24,7 @@ export default function NewSentenceCompletionPage() {
   async function handleSubmit(values: CreateSentenceCompletionFormValues): Promise<void> {
     setSubmitError("");
     try {
-      const result = await createDragDropActivityService.createSentenceCompletion(values);
+      await createDragDropActivityService.createSentenceCompletion(values);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(errorMessage(error, t));
