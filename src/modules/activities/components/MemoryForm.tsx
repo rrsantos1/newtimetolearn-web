@@ -9,6 +9,7 @@ import { AiActivitySuggestionsPanel } from "@/modules/activities/components/AiAc
 import { MediaLibraryPicker } from "@/modules/activities/components/MediaLibraryPicker";
 import { createMemorySchema, type CreateMemoryFormValues, type MemoryItemValue } from "@/modules/activities/schemas/createMemorySchema";
 import { uploadMediaImageService } from "@/modules/activities/services/uploadMediaImageService";
+import { useBlockSubmitDuringUpload } from "@/modules/activities/hooks/useBlockSubmitDuringUpload";
 
 function ScrollToFirstError() {
   const { errors, submitCount, isValidating } = useFormikContext<CreateMemoryFormValues>();
@@ -65,6 +66,7 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
   const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload();
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.currentTarget.files?.[0];
@@ -73,6 +75,7 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
 
     setUploadError("");
     setUploading(true);
+    setFormUploadPending(true);
     try {
       const uploaded = await uploadMediaImageService.execute(file);
       onChange({ type: "image", storageKey: uploaded.storageKey, altText: uploaded.altText, publicUrl: uploaded.publicUrl });
@@ -80,13 +83,14 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
       setUploadError(error instanceof Error ? error.message : t("activity.cover.uploadError"));
     } finally {
       setUploading(false);
+      setFormUploadPending(false);
     }
   }
 
   const imageUrl = value.type === "image" && value.storageKey ? resolveImageUrl(value.storageKey, value.type === "image" ? value.publicUrl : undefined) : undefined;
 
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-background p-4">
+    <div ref={containerRef} className="min-w-0 rounded-xl border border-border bg-background p-4">
       <label htmlFor={`${name}-type`} className={labelClass}>{title}</label>
       <select id={`${name}-type`} value={value.type} aria-invalid={invalid} onChange={(event) => onChange(event.target.value === "image" ? { type: "image", storageKey: "", altText: "" } : emptyText())} className={inputClass}>
         <option value="text">{t("activity.form.text")}</option><option value="image">{t("activity.form.image")}</option>
