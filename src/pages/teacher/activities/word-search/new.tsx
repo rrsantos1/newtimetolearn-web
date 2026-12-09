@@ -41,7 +41,7 @@ export default function NewWordSearchPage() {
     setSubmitError("");
 
     try {
-      const result = await createWordSearchService.execute(values);
+      await createWordSearchService.execute(values);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error, t));
