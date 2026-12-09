@@ -7,8 +7,6 @@ import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { HangmanForm } from "@/modules/activities/components/HangmanForm";
 import { createHangmanService } from "@/modules/activities/services/createHangmanService";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
-import { updateHangmanWordImageService } from "@/modules/activities/services/updateHangmanWordImageService";
 import type { CreateHangmanFormValues } from "@/modules/activities/schemas/createHangmanSchema";
 
 function getErrorMessage(error: unknown, t: (key: TranslationKey) => string): string {
@@ -23,12 +21,6 @@ export default function NewHangmanPage() {
     setSubmitError("");
     try {
       const result = await createHangmanService.execute(values);
-      if (values.coverMediaAssetId) await activityCoverService.update(result.activity.slug, values.coverMediaAssetId);
-      for (const word of values.content.words) {
-        if (word.coverMediaAssetId) {
-          await updateHangmanWordImageService.execute(result.activity.slug, word.id, word.coverMediaAssetId);
-        }
-      }
       setSuccess(true);
     }
     catch (error: unknown) { setSubmitError(getErrorMessage(error, t)); }
