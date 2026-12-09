@@ -17,6 +17,7 @@ export const updateQuizService = {
         name: input.name.trim(),
         description: input.description?.trim() ?? null,
         difficulty: input.difficulty,
+        coverMediaAssetId: input.coverMediaAssetId ?? null,
         content: {
           questions: input.content.questions.map((question) => ({
             ...question,
