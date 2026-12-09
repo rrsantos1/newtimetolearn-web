@@ -7,7 +7,6 @@ import { ArrowLeft, CheckCircle2, LoaderCircle } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { MoleHitForm } from "@/modules/activities/components/MoleHitForm";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 import type { CreateMoleHitFormValues } from "@/modules/activities/schemas/createMoleHitSchema";
 
 interface EditableMoleHitActivity {
@@ -94,13 +93,13 @@ export default function EditMoleHitPage() {
         name: values.name.trim(),
         description: values.description.trim() || null,
         difficulty: values.difficulty,
+        coverMediaAssetId: values.coverMediaAssetId ?? null,
         content: {
           holeCount: values.content.holeCount,
           correctOptions: values.content.correctOptions,
           incorrectOptions: values.content.incorrectOptions,
         },
       });
-      if (values.coverMediaAssetId !== undefined) await activityCoverService.update(activity.slug, values.coverMediaAssetId);
       setActivity((current) => current ? { ...current, version: { ...current.version, ...values, status: response.data.data.version.status, revision: response.data.data.version.revision, reviewFeedback: null } } : current);
       setInitialValues(values);
       setMessage(t("activity.page.updatedDraft"));
