@@ -8,7 +8,6 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { MoleHitForm } from "@/modules/activities/components/MoleHitForm";
 import { createMoleHitService } from "@/modules/activities/services/createMoleHitService";
 import type { CreateMoleHitFormValues } from "@/modules/activities/schemas/createMoleHitSchema";
-import { activityCoverService } from "@/modules/activities/services/activityCoverService";
 
 function getErrorMessage(error: unknown, t: (key: TranslationKey) => string): string {
   if (axios.isAxiosError(error)) {
@@ -27,7 +26,6 @@ export default function NewMoleHitPage() {
     setSubmitError("");
     try {
       const result = await createMoleHitService.execute(values);
-      if (values.coverMediaAssetId) await activityCoverService.update(result.activity.slug, values.coverMediaAssetId);
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error, t));
