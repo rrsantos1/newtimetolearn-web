@@ -12,7 +12,7 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { getHangmanRankingService, type HangmanRankingEntry } from "@/modules/activities/services/getHangmanRankingService";
-import { hangmanGameSessionService, type HangmanAttemptResult, type HangmanSessionView } from "@/modules/activities/services/hangmanGameSessionService";
+import { hangmanGameSessionService, type HangmanAttemptResult } from "@/modules/activities/services/hangmanGameSessionService";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface PublicHangmanWord { id: string; answer?: string; word?: string; answerLength?: number; clue: string; imageUrl: string | null; imageAlt: string; }
