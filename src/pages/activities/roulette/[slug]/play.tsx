@@ -69,9 +69,9 @@ export default function RoulettePlayPage() {
     let active = true;
     void (async () => {
       try {
-        const response = await api.get<RouletteResponse>(
-          `/activities/public/${encodeURIComponent(slug)}`,
-        );
+        const response = user
+          ? await api.get<RouletteResponse>(`/activities/${encodeURIComponent(slug)}`)
+          : await api.get<RouletteResponse>(`/activities/public/${encodeURIComponent(slug)}`);
         if (!active) return;
         if (response.data.data.type !== "roulette")
           throw new Error(t("activities.play.roulette.typeError"));
@@ -87,7 +87,7 @@ export default function RoulettePlayPage() {
     return () => {
       active = false;
     };
-  }, [router.isReady, slug, t]);
+  }, [router.isReady, slug, t, user]);
   useEffect(() => {
     prepareActivitySpinSound();
     return () => stopActivitySpinSound();
