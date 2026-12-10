@@ -80,7 +80,7 @@ export default function DashboardPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-dark">{t("dashboard.quickAccess")}</h2>
 
-        <div className={`mt-4 grid gap-4 ${isTeacher ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div className={`mt-4 grid gap-4 ${isTeacher ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
           {isTeacher ? (
             <>
               <Link
