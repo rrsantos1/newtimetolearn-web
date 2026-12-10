@@ -386,7 +386,7 @@ export default function PlayListeningPage() {
                       <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t("play.result")}</p>
                       {result ? (
                         <>
-                          <p className="mt-1 text-3xl font-bold text-dark">{result.attempt.score}<span className="text-lg text-muted">/100 {t("play.scoreSuffix")}</span></p>
+                          <p className="mt-1 text-3xl font-bold text-dark">{result.attempt.score}<span className="text-lg text-muted">/1000 {t("play.scoreSuffix")}</span></p>
                           <p className="mt-2 text-sm text-muted">{t("activities.play.listening.correctAnswers", { correct: result.attempt.correctBlanks, total: result.attempt.totalBlanks })}</p>
                           
                           <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-100 px-4 py-3 text-sm font-semibold text-dark"><Trophy size={18} aria-hidden="true" />{result.isInRanking ? t("play.rankingSuccess") : t("play.rankingRecorded")}</p>
