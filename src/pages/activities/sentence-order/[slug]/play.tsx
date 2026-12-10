@@ -176,7 +176,7 @@ export default function SentenceOrderPlayPage() {
     setCompletedAnswers(nextAnswers);
     setPhase("finished");
     if (!canParticipateInRanking || !activity) {
-      if (previewPoints === 100) playActivitySound("applause");
+      if (previewPoints === 800) playActivitySound("applause");
       return;
     }
     setSubmitting(true);
