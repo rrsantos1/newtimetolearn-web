@@ -267,7 +267,7 @@ export default function PlayCrosswordPage() {
                   <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-8">
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} aria-hidden="true" /></div>
                     <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.prepared")}</h2>
-                    <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.crosswordInstruction")}</p>
+                    <p className="mt-2 text-base leading-7 text-muted">{t("activities.play.crosswordInstruction")}</p>
                                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || startingGame} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                       {startingGame ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{t("play.start")}
