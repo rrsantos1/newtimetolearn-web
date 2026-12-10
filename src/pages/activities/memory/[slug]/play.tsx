@@ -320,7 +320,7 @@ export default function MemoryGamePage() {
                 <button type="button" disabled={movePending} onClick={() => { if (window.confirm(t("activities.play.memory.endConfirm"))) void finishGame(); }} className="min-h-10 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50">{t("activities.play.memory.endGame")}</button>
               </section>
               {submitError && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{submitError}</p>}
-              <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 ${cards.length > 24 ? "2xl:grid-cols-10" : cards.length > 18 ? "2xl:grid-cols-8" : "2xl:grid-cols-6"}`}>
+              <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 ${cards.length > 24 ? "2xl:grid-cols-10" : cards.length > 18 ? "2xl:grid-cols-8" : "2xl:grid-cols-6"}`}>
                 {cards.map((card) => {
                   const visible = visibleIds.has(card.id);
                   return (
