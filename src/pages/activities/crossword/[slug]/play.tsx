@@ -177,9 +177,7 @@ export default function PlayCrosswordPage() {
         return;
       }
       try {
-        const result = user
-          ? await getCrosswordService.execute(slug)
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableCrosswordActivity>(slug);
+        const result = await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableCrosswordActivity>(slug);
         if (cancelled) return;
         if (result.type !== "crossword") {
           setError(t("activities.play.crossword.typeError"));
