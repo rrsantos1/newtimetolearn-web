@@ -12,10 +12,10 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { getHangmanRankingService, type HangmanRankingEntry } from "@/modules/activities/services/getHangmanRankingService";
-import { submitHangmanAttemptService, type HangmanAttemptResult } from "@/modules/activities/services/submitHangmanAttemptService";
+import { hangmanGameSessionService, type HangmanAttemptResult, type HangmanSessionView } from "@/modules/activities/services/hangmanGameSessionService";
 import { useTranslation } from "@/hooks/useTranslation";
 
-interface PublicHangmanWord { id: string; answer?: string; word?: string; clue: string; imageUrl: string | null; imageAlt: string; }
+interface PublicHangmanWord { id: string; answer?: string; word?: string; answerLength?: number; clue: string; imageUrl: string | null; imageAlt: string; }
 interface ActivityResponse {
   success: true;
   data: {
@@ -90,7 +90,8 @@ export default function HangmanPlayPage() {
   const [submitError, setSubmitError] = useState("");
   const [scoreSaving, setScoreSaving] = useState(false);
   const [revealLost, setRevealLost] = useState(false);
-  const [attemptToken, setAttemptToken] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
+  const [maskedLetters, setMaskedLetters] = useState<string[]>([]);
   const resultRef = useRef(false);
 
   const words = activity?.version.content.words ?? [];
@@ -122,7 +123,7 @@ export default function HangmanPlayPage() {
     return () => { alive = false; };
   }, [router.isReady, slug, user, loadRanking, t]);
 
-  const finish = useCallback(async (lost: boolean, mistakesOverride?: number): Promise<void> => {
+  const finish = useCallback(async (lost: boolean): Promise<void> => {
     if (resultRef.current || !activity) return;
     resultRef.current = true;
     setPhase("finished");
@@ -132,32 +133,77 @@ export default function HangmanPlayPage() {
       setSubmitError(t("activities.play.hangman.previewNotice"));
       return;
     }
+    if (!sessionToken) {
+      resultRef.current = false;
+      setSubmitError(t("activities.play.hangman.submitError"));
+      return;
+    }
     setScoreSaving(true);
     try {
-      const submitted = await submitHangmanAttemptService.execute(activity.slug, attemptToken, solvedIds, mistakesOverride ?? totalMistakes);
+      const submitted = await hangmanGameSessionService.finish(activity.slug, sessionToken, participant.participantId || undefined);
       setResult(submitted);
       setRanking(submitted.ranking);
       if (!lost && submitted.attempt.score > 0) playActivitySound("applause");
-    } catch (error: unknown) { setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError"))); }
-    finally { setScoreSaving(false); }
-  }, [activity, attemptToken, isStudent, solvedIds, totalMistakes, t]);
+    } catch (error: unknown) {
+      resultRef.current = false;
+      setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError")));
+    } finally { setScoreSaving(false); }
+  }, [activity, isStudent, participant.participantId, sessionToken, t]);
 
-  function startGame(): void {
+  async function startGame(): Promise<void> {
     setWordIndex(0);
     setUsedLetters([]);
     setMistakes(0);
     setTotalMistakes(0);
     setSolvedIds([]);
+    setMaskedLetters([]);
+    setSessionToken("");
     setResult(null);
     setSubmitError("");
     setRevealLost(false);
-    setAttemptToken(crypto.randomUUID());
     resultRef.current = false;
+    if (isStudent && activity) {
+      setScoreSaving(true);
+      try {
+        const session = await hangmanGameSessionService.start(activity.slug, participant.payload());
+        setSessionToken(session.sessionToken ?? "");
+        setWordIndex(session.wordIndex);
+        setUsedLetters(session.usedLetters);
+        setMistakes(session.mistakes);
+        setTotalMistakes(session.totalMistakes);
+        setMaskedLetters(session.word.masked);
+        setPhase("playing");
+      } catch (error: unknown) {
+        setSubmitError(getErrorMessage(error, t("activities.play.hangman.loadError")));
+      } finally { setScoreSaving(false); }
+      return;
+    }
     setPhase("playing");
   }
 
-  function chooseLetter(letter: string): void {
+  async function chooseLetter(letter: string): Promise<void> {
     if (phase !== "playing" || usedLetters.includes(letter) || !activeWord) return;
+    if (isStudent) {
+      if (!sessionToken) return;
+      try {
+        const session = await hangmanGameSessionService.guess(activity?.slug ?? slug, sessionToken, letter, participant.participantId || undefined);
+        setUsedLetters(session.usedLetters);
+        setMistakes(session.mistakes);
+        setTotalMistakes(session.totalMistakes);
+        setMaskedLetters(session.word.masked);
+        if (session.correct) playActivitySound("success");
+        else playActivitySound("error");
+        if (session.status === "WORD_COMPLETE") {
+          playActivitySound("success");
+          setPhase("word-complete");
+        } else if (session.status === "LOST") {
+          setPhase("losing");
+        }
+      } catch (error: unknown) {
+        setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError")));
+      }
+      return;
+    }
     const answer = normalizeAnswer(activeWord.answer ?? activeWord.word);
     if (!answer) {
       setLoadError(t("activities.play.hangman.answerError"));
@@ -168,8 +214,7 @@ export default function HangmanPlayPage() {
       playActivitySound("success");
       const nextUsed = [...usedLetters, letter];
       const answerLetters = [...answer].filter((character) => /[A-Z]/.test(character));
-      const complete = answerLetters.every((character) => nextUsed.includes(character));
-      if (complete) {
+      if (answerLetters.every((character) => nextUsed.includes(character))) {
         setSolvedIds((current) => [...current, activeWord.id]);
         playActivitySound("success");
         setPhase("word-complete");
@@ -180,29 +225,52 @@ export default function HangmanPlayPage() {
     const nextMistakes = mistakes + 1;
     setMistakes(nextMistakes);
     setTotalMistakes((current) => current + 1);
-    if (nextMistakes >= 6) {
-      setUsedLetters((current) => [...current, letter]);
-      setPhase("losing");
-    }
+    if (nextMistakes >= 6) setPhase("losing");
   }
 
-  function retryWord(): void {
+  async function retryWord(): Promise<void> {
     if (phase !== "losing") return;
+    if (isStudent && sessionToken) {
+      try {
+        const session = await hangmanGameSessionService.retry(slug, sessionToken, participant.participantId || undefined);
+        setUsedLetters(session.usedLetters);
+        setMistakes(session.mistakes);
+        setMaskedLetters(session.word.masked);
+        setPhase("playing");
+      } catch (error: unknown) { setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError"))); }
+      return;
+    }
     setUsedLetters([]);
     setMistakes(0);
     setPhase("playing");
   }
 
-  function nextWord(): void {
+  async function nextWord(): Promise<void> {
     if (phase !== "word-complete") return;
-    if (wordIndex + 1 >= words.length) { void finish(false); return; }
+    if (isStudent && sessionToken) {
+      try {
+        const session = await hangmanGameSessionService.advance(slug, sessionToken, participant.participantId || undefined);
+        if (session.gameFinished) {
+          await finish(false);
+          return;
+        }
+        setWordIndex(session.wordIndex);
+        setUsedLetters(session.usedLetters);
+        setMistakes(session.mistakes);
+        setTotalMistakes(session.totalMistakes);
+        setMaskedLetters(session.word.masked);
+        setPhase("playing");
+      } catch (error: unknown) { setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError"))); }
+      return;
+    }
+    if (wordIndex + 1 >= words.length) { await finish(false); return; }
     setWordIndex((current) => current + 1);
     setUsedLetters([]);
     setMistakes(0);
     setPhase("playing");
   }
 
-  const displayLetters = activeWord ? normalizeAnswer(activeWord.answer ?? activeWord.word) : "";
+  const displayLetters = activeWord ? (isStudent ? maskedLetters.join("") : normalizeAnswer(activeWord.answer ?? activeWord.word)) : "";
   return <PublicActivityLayout immersive
       title={activity?.version.name ?? t("activities.play.hangman.title")}
       description={activity?.version.description ?? t("activities.play.hangman.description")}
@@ -213,7 +281,7 @@ export default function HangmanPlayPage() {
     : activity ? <div className="space-y-5">
       {phase === "ready" && (isStudent || isTeacherOrAdmin) && <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-indigo-50 p-6 shadow-sm sm:p-8"><h2 className="text-xl font-bold text-dark">{t("play.readyTitleSimple")}</h2><p className="mt-2 text-sm leading-6 text-muted">{t("play.readyDescription")}</p><div className="mt-4 rounded-xl border border-sky-100 bg-white/80 p-4 text-sm text-slate-600">{t("activities.play.hangman.rules", { count: words.length })}</div>{!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>{!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewNotRanked")}</p>}</section>
+                <button type="button" disabled={!participant.isNameValid} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>{!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewNotRanked")}</p>}</section>
         {isStudent && <section className="rounded-2xl border border-amber-200 bg-linear-to-br from-amber-50 to-orange-50 p-6"><div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>{rankingLoading ? <p className="mt-4 text-sm text-muted">{t("play.loadingRanking")}</p> : rankingError ? <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p> : <RankingList ranking={ranking} />}</section>}
       </div>}
       {phase === "ready" && !isStudent && !isTeacherOrAdmin && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("play.notAvailable")}</p>}
@@ -222,8 +290,8 @@ export default function HangmanPlayPage() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(240px,0.75fr)]">
           <div className="flex min-h-90 flex-col items-center justify-center rounded-2xl border border-amber-200 bg-linear-to-b from-amber-50 to-orange-100 p-4 shadow-inner sm:min-h-105 sm:p-6"><GallowsDrawing mistakes={mistakes} /><p className="mt-2 text-center text-xs text-muted">{mistakes > 0 ? t("activities.play.hangman.bodyParts").split("|").slice(0, mistakes).join(" · ") : t("activities.play.hangman.noParts")}</p></div>
           <div className="space-y-4"><div className="rounded-xl border border-violet-200 bg-linear-to-br from-violet-50 to-fuchsia-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-violet-700">{t("activities.play.hangman.clue")}</p><p className="mt-2 text-sm leading-6 text-dark">{activeWord.clue}</p>{activeWord.imageUrl && <div className="relative mt-4 aspect-video overflow-hidden rounded-lg"><Image src={activeWord.imageUrl} alt={activeWord.imageAlt || t("activities.play.hangman.clueImageAlt")} fill sizes="(max-width: 1024px) 100vw, 360px" loading="eager" unoptimized className="object-contain" /></div>}</div>
-            <div className="flex flex-wrap justify-center gap-2">{Array.from({ length: displayLetters.length }, (_, index) => <span key={index} className="flex size-9 items-center justify-center rounded-t-lg border-b-4 border-indigo-500 bg-white/80 text-lg font-bold text-indigo-900 shadow-sm sm:size-11 sm:text-xl">{displayLetters[index] === " " || displayLetters[index] === "-" ? displayLetters[index] : usedLetters.includes(displayLetters[index] ?? "") ? displayLetters[index] : " "}</span>)}</div>
-            {phase === "playing" ? <><p className="text-center text-xs text-muted">{t("play.chooseLetter")}</p><div className="grid grid-cols-7 gap-2 sm:grid-cols-9">{ALPHABET.map((letter) => { const selected = usedLetters.includes(letter); return <button type="button" key={letter} onClick={() => chooseLetter(letter)} disabled={selected} aria-label={t("activities.play.hangman.letterButton", { letter, status: selected ? t("activities.play.hangman.alreadyUsed") : "" })} className={`min-h-10 rounded-lg border px-1 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${selected ? (displayLetters.includes(letter) ? "border-green-200 bg-green-50 text-green-800 line-through" : "border-red-200 bg-red-50 text-red-700 line-through") : "border-sky-200 bg-white text-sky-900 shadow-sm hover:border-sky-500 hover:bg-sky-100"}`}>{letter}</button>; })}</div></> : phase === "losing" ? <div role="status" aria-live="polite" className="rounded-xl border border-red-200 bg-red-50 p-4 text-center"><p className="font-semibold text-red-800">{t("activities.play.hangman.sixMistakes")}</p><p className="mt-1 text-sm text-red-700">{t("play.tryWordAgain")}</p><div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row"><button type="button" onClick={retryWord} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-white px-5 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><RotateCcw size={17} aria-hidden="true" />{t("play.retry")}</button><button type="button" onClick={() => void finish(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Trophy size={17} aria-hidden="true" />{t("activities.play.hangman.finishAndView")}</button></div></div> : <div className="relative rounded-xl border border-emerald-200 bg-linear-to-br from-emerald-50 to-lime-50 p-4 text-center"><ConfettiCelebration active={phase === "word-complete"} /><p className="font-semibold text-green-800">{t("activities.play.hangman.wordFound")}</p><button type="button" onClick={nextWord} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white"><ArrowRight size={17} aria-hidden="true" />{wordIndex + 1 < words.length ? t("play.nextWord") : t("play.viewResult")}</button></div>}
+            <div className="flex flex-wrap justify-center gap-2">{Array.from({ length: displayLetters.length }, (_, index) => <span key={index} className="flex size-9 items-center justify-center rounded-t-lg border-b-4 border-indigo-500 bg-white/80 text-lg font-bold text-indigo-900 shadow-sm sm:size-11 sm:text-xl">{isStudent ? (displayLetters[index] === "_" ? " " : displayLetters[index]) : (displayLetters[index] === " " || displayLetters[index] === "-" ? displayLetters[index] : usedLetters.includes(displayLetters[index] ?? "") ? displayLetters[index] : " ")}</span>)}</div>
+            {phase === "playing" ? <><p className="text-center text-xs text-muted">{t("play.chooseLetter")}</p><div className="grid grid-cols-7 gap-2 sm:grid-cols-9">{ALPHABET.map((letter) => { const selected = usedLetters.includes(letter); return <button type="button" key={letter} onClick={() => void chooseLetter(letter)} disabled={selected} aria-label={t("activities.play.hangman.letterButton", { letter, status: selected ? t("activities.play.hangman.alreadyUsed") : "" })} className={`min-h-10 rounded-lg border px-1 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${selected ? (displayLetters.includes(letter) ? "border-green-200 bg-green-50 text-green-800 line-through" : "border-red-200 bg-red-50 text-red-700 line-through") : "border-sky-200 bg-white text-sky-900 shadow-sm hover:border-sky-500 hover:bg-sky-100"}`}>{letter}</button>; })}</div></> : phase === "losing" ? <div role="status" aria-live="polite" className="rounded-xl border border-red-200 bg-red-50 p-4 text-center"><p className="font-semibold text-red-800">{t("activities.play.hangman.sixMistakes")}</p><p className="mt-1 text-sm text-red-700">{t("play.tryWordAgain")}</p><div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row"><button type="button" onClick={() => void retryWord()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-white px-5 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><RotateCcw size={17} aria-hidden="true" />{t("play.retry")}</button><button type="button" onClick={() => void finish(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Trophy size={17} aria-hidden="true" />{t("activities.play.hangman.finishAndView")}</button></div></div> : <div className="relative rounded-xl border border-emerald-200 bg-linear-to-br from-emerald-50 to-lime-50 p-4 text-center"><ConfettiCelebration active={phase === "word-complete"} /><p className="font-semibold text-green-800">{t("activities.play.hangman.wordFound")}</p><button type="button" onClick={() => void nextWord()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white"><ArrowRight size={17} aria-hidden="true" />{wordIndex + 1 < words.length ? t("play.nextWord") : t("play.viewResult")}</button></div>}
           </div>
         </div>
       </section>}
