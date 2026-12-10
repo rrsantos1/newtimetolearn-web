@@ -201,7 +201,7 @@ export default function MultipleChoicePlayPage() {
       try {
         const loaded = user
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          : await getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "multiple_choice")
           throw new Error(t("activities.play.multipleChoice.typeError"));
