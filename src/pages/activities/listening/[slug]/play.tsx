@@ -289,7 +289,7 @@ export default function PlayListeningPage() {
                   
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid || submitting} onClick={() => void startActivity()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || submitting} onClick={() => void startActivity()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                   <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
                 </button>
                 {submitError && <p role="alert" className="mt-3 text-sm text-red-700">{submitError}</p>}
