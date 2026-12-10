@@ -179,7 +179,7 @@ export default function PlayQuizPage() {
       return correctOptionId.length > 0 && answers[question.id] === correctOptionId;
     }).length;
   }, [answers, attemptResult, questions]);
-  const localScore = questions.length === 0 ? 0 : Math.round((correctCount / questions.length) * 100);
+  const localScore = questions.length === 0 ? 0 : Math.round((correctCount / questions.length) * 800);
 
   useEffect(() => {
     if (!router.isReady) return;
