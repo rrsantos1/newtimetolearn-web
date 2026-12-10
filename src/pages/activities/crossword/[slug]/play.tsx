@@ -100,7 +100,7 @@ export default function PlayCrosswordPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableCrosswordActivity | null>(null);
@@ -135,7 +135,7 @@ export default function PlayCrosswordPage() {
 
   const handleComplete = useCallback(async (answers: CrosswordAnswerInput[]): Promise<void> => {
     if (!activity) return;
-    if (!isStudent) {
+    if (!canParticipateInRanking) {
       setPhase("finished");
       return;
     }
@@ -162,7 +162,7 @@ export default function PlayCrosswordPage() {
     } finally {
       setSubmittingAttempt(false);
     }
-  }, [activity, attemptResult, isStudent, participant.participantId, sessionToken, submittingAttempt, t, user]);
+  }, [activity, attemptResult, canParticipateInRanking, participant.participantId, sessionToken, submittingAttempt, t, user]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -195,7 +195,7 @@ export default function PlayCrosswordPage() {
         setActivity(result);
         setGrid(rawGrid);
         setClues(rawClues);
-        if (isStudent) void loadRanking(result.slug);
+        if (canParticipateInRanking) void loadRanking(result.slug);
       } catch (loadError: unknown) {
         if (!cancelled) setError(getErrorMessage(loadError, t("activities.play.crossword.loadError")));
       } finally {
@@ -217,7 +217,7 @@ export default function PlayCrosswordPage() {
     setSessionToken("");
 
     try {
-      if (isStudent) {
+      if (canParticipateInRanking) {
         const session = await submitCrosswordAttemptService.startSession(
           activity.slug,
           user ? {} : participant.payload(),
@@ -269,13 +269,13 @@ export default function PlayCrosswordPage() {
                     <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.crosswordInstruction")}</p>
                                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || startingGame} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
-                      {startingGame ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{isStudent ? t("play.start") : t("play.test")}
+                      {startingGame ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{canParticipateInRanking ? t("play.start") : t("play.test")}
                     </button>
                     {attemptError && <p role="alert" className="mt-3 text-sm text-red-700">{attemptError}</p>}
-                    {!isStudent && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
+                    {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
                   </section>
 
-                  {isStudent && (
+                  {canParticipateInRanking && (
                     <section className="rounded-2xl border border-sky-200 bg-sky-50/50 p-6 shadow-sm sm:p-7">
                       <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingRecord")}</h2></div>
                       <p className="mt-1 text-sm text-muted">{t("activities.play.rankingHint")}</p>
@@ -287,9 +287,9 @@ export default function PlayCrosswordPage() {
                 </div>
               )}
 
-              {phase === "playing" && <CrosswordGame key={gameKey} grid={grid} clues={clues}  onComplete={handleComplete} canAutoFill={!isStudent} />}
+              {phase === "playing" && <CrosswordGame key={gameKey} grid={grid} clues={clues}  onComplete={handleComplete} canAutoFill={!canParticipateInRanking} />}
 
-              {phase === "finished" && !isStudent && (
+              {phase === "finished" && !canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-8">
                   <h2 className="text-xl font-bold text-dark">{t("activities.play.previewDone")}</h2>
                   <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.previewDoneText")}</p>
@@ -297,7 +297,7 @@ export default function PlayCrosswordPage() {
                 </section>
               )}
 
-              {phase === "finished" && isStudent && (
+              {phase === "finished" && canParticipateInRanking && (
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
                   {submittingAttempt ? (
                     <div role="status" className="flex items-center gap-3 text-sm font-medium text-muted"><LoaderCircle size={20} className="animate-spin" aria-hidden="true" />{t("activities.play.submitting")}</div>
