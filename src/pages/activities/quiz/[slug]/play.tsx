@@ -196,7 +196,7 @@ export default function PlayQuizPage() {
       try {
         const result = user
           ? await getQuizService.execute(slug)
-          : getPublicActivityExecutionService.execute<EditableQuizActivity>(slug);
+          : await getPublicActivityExecutionService.execute<EditableQuizActivity>(slug);
         if (cancelled) return;
         if (result.type !== "quiz") {
           setError(t("activities.play.quiz.typeError"));
