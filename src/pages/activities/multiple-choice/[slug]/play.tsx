@@ -392,7 +392,7 @@ export default function MultipleChoicePlayPage() {
                   style={{ color: "var(--primary-foreground)" }}
                 >
                   <Play size={18} aria-hidden="true" />
-                  {canParticipateInRanking ? t("play.start") : t("play.test")}
+                  {t("play.start")}
                 </button>
                 {!canParticipateInRanking && (
                   <p className="mt-3 text-xs text-muted">
