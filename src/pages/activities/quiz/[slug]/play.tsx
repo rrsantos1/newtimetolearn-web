@@ -213,7 +213,7 @@ export default function PlayQuizPage() {
     }
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug, user, loadRanking, t]);
+  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t]);
 
   const finishQuiz = useCallback(async (finalAnswers: Record<string, string>): Promise<void> => {
     if (!activity || phase !== "playing" || submitting) return;
