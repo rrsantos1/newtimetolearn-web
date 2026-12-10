@@ -18,7 +18,7 @@ import {
   type DragDropAttemptResult,
   type DragDropRankingEntry,
 } from "@/modules/activities/services/dragDropActivityService";
-import api from "@/lib/api";
+
 
 type Item =
   | { id: string; type: "text"; value: string }
