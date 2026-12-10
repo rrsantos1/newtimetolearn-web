@@ -102,7 +102,7 @@ export default function SentenceCompletionPlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const isStudent = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
