@@ -16,6 +16,7 @@ export interface QuizAttemptResult {
     createdAt: string;
   }>;
   isInRanking: boolean;
+  correctAnswers: Array<{ questionId: string; optionId: string }>;
 }
 
 interface SubmitQuizAttemptResponse {
@@ -23,11 +24,16 @@ interface SubmitQuizAttemptResponse {
   data: QuizAttemptResult;
 }
 
+export interface QuizAnswerSubmission {
+  questionId: string;
+  optionId: string;
+}
+
 export const submitQuizAttemptService = {
-  async execute(slug: string, selectedOptionIds: string[]): Promise<QuizAttemptResult> {
+  async execute(slug: string, answers: QuizAnswerSubmission[]): Promise<QuizAttemptResult> {
     const response = await api.post<SubmitQuizAttemptResponse>(
       `/activities/${encodeURIComponent(slug)}/attempts`,
-      { wordsFound: selectedOptionIds },
+      { wordsFound: [], answers },
     );
     return response.data.data;
   },
