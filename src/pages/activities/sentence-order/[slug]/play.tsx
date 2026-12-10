@@ -299,7 +299,7 @@ export default function SentenceOrderPlayPage() {
         </div>
       </section>}
       {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-        {(canParticipateInRanking ? result?.attempt.score >= 800 : previewPoints === 100) && <ConfettiCelebration active={true} />}
+        {(canParticipateInRanking ? (result?.attempt.score ?? 0) >= 800 : previewPoints === 100) && <ConfettiCelebration active={true} />}
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
         <h2 className="mt-4 text-2xl font-bold text-dark">{t("activities.play.sentenceOrder.completed")}</h2>
         {canParticipateInRanking && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
