@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
+import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import axios from "axios";
 import Link from "next/link";
 import {
@@ -382,6 +383,11 @@ export default function PendingActivitiesPage() {
                 <Play size={16} aria-hidden="true" />
                 {t("adminActivities.testActivity")}
               </Link>
+              {activity.publishedVersion && (
+                <div className="mt-2">
+                  <ActivityShareButton slug={activity.slug} type={activity.type} />
+                </div>
+              )}
               {activity.status === "PUBLISHED" && (
                 <div className="mt-4">
                   <button
