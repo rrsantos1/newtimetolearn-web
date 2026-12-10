@@ -462,6 +462,7 @@ export default function PlayQuizPage() {
                           const correctOptionId = attemptResult?.correctAnswers.find((answer) => answer.questionId === question.id)?.optionId ?? question.correctOptionId;
                           const isCorrect = correctOptionId.length > 0 && answers[question.id] === correctOptionId;
                           const correctOption = question.options.find((option) => option.id === correctOptionId);
+                          const explanation = attemptResult?.correctAnswers.find((answer) => answer.questionId === question.id)?.explanation ?? question.explanation;
                           const chosenOption = question.options.find((option) => option.id === answers[question.id]);
                           return (
                             <article key={question.id} className="rounded-xl border border-border p-4">
@@ -471,7 +472,7 @@ export default function PlayQuizPage() {
                                   <h3 className="font-semibold leading-6 text-dark">{index + 1}. {question.statement}</h3>
                                   <p className="mt-2 text-sm text-muted">{t("play.yourAnswer")}: <span className="font-medium text-dark">{chosenOption?.text ?? t("play.unanswered")}</span></p>
                                   {!isCorrect && <p className="mt-1 text-sm text-emerald-700">{t("play.correctAnswer")}: {correctOption?.text ?? t("activities.play.quiz.unavailableAnswer")}</p>}
-                                  {question.explanation && <p className="mt-2 text-sm leading-6 text-muted">{question.explanation}</p>}
+                                  {explanation && <p className="mt-2 text-sm leading-6 text-muted">{explanation}</p>}
                                 </div>
                               </div>
                             </article>
