@@ -209,8 +209,8 @@ export default function PlayWordSearchPage() {
                     <p className="mt-2 text-sm leading-6 text-muted">
                       {t("activities.play.wordSearchInstruction")}
                     </p>
-                                        {(user?.roles.includes("TEACHER") || user?.roles.includes("ADMIN")) && (
-                      <button type="button" onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
+                                        {isTeacherOrAdmin && (
+                      <button type="button" onClick={() => void startGame()} disabled={startingGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60" style={{ color: "var(--primary-foreground)" }}>
                         <Play size={18} aria-hidden="true" /> {t("activities.play.testWordSearch")}
                       </button>
                     )}
@@ -222,7 +222,6 @@ export default function PlayWordSearchPage() {
                         </button>
                       </>
                     )}
-                    {!isStudent && !user?.roles.includes("TEACHER") && <p className="mt-5 text-sm text-muted">{t("activities.play.previewOnly")}</p>}
                   </section>
 
                   <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
