@@ -33,10 +33,11 @@ export function WordSearchSessionGame({ grid, words, foundWords, onSelect, onCom
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<WordSearchCell | null>(null);
   const [selection, setSelection] = useState<WordSearchCell[]>([]);
+  const [foundCells, setFoundCells] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const foundSet = useMemo(() => new Set(foundWords), [foundWords]);
-  const foundCells = useMemo(() => new Set(selection.map((cell) => `${cell.row}:${cell.col}`)), [selection]);
+  const selectedCells = useMemo(() => new Set(selection.map((cell) => `${cell.row}:${cell.col}`)), [selection]);
 
   async function submit(start: WordSearchCell, end: WordSearchCell): Promise<void> {
     if (busy) return;
@@ -45,6 +46,8 @@ export function WordSearchSessionGame({ grid, words, foundWords, onSelect, onCom
     try {
       const result = await onSelect(start, end);
       if (result.correct && result.foundWord) {
+        const selectedLine = getLine(start, end);
+        setFoundCells((current) => new Set([...current, ...selectedLine.map((cell) => `${cell.row}:${cell.col}`)]));
         playActivitySound("success");
         setMessage(t("wordSearch.game.foundMessage").replace("{word}", words.find((word) =>
           word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s-]/g, "").toUpperCase() === result.foundWord,
@@ -96,7 +99,7 @@ export function WordSearchSessionGame({ grid, words, foundWords, onSelect, onCom
           >
             {grid.map((row, rowIndex) => row.map((letter, colIndex) => {
               const key = `${rowIndex}:${colIndex}`;
-              const selected = foundCells.has(key);
+              const selected = foundCells.has(key) || selectedCells.has(key);
               return (
                 <button
                   key={key}
@@ -115,7 +118,7 @@ export function WordSearchSessionGame({ grid, words, foundWords, onSelect, onCom
         <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm font-semibold text-dark">
           {busy ? t("play.scoreRegistering") : message}
         </p>
-        <p className="text-xs text-muted">{anchor ? "Selecione a última letra da palavra." : "Selecione a primeira letra e depois a última letra."}</p>
+        <p className="text-xs text-muted">{anchor ? t("wordSearch.game.tapLastLetter") : t("wordSearch.game.dragInstructions")}</p>
       </section>
       <aside className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 shadow-sm sm:p-5">
         <div className="flex items-center gap-2">
