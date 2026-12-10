@@ -282,7 +282,7 @@ export default function MemoryGamePage() {
       ) : activity ? (
         <div className="space-y-5">
           {phase === "ready" && (
-            <div className={canParticipateInRanking ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]" : ""}>
+            <div className={canParticipateInRanking ? "grid grid-cols-1 gap-5" : ""}>
               <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 shadow-sm sm:p-8">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} aria-hidden="true" /></div>
                 <h2 className="mt-4 text-xl font-bold text-dark">{t("play.readyTitle")}</h2>
@@ -300,7 +300,7 @@ export default function MemoryGamePage() {
 
               {canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
-                  <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>
+                  <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-xl font-bold text-dark">{t("play.rankingCurrent")}</h2></div>
                   <p className="mt-1 text-sm text-muted">{t("play.bestScoresHint")}</p>
                   {rankingLoading ? (
                     <div role="status" className="mt-5 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />{t("play.loadingRanking")}</div>
@@ -324,8 +324,8 @@ export default function MemoryGamePage() {
                 {cards.map((card) => {
                   const visible = visibleIds.has(card.id);
                   return (
-                    <button type="button" key={card.id} onClick={() => void selectCard(card)} disabled={movePending || matchedCardIds.includes(card.id) || (openIds.length >= 2 && !openIds.includes(card.id))} aria-label={visible ? (card.item.type === "text" ? card.item.value : card.item.altText || t("activities.play.memory.imageAlt")) : t("activities.play.memory.revealCard")} className={`flex aspect-4/3 min-h-24 items-center justify-center overflow-hidden rounded-2xl border p-1.5 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:min-h-28 sm:p-2 ${visible ? "border-amber-400 bg-amber-100 text-amber-950 shadow-sm" : "border-sky-300 bg-sky-200 text-sky-900 shadow-sm hover:bg-sky-300"}`}>
-                      {visible ? card.item.type === "text" ? <span className="wrap-break-word text-sm font-semibold sm:text-base">{card.item.value}</span> : imageUrl(card.item) ? <span className="relative block h-full min-h-32 w-full sm:min-h-40"><Image src={imageUrl(card.item)!} alt={card.item.altText} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1536px) 25vw, 20vw" className="object-contain p-1.5 sm:p-2" quality={95} /></span> : <span className="text-xs text-red-700">{t("activities.play.memory.unavailableImage")}</span> : <span aria-hidden="true" className="text-3xl font-bold">?</span>}
+                    <button type="button" key={card.id} onClick={() => void selectCard(card)} disabled={movePending || matchedCardIds.includes(card.id) || (openIds.length >= 2 && !openIds.includes(card.id))} aria-label={visible ? (card.item.type === "text" ? card.item.value : card.item.altText || t("activities.play.memory.imageAlt")) : t("activities.play.memory.revealCard")} className={`flex aspect-4/3 min-h-20 items-center justify-center overflow-hidden rounded-2xl border p-1.5 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:min-h-24 sm:p-2 ${visible ? "border-amber-400 bg-amber-100 text-amber-950 shadow-sm" : "border-sky-300 bg-sky-200 text-sky-900 shadow-sm hover:bg-sky-300"}`}>
+                      {visible ? card.item.type === "text" ? <span className="wrap-break-word text-sm font-semibold sm:text-base">{card.item.value}</span> : imageUrl(card.item) ? <span className="relative block h-full min-h-28 w-full sm:min-h-36"><Image src={imageUrl(card.item)!} alt={card.item.altText} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1536px) 25vw, 20vw" className="object-contain p-1.5 sm:p-2" quality={95} /></span> : <span className="text-xs text-red-700">{t("activities.play.memory.unavailableImage")}</span> : <span aria-hidden="true" className="text-3xl font-bold">?</span>}
                     </button>
                   );
                 })}
