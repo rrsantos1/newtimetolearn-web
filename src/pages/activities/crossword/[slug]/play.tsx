@@ -181,7 +181,7 @@ export default function PlayCrosswordPage() {
       try {
         const result = user
           ? await getCrosswordService.execute(slug)
-          : getPublicActivityExecutionService.execute<EditableCrosswordActivity>(slug);
+          : await getPublicActivityExecutionService.execute<EditableCrosswordActivity>(slug);
         if (cancelled) return;
         if (result.type !== "crossword") {
           setError(t("activities.play.crossword.typeError"));
