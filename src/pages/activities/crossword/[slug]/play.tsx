@@ -6,6 +6,8 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { CrosswordGame, type CrosswordClue } from "@/modules/activities/components/CrosswordGame";
 import { getCrosswordService } from "@/modules/activities/services/crossword/getCrosswordService";
 import { getCrosswordRankingService, type CrosswordRankingEntry } from "@/modules/activities/services/crossword/getCrosswordRankingService";
@@ -96,7 +98,8 @@ export default function PlayCrosswordPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const participant = useActivityParticipant(user?.name);
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableCrosswordActivity | null>(null);
@@ -182,7 +185,7 @@ export default function PlayCrosswordPage() {
         setActivity(result);
         setGrid(rawGrid);
         setClues(rawClues);
-        if (user?.roles.includes("STUDENT")) void loadRanking(result.slug);
+        if (isStudent) void loadRanking(result.slug);
       } catch (loadError: unknown) {
         if (!cancelled) setError(getErrorMessage(loadError, t("activities.play.crossword.loadError")));
       } finally {
@@ -228,7 +231,8 @@ export default function PlayCrosswordPage() {
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} aria-hidden="true" /></div>
                     <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.prepared")}</h2>
                     <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.crosswordInstruction")}</p>
-                                        <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                                        {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                       <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
                     </button>
                     {!isStudent && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
