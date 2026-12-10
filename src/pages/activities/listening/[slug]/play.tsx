@@ -258,6 +258,9 @@ export default function PlayListeningPage() {
           slug,
           user ? {} : participant.payload(),
         );
+        if (session.versionNumber !== activity?.version.versionNumber) {
+          throw new Error(t("activities.play.listening.submitError"));
+        }
         setSessionToken(session.sessionToken);
       }
       setPhase("playing");
