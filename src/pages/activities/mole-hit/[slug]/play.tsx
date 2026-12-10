@@ -9,6 +9,8 @@ import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySou
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { submitMoleHitAttemptService, type MoleHitAttemptResult } from "@/modules/activities/services/submitMoleHitAttemptService";
 import { getMoleHitRankingService } from "@/modules/activities/services/getMoleHitRankingService";
 import type { MoleHitRankingEntry } from "@/modules/activities/services/getMoleHitRankingService";
@@ -77,7 +79,8 @@ export default function MoleHitPlayPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const participant = useActivityParticipant(user?.name);
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -139,7 +142,7 @@ export default function MoleHitPlayPage() {
         if (loaded.type !== "mole_hit") throw new Error(t("activities.play.moleHit.typeError"));
         setActivity(loaded);
         setSelectedDifficulty(loaded.version.difficulty);
-        if (user?.roles.includes("STUDENT")) void loadRanking(slug);
+        if (isStudent) void loadRanking(slug);
       } catch (error: unknown) {
         if (active) setLoadError(getErrorMessage(error, t("activities.play.moleHit.loadError")));
       } finally {
@@ -303,7 +306,8 @@ export default function MoleHitPlayPage() {
                 <div className="mt-5 grid gap-4 rounded-xl bg-background p-4 sm:grid-cols-2">
                   <div><label htmlFor="mole-hit-difficulty" className="mb-1 block text-sm font-semibold text-dark">{t("play.mode")}</label><select id="mole-hit-difficulty" value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "EASY" | "MEDIUM" | "HARD")} className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><option value="EASY">{t("activities.play.moleHit.easy")}</option><option value="MEDIUM">{t("activities.play.moleHit.medium")}</option><option value="HARD">{t("activities.play.moleHit.hard")}</option></select><p className="mt-1 text-xs text-muted">{t("play.readyDescription")}</p></div>
                 </div>
-                <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>
+                {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>
                 {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
               </section>
               {isStudent && <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7"><div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>{rankingLoading ? <div role="status" className="mt-5 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />{t("play.loadingRanking")}</div> : rankingError ? <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p> : <RankingList ranking={ranking} />}</section>}
