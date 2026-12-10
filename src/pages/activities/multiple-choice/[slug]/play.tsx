@@ -3,6 +3,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
+import api from "@/lib/api";
 import axios from "axios";
 import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
@@ -195,11 +196,11 @@ export default function MultipleChoicePlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = await (
-          await import("@/modules/activities/services/getPublicActivityExecutionService")
-        ).getPublicActivityExecutionService.execute<
-          ActivityResponse["data"]
-        >(slug);
+        const loaded = user
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await (
+              await import("@/modules/activities/services/getPublicActivityExecutionService")
+            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "multiple_choice")
           throw new Error(t("activities.play.multipleChoice.typeError"));
