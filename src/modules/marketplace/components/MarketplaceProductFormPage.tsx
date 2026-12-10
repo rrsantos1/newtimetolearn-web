@@ -37,7 +37,10 @@ export function MarketplaceProductFormPage({adminMode=false}:{adminMode?:boolean
     helpers.setStatus(t("marketplace.processingPresentation"));
     const job=await marketplaceService.waitForPreviewJob(created.jobId);
     if(job.status==="FAILED")throw new Error("MARKETPLACE_PREVIEW_JOB_FAILED");
-    if(job.status!=="COMPLETED")throw new Error("MARKETPLACE_PREVIEW_JOB_PENDING");
+    if(job.status!=="COMPLETED"){
+     helpers.resetForm({values:{title:"",description:"",category:"Apresentação",price:"",deliveryType:"FILE",file:null,externalUrl:"",previewFile:null},status:`${t("marketplace.processingPresentation")} (${created.jobId})`});
+     return;
+    }
    }
    const successMessage=adminPublisher?t("marketplace.successAdmin"):t("marketplace.successTeacher");
    helpers.resetForm({values:{title:"",description:"",category:"Apresentação",price:"",deliveryType:"FILE",file:null,externalUrl:"",previewFile:null},status:successMessage});
