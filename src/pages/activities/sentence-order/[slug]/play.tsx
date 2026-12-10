@@ -186,6 +186,7 @@ export default function SentenceOrderPlayPage() {
         <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.sentenceOrder.instructions")}</p>
         <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
                 <button type="button" disabled={!participant.isNameValid || starting} onClick={() => void start()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{canParticipateInRanking ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
