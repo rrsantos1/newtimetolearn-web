@@ -1,3 +1,4 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import Image from "next/image";
 import Link from "next/link";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
@@ -202,9 +203,7 @@ export default function WordMatchingPlayPage() {
       try {
         const loaded = user
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await (
-              await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "word_matching")
           throw new Error(t("activities.play.wordMatching.typeError"));
