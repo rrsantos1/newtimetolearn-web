@@ -197,6 +197,15 @@ interface ListeningAttemptResponse {
   data: ListeningAttemptResult;
 }
 
+interface ListeningSessionStartResponse {
+  success: true;
+  data: {
+    sessionToken: string;
+    expiresAt: string;
+    totalBlanks: number;
+  };
+}
+
 export const listeningService = {
   async generateText(input: GenerateListeningTextInput): Promise<GenerateListeningTextResult> {
     const response = await api.post<GenerateListeningTextResponse>(
@@ -257,13 +266,26 @@ export const listeningService = {
     return response.data.data;
   },
 
-  async submitAttempt(
+  async startSession(
     slug: string,
+    participant: { participantId?: string; studentName?: string },
+  ): Promise<ListeningSessionStartResponse["data"]> {
+    const response = await api.post<ListeningSessionStartResponse>(
+      `/activities/${encodeURIComponent(slug)}/listening/session`,
+      participant,
+    );
+    return response.data.data;
+  },
+
+  async finishSession(
+    slug: string,
+    sessionToken: string,
     answers: ListeningAttemptAnswerInput[],
+    participantId?: string,
   ): Promise<ListeningAttemptResult> {
     const response = await api.post<ListeningAttemptResponse>(
-      `/activities/${encodeURIComponent(slug)}/listening/attempts`,
-      { answers },
+      `/activities/${encodeURIComponent(slug)}/listening/session/${encodeURIComponent(sessionToken)}/finish`,
+      { answers, ...(participantId ? { participantId } : {}) },
     );
     return response.data.data;
   },

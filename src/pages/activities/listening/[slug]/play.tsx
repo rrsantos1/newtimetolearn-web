@@ -117,7 +117,6 @@ export default function PlayListeningPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -129,7 +128,7 @@ export default function PlayListeningPage() {
   const [result, setResult] = useState<ListeningAttemptResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [previewNotice, setPreviewNotice] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
   const submittedRef = useRef(false);
 
   const passages = useMemo(
@@ -182,14 +181,8 @@ export default function PlayListeningPage() {
     if ((phase !== "playing" && !(retry && phase === "finished")) || submittedRef.current || !activity) return;
     submittedRef.current = true;
     setPhase("finished");
-    setSubmitting(isStudent);
+    setSubmitting(true);
     setSubmitError("");
-
-    if (!isStudent) {
-      setSubmitting(false);
-      setPreviewNotice(t("activities.play.listening.previewNotice"));
-      return;
-    }
 
     const submittedAnswers = passages.flatMap((passage) =>
       passage.blanks.map((blank) => ({
@@ -200,7 +193,13 @@ export default function PlayListeningPage() {
     );
 
     try {
-      const attemptResult = await listeningService.submitAttempt(activity.slug, submittedAnswers);
+      if (!sessionToken) throw new Error(t("activities.play.listening.submitError"));
+      const attemptResult = await listeningService.finishSession(
+        activity.slug,
+        sessionToken,
+        submittedAnswers,
+        user ? undefined : participant.participantId,
+      );
       setResult(attemptResult);
       if (attemptResult.attempt.totalBlanks > 0 && attemptResult.attempt.correctBlanks === attemptResult.attempt.totalBlanks) {
         playActivitySound("applause");
@@ -215,17 +214,30 @@ export default function PlayListeningPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, answers, isStudent, passages, phase, t]);
+  }, [activity, answers, passages, phase, participant.participantId, sessionToken, t, user]);
 
 
 
-  function startActivity(): void {
+  async function startActivity(): Promise<void> {
     submittedRef.current = false;
     setAnswers({});
     setResult(null);
     setSubmitError("");
-    setPreviewNotice("");
-    setPhase("playing");
+    setSessionToken("");
+    setSubmitting(true);
+
+    try {
+      const session = await listeningService.startSession(
+        slug,
+        user ? {} : participant.payload(),
+      );
+      setSessionToken(session.sessionToken);
+      setPhase("playing");
+    } catch (caught: unknown) {
+      setSubmitError(getErrorMessage(caught, t("activities.play.listening.loadError")));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function updateAnswer(key: string, value: string): void {
@@ -266,10 +278,11 @@ export default function PlayListeningPage() {
                   
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={startActivity} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
-                  <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
+                <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || submitting} onClick={() => void startActivity()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                  <Play size={18} aria-hidden="true" />{t("play.start")}
                 </button>
-                {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
+                {submitError && <p role="alert" className="mt-3 text-sm text-red-700">{submitError}</p>}
+                {submitting && <p role="status" className="mt-3 text-sm text-muted">{t("play.correcting")}</p>}
               </section>
             )}
 
@@ -319,7 +332,7 @@ export default function PlayListeningPage() {
                 ) : (
                   <>
                     <div>
-                      <ConfettiCelebration active={isStudent && result !== null && result.attempt.totalBlanks > 0 && result.attempt.correctBlanks === result.attempt.totalBlanks} />
+                      <ConfettiCelebration active={result !== null && result.attempt.totalBlanks > 0 && result.attempt.correctBlanks === result.attempt.totalBlanks} />
                       <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t("play.result")}</p>
                       {result ? (
                         <>
@@ -329,7 +342,7 @@ export default function PlayListeningPage() {
                           <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-100 px-4 py-3 text-sm font-semibold text-dark"><Trophy size={18} aria-hidden="true" />{result.isInRanking ? t("play.rankingSuccess") : t("play.rankingRecorded")}</p>
                         </>
                       ) : (
-                        <p className="mt-2 text-sm text-muted">{previewNotice || t("play.previewFinished")}.</p>
+                        <p className="mt-2 text-sm text-muted">{t("play.result")}.</p>
                       )}
                     </div>
 
@@ -357,7 +370,7 @@ export default function PlayListeningPage() {
                       </>
                     )}
                     <div className="flex flex-col gap-3 sm:flex-row">
-                      <button type="button" onClick={startActivity} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}>{t("play.retry")}</button>
+                      <button type="button" onClick={() => void startActivity()} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}>{t("play.retry")}</button>
                     </div>
                   </>
                 )}
