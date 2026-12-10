@@ -1,3 +1,4 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import Image from "next/image";
 import { useTranslation } from "@/hooks/useTranslation";
 import Link from "next/link";
@@ -200,9 +201,7 @@ export default function MultipleChoicePlayPage() {
       try {
         const loaded = user
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await (
-              await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "multiple_choice")
           throw new Error(t("activities.play.multipleChoice.typeError"));
