@@ -22,6 +22,10 @@ export interface RankedActivitySessionStart {
   expiresAt: string;
   versionNumber: number;
   totalItems: number;
+  executionItems?: {
+    sources: Array<{ key: string; id: string }>;
+    targets: Array<{ key: string; id: string }>;
+  };
 }
 
 export interface RankedActivityCorrection {
