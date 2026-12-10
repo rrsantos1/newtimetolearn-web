@@ -174,7 +174,7 @@ export default function ActivityAttemptsPage() {
                       <td className="px-5 py-4">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
                           <Trophy size={14} aria-hidden="true" />
-                          {attempt.score}/100
+                          {attempt.score}/1000
                         </span>
                       </td>
                       <td className="px-5 py-4 text-dark">
