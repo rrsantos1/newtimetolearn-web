@@ -35,13 +35,28 @@ const activityTypeKeys: Record<ActivityType, TranslationKey> = {
   mole_hit: "activities.type.moleHit",
 };
 
+const supportedActivityTypes: readonly ActivityType[] = [
+  "listening",
+  "quiz",
+  "word_search",
+  "crossword",
+  "multiple_choice",
+  "sentence_order",
+  "roulette",
+  "hangman",
+  "memory",
+  "word_matching",
+  "sentence_completion",
+  "mole_hit",
+];
+
 function getActivityName(activity: ListedActivity): string {
   return activity.publishedVersion?.name ?? activity.latestVersion?.name ?? "Atividade";
 }
 
 function getPlayHref(activity: ListedActivity): string {
   const slug = encodeURIComponent(activity.slug);
-  const routes: Record<string, string> = {
+  const routes: Partial<Record<ActivityType, string>> = {
     quiz: "quiz",
     crossword: "crossword",
     memory: "memory",
@@ -55,7 +70,8 @@ function getPlayHref(activity: ListedActivity): string {
     hangman: "hangman",
     roulette: "roulette",
   };
-  return `/activities/${routes[activity.type] ?? "word-search"}/${slug}/play`;
+  const route = routes[activity.type];
+  return route ? `/activities/${route}/${slug}/play` : "/activities";
 }
 
 export default function PublicActivitiesPage() {
@@ -141,7 +157,7 @@ export default function PublicActivitiesPage() {
               className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="">{t("activities.public.allTypes")}</option>
-              {Object.entries(activityTypeKeys).map(([value, key]) => (
+              {Object.entries(activityTypeKeys).filter(([value]) => supportedActivityTypes.includes(value as ActivityType)).map(([value, key]) => (
                 <option key={value} value={value}>{t(key)}</option>
               ))}
             </select>
@@ -186,8 +202,8 @@ export default function PublicActivitiesPage() {
           <p role="alert" className="mt-10 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
         ) : result?.items.length ? (
           <>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {result.items.map((activity, index) => (
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {result.items.filter((activity) => supportedActivityTypes.includes(activity.type)).map((activity, index) => (
                 <article key={activity.slug} className="flex flex-col rounded-2xl border border-border bg-white p-5 shadow-sm">
                   <ActivityCoverImage type={activity.type} coverImageUrl={activity.coverImageUrl} altText={activity.coverAltText ?? getActivityName(activity)} loading={index === 0 ? "eager" : "lazy"} />
                   <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{t(activityTypeKeys[activity.type])}</p>
