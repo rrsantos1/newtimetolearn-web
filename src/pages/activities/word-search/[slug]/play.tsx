@@ -174,9 +174,7 @@ export default function PlayWordSearchPage() {
       }
 
       try {
-        const result = user
-          ? await getWordSearchActivityService.execute(slug)
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableWordSearchActivity>(slug);
+        const result = await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableWordSearchActivity>(slug);
         if (cancelled) return;
         if (result.type !== "word_search") {
           setError(t("activities.play.wordSearch.typeError"));
