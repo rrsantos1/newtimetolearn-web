@@ -187,17 +187,11 @@ export default function WordMatchingPlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = user
-          ? (
-              await api.get<ActivityResponse>(
-                `/activities/${encodeURIComponent(slug)}`,
-              )
-            ).data.data
-          : await (
-              await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<
-              ActivityResponse["data"]
-            >(slug);
+        const loaded = await (
+          await import("@/modules/activities/services/getPublicActivityExecutionService")
+        ).getPublicActivityExecutionService.execute<
+          ActivityResponse["data"]
+        >(slug);
         if (!active) return;
         if (loaded.type !== "word_matching")
           throw new Error(t("activities.play.wordMatching.typeError"));
