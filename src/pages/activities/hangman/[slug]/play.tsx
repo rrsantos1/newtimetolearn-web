@@ -1,3 +1,5 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
+import api from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -111,8 +113,8 @@ export default function HangmanPlayPage() {
     void (async () => {
       try {
         const loaded = user
-          ? (await (await import("@/lib/api")).default.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          ? (api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!alive) return;
         if (loaded.type !== "hangman") throw new Error(t("activities.play.hangman.typeError"));
         setActivity(loaded);
