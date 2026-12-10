@@ -41,6 +41,26 @@ export const marketplaceService = {
     }
     throw new Error("MARKETPLACE_PREVIEW_PDF_REQUIRED");
   },
+  async previewJob(jobId: string) {
+    const response = await api.get<{
+      success: true;
+      data: {
+        id: string;
+        status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+        productId: string | null;
+        errorCode: string | null;
+      };
+    }>(`/marketplace/me/preview-jobs/${encodeURIComponent(jobId)}`);
+    return response.data.data;
+  },
+  async waitForPreviewJob(jobId: string) {
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      const job = await this.previewJob(jobId);
+      if (job.status === "COMPLETED" || job.status === "FAILED") return job;
+      await new Promise<void>(resolve => window.setTimeout(resolve, 3000));
+    }
+    return this.previewJob(jobId);
+  },
   async myProducts() {
     const response = await api.get<{ success: true; data: Array<MarketplaceProduct & { status: "PENDING_REVIEW" | "PUBLISHED" | "REJECTED"; created_at: string }> }>("/marketplace/me/products");
     return response.data.data;
