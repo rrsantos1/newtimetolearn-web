@@ -28,7 +28,7 @@ export function AnonymousParticipantField({
         maxLength={120}
         value={value}
         onChange={handleChange}
-        placeholder="{t("activities.participantNamePlaceholder")}"
+        placeholder={t("activities.participantNamePlaceholder")}
         className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       />
       <p className="mt-1 text-xs text-muted">{t("activities.participantNameHelp")}</p>
