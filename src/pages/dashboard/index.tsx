@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { BookOpen, GraduationCap, UserRound, Users } from "lucide-react";
+import { BookOpen, GraduationCap, NotebookPen, UserRound, Users } from "lucide-react";
 import { AuthenticatedLayout } from "@/components/layout/AuthenticatedLayout";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import Link from "next/link";
@@ -85,51 +85,67 @@ export default function DashboardPage() {
             <>
               <Link
                 href="/teacher/activities"
-                className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:p-6"
               >
                 <BookOpen size={23} className="text-primary" aria-hidden="true" />
-                <h3 className="mt-4 font-semibold text-dark">{t("dashboard.activities")}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">
+                <h3 className="mt-4 font-semibold text-dark lg:text-lg">{t("dashboard.activities")}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted lg:text-base">
                   {t("dashboard.createOrganize")}
                 </p>
-                <span className="mt-4 inline-block text-xs font-semibold text-accent">
+                <span className="mt-4 inline-block text-xs font-semibold text-accent lg:text-sm">
                   {t("dashboard.manageActivities")}
                 </span>
               </Link>
 
               <Link
                 href="/teacher/students"
-                className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:p-6"
               >
                 <Users size={23} className="text-accent" aria-hidden="true" />
-                <h3 className="mt-4 font-semibold text-dark">{t("dashboard.students")}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">
+                <h3 className="mt-4 font-semibold text-dark lg:text-lg">{t("dashboard.students")}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted lg:text-base">
                   {t("dashboard.studentDescription")}
                 </p>
-                <span className="mt-4 inline-block text-xs font-semibold text-accent">
+                <span className="mt-4 inline-block text-xs font-semibold text-accent lg:text-sm">
                   {t("dashboard.accessStudents")}
                 </span>
               </Link>
             </>
           ) : user.roles.includes("STUDENT") ? (
-            <Link
-              href="/student/activities"
-              className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              <BookOpen size={23} className="text-primary" aria-hidden="true" />
-              <h3 className="mt-4 font-semibold text-dark">Atividades</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                {t("dashboard.activityStudentDescription")}
-              </p>
-              <span className="mt-4 inline-block text-xs font-semibold text-accent">
-                {t("dashboard.exploreActivities")}
-              </span>
-            </Link>
+            <>
+              <Link
+                href="/student/activities"
+                className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:p-6"
+              >
+                <BookOpen size={23} className="text-primary" aria-hidden="true" />
+                <h3 className="mt-4 font-semibold text-dark lg:text-lg">Atividades</h3>
+                <p className="mt-2 text-sm leading-6 text-muted lg:text-base">
+                  {t("dashboard.activityStudentDescription")}
+                </p>
+                <span className="mt-4 inline-block text-xs font-semibold text-accent lg:text-sm">
+                  {t("dashboard.exploreActivities")}
+                </span>
+              </Link>
+
+              <Link
+                href="/student/notebook"
+                className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:p-6"
+              >
+                <NotebookPen size={23} className="text-accent" aria-hidden="true" />
+                <h3 className="mt-4 font-semibold text-dark lg:text-lg">{t("dashboard.studentNotebook")}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted lg:text-base">
+                  {t("dashboard.studentNotebookDescription")}
+                </p>
+                <span className="mt-4 inline-block text-xs font-semibold text-accent lg:text-sm">
+                  {t("dashboard.openStudentNotebook")}
+                </span>
+              </Link>
+            </>
           ) : (
             <article className="rounded-2xl border border-border bg-surface p-5">
               <BookOpen size={23} className="text-primary" aria-hidden="true" />
-              <h3 className="mt-4 font-semibold text-dark">{t("dashboard.myStudies")}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">
+              <h3 className="mt-4 font-semibold text-dark lg:text-lg">{t("dashboard.myStudies")}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted lg:text-base">
                 {t("dashboard.studiesDescription")}
               </p>
               <span className="mt-4 inline-block text-xs font-medium text-muted">
@@ -140,14 +156,14 @@ export default function DashboardPage() {
 
           <Link
             href="/profile"
-            className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="block rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:p-6"
           >
             <UserRound size={23} className="text-accent" aria-hidden="true" />
-            <h3 className="mt-4 font-semibold text-dark">{t("dashboard.myAccount")}</h3>
-            <p className="mt-2 text-sm leading-6 text-muted">
+            <h3 className="mt-4 font-semibold text-dark lg:text-lg">{t("dashboard.myAccount")}</h3>
+            <p className="mt-2 text-sm leading-6 text-muted lg:text-base">
               {t("dashboard.accountDescription")}
             </p>
-            <span className="mt-4 inline-block text-xs font-semibold text-accent">
+            <span className="mt-4 inline-block text-xs font-semibold text-accent lg:text-sm">
               {t("dashboard.accessProfile")}
             </span>
           </Link>
