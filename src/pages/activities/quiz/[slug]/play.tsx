@@ -142,7 +142,7 @@ export default function PlayQuizPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableQuizActivity | null>(null);
@@ -206,7 +206,7 @@ export default function PlayQuizPage() {
         }
         setActivity(result);
         setQuestions(shuffleQuiz(parsedQuestions));
-        if (isStudent) void loadRanking(result.slug);
+        if (canParticipateInRanking) void loadRanking(result.slug);
       } catch (loadError: unknown) {
         if (!cancelled) setError(getErrorMessage(loadError));
       } finally {
@@ -221,7 +221,7 @@ export default function PlayQuizPage() {
     if (!activity || phase !== "playing" || submitting) return;
     setPhase("finished");
     setSubmitError("");
-    if (!isStudent) return;
+    if (!canParticipateInRanking) return;
     setSubmitting(true);
     try {
       const submittedAnswers = questions.flatMap((question) => {
@@ -245,7 +245,7 @@ export default function PlayQuizPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, isStudent, phase, questions, submitting, t]);
+  }, [activity, canParticipateInRanking, phase, questions, submitting, t]);
 
   async function retrySubmission(): Promise<void> {
     if (!activity || submitting) return;
@@ -317,7 +317,7 @@ export default function PlayQuizPage() {
           ) : activity ? (
             <>
               {phase === "setup" && (
-                <div className={isStudent ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]" : ""}>
+                <div className={canParticipateInRanking ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]" : ""}>
                 <section className="rounded-2xl border border-sky-200 bg-sky-50/50 p-6 shadow-sm sm:p-8">
                   <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} aria-hidden="true" /></div>
                   <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.quiz.chooseMode")}</h2>
@@ -341,11 +341,11 @@ export default function PlayQuizPage() {
                   </div>
                   {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                   <button type="button" disabled={!participant.isNameValid} onClick={startQuiz} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
-                    <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
+                    <Play size={18} aria-hidden="true" />{canParticipateInRanking ? t("play.start") : t("play.test")}
                   </button>
-                  {!isStudent && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
+                  {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
                 </section>
-                {isStudent && (
+                {canParticipateInRanking && (
                   <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
                     <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>
                     <p className="mt-1 text-sm text-muted">{t("activities.play.rankingHint")}</p>
@@ -441,16 +441,16 @@ export default function PlayQuizPage() {
                     <>
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                          <ConfettiCelebration active={isStudent && attemptResult !== null && questions.length > 0 && correctCount === questions.length} />
+                          <ConfettiCelebration active={canParticipateInRanking && attemptResult !== null && questions.length > 0 && correctCount === questions.length} />
                       <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t("play.result")}</p>
-                          <p className="mt-1 text-3xl font-bold text-dark">{isStudent && attemptResult ? attemptResult.attempt.score : localScore}<span className="text-lg text-muted">/100 {t("activities.play.points")}</span></p>
+                          <p className="mt-1 text-3xl font-bold text-dark">{canParticipateInRanking && attemptResult ? attemptResult.attempt.score : localScore}<span className="text-lg text-muted">/100 {t("activities.play.points")}</span></p>
                           <p className="mt-2 text-sm text-muted">{t("activities.play.correctAnswers")}: {correctCount} de {questions.length}</p>
                           
                           
                         </div>
-                        {isStudent && attemptResult && <p className={`inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${attemptResult.isInRanking ? "bg-emerald-50 text-emerald-800" : "bg-background text-muted"}`}><Trophy size={18} aria-hidden="true" />{attemptResult.isInRanking ? t("activities.play.congratsTop5") : t("activities.play.resultNotTop5")}</p>}
+                        {canParticipateInRanking && attemptResult && <p className={`inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${attemptResult.isInRanking ? "bg-emerald-50 text-emerald-800" : "bg-background text-muted"}`}><Trophy size={18} aria-hidden="true" />{attemptResult.isInRanking ? t("activities.play.congratsTop5") : t("activities.play.resultNotTop5")}</p>}
                       </div>
-                      {isStudent && attemptResult && (
+                      {canParticipateInRanking && attemptResult && (
                         <div className="mt-7">
                           <div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingUpdated")} — Top 5</h2></div>
                           <RankingList ranking={ranking} />
@@ -481,7 +481,7 @@ export default function PlayQuizPage() {
                       </div>
                       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                         <button type="button" onClick={() => setPhase("setup")} className="min-h-11 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-dark hover:bg-background">{t("play.backMode")}</button>
-                        <button type="button" onClick={startQuiz} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} className="mr-2 inline" aria-hidden="true" />{isStudent ? t("play.retry") : t("play.tryAgain")}</button>
+                        <button type="button" onClick={startQuiz} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} className="mr-2 inline" aria-hidden="true" />{canParticipateInRanking ? t("play.retry") : t("play.tryAgain")}</button>
                       </div>
                     </>
                   )}
