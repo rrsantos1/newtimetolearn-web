@@ -7,6 +7,8 @@ import axios from "axios";
 import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { submitMemoryAttemptService, type MemoryAttemptResult } from "@/modules/activities/services/submitMemoryAttemptService";
 import { getMemoryRankingService, type MemoryRankingEntry } from "@/modules/activities/services/getMemoryRankingService";
 import type { MemoryItemValue } from "@/modules/activities/schemas/createMemorySchema";
@@ -89,7 +91,8 @@ export default function MemoryGamePage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const participant = useActivityParticipant(user?.name);
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -148,7 +151,7 @@ export default function MemoryGamePage() {
         if (!active) return;
         if (loaded.type !== "memory") throw new Error(t("activities.play.memory.typeError"));
         setActivity(loaded);
-        if (user?.roles.includes("STUDENT")) void loadRanking(loaded.slug);
+        if (isStudent) void loadRanking(loaded.slug);
       } catch (error: unknown) {
         if (active) setLoadError(error instanceof Error && error.message === t("activities.play.memory.typeError") ? error.message : getErrorMessage(error, t("activities.play.memory.loadError")));
       } finally {
@@ -239,7 +242,8 @@ export default function MemoryGamePage() {
                   <div><p className="text-sm text-muted">{t("activities.play.memory.pairCount")}</p><p className="mt-1 font-semibold text-dark">{activity.version.content.pairs.length}</p></div>
                   
                 </div>
-                <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                   <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
                 </button>
                 {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.teacherTestNotice")}</p>}
