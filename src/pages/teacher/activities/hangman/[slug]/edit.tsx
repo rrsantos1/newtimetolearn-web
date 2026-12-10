@@ -1,3 +1,4 @@
+import api from "@/lib/api";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default function EditHangmanPage() {
     async function load(): Promise<void> {
       if (!slug) { setError("Não foi possível identificar a atividade."); setLoading(false); return; }
       try {
-        const api = (await import("@/lib/api")).default;
+
         const response = await api.get<{ success: true; data: EditableHangmanActivity }>(`/activities/${encodeURIComponent(slug)}`);
         if (!active) return;
         const loaded = response.data.data;
@@ -76,7 +77,7 @@ export default function EditHangmanPage() {
     setSubmitError("");
     setNotice("");
     try {
-      const api = (await import("@/lib/api")).default;
+
       const response = await api.patch<{ success: true; data: { version: { status: string } } }>(`/activities/${encodeURIComponent(activity.slug)}/hangman`, {
         name: values.name.trim(),
         description: values.description.trim() || null,
