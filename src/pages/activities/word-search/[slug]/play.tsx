@@ -8,7 +8,7 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { WordSearchGame } from "@/modules/activities/components/WordSearchGame";
-import { getWordSearchActivityService } from "@/modules/activities/services/wordSearch/getWordSearchActivityService";
+
 import { getWordSearchRankingService, type WordSearchRankingEntry } from "@/modules/activities/services/wordSearch/getWordSearchRankingService";
 import type { EditableWordSearchActivity } from "@/modules/activities/types/activities.types";
 import { submitWordSearchAttemptService, type WordSearchAttemptResult } from "@/modules/activities/services/wordSearch/submitWordSearchAttemptService";
