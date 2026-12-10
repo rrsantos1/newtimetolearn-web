@@ -162,7 +162,8 @@ export default function MultipleChoicePlayPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedId, setSelectedId] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [attemptToken, setAttemptToken] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
+  const [starting, setStarting] = useState(false);
   const [result, setResult] = useState<DragDropAttemptResult | null>(null);
   const [ranking, setRanking] = useState<DragDropRankingEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -257,7 +258,8 @@ export default function MultipleChoicePlayPage() {
           activity.slug,
           "multiple-choice",
           payload,
-          attemptToken,
+          sessionToken,
+          participant.payload(),
         );
         setResult(submitted);
         setRanking(submitted.ranking);
@@ -280,17 +282,28 @@ export default function MultipleChoicePlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, attemptToken, canParticipateInRanking, phase, submitting, t],
+    [activity, canParticipateInRanking, participant.payload, phase, sessionToken, submitting, t],
   );
 
-  function start(): void {
-    setAnswers({});
-    setSelectedId("");
-    setCurrentIndex(0);
-    setResult(null);
+  async function start(): Promise<void> {
+    if (!activity || starting) return;
+    setStarting(true);
     setSubmitError("");
-    setAttemptToken(globalThis.crypto.randomUUID());
-    setPhase("playing");
+    try {
+      const token = canParticipateInRanking
+        ? await dragDropActivityService.start(activity.slug, "multiple-choice", participant.payload())
+        : "";
+      setSessionToken(token);
+      setAnswers({});
+      setSelectedId("");
+      setCurrentIndex(0);
+      setResult(null);
+      setPhase("playing");
+    } catch (startFailure: unknown) {
+      setSubmitError(message(startFailure, t("activities.play.multipleChoice.submitError")));
+    } finally {
+      setStarting(false);
+    }
   }
 
   function confirmAnswer(): void {
@@ -372,8 +385,8 @@ export default function MultipleChoicePlayPage() {
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 <button
-                  type="button" disabled={!participant.isNameValid}
-                  onClick={start}
+                  type="button" disabled={!participant.isNameValid || starting}
+                  onClick={() => void start()}
                   className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   style={{ color: "var(--primary-foreground)" }}
                 >
