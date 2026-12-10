@@ -16,7 +16,7 @@ export interface QuizAttemptResult {
     createdAt: string;
   }>;
   isInRanking: boolean;
-  correctAnswers: Array<{ questionId: string; optionId: string }>;
+  correctAnswers: Array<{ questionId: string; optionId: string; explanation: string }>;
 }
 
 interface SubmitQuizAttemptResponse {
