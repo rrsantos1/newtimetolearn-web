@@ -55,6 +55,31 @@ api.interceptors.request.use((config) => {
     const token = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
     if (token) {
       config.headers.set("Authorization", `Bearer ${token}`);
+    } else if (
+      config.method?.toLowerCase() === "post" &&
+      /(?:^|\/)attempts(?:[?#]|$)/i.test(config.url ?? "")
+    ) {
+      try {
+        const storedValue = window.localStorage.getItem("timetolearn:anonymous-activity-participant");
+        const stored = storedValue
+          ? JSON.parse(storedValue) as { participantId?: string; studentName?: string }
+          : null;
+        if (
+          stored?.participantId &&
+          stored.studentName?.trim() &&
+          typeof config.data === "object" &&
+          config.data !== null &&
+          !Array.isArray(config.data)
+        ) {
+          config.data = {
+            ...(config.data as Record<string, unknown>),
+            participantId: stored.participantId,
+            studentName: stored.studentName,
+          };
+        }
+      } catch {
+        // The API returns a validation message if anonymous participant data is unavailable.
+      }
     }
   }
   return config;
