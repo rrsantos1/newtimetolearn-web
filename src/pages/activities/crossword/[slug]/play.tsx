@@ -10,7 +10,7 @@ import { useActivityParticipant } from "@/modules/activities/hooks/useActivityPa
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { CrosswordGame, type CrosswordClue } from "@/modules/activities/components/CrosswordGame";
 import { submitCrosswordAttemptService, type CrosswordAttemptResult, type CrosswordAnswerInput } from "@/modules/activities/services/crossword/crosswordGameSessionService";
-import { getCrosswordService } from "@/modules/activities/services/crossword/getCrosswordService";
+
 import { getCrosswordRankingService, type CrosswordRankingEntry } from "@/modules/activities/services/crossword/getCrosswordRankingService";
 
 import type { EditableCrosswordActivity } from "@/modules/activities/types/crossword.types";
