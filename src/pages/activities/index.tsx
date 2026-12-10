@@ -9,7 +9,7 @@ import { activitiesFaq, activitiesFaqEn } from "@/modules/faq/data/faqContent";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
 import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import { listPublicActivitiesService } from "@/modules/activities/services/listPublicActivitiesService";
-import type { ActivityListData, ActivityType, ListedActivity } from "@/modules/activities/types/activityList.types";
+import type { ActivityDifficulty, ActivityListData, ActivityType, ListedActivity } from "@/modules/activities/types/activityList.types";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/lib/i18n/translations";
 
@@ -62,6 +62,10 @@ export default function PublicActivitiesPage() {
   const { t, locale } = useTranslation();
   const [result, setResult] = useState<ActivityListData | null>(null);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [selectedType, setSelectedType] = useState<ActivityType | "">("");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<ActivityDifficulty | "">("");
+  const [filters, setFilters] = useState<{ search?: string; type?: ActivityType; difficulty?: ActivityDifficulty }>({});
   const [loadedPage, setLoadedPage] = useState<number | null>(null);
   const [errorState, setErrorState] = useState<{ page: number; message: string } | null>(null);
   const loading = loadedPage !== page;
@@ -69,7 +73,7 @@ export default function PublicActivitiesPage() {
 
   useEffect(() => {
     let active = true;
-    listPublicActivitiesService.execute({ page, limit: PAGE_SIZE })
+    listPublicActivitiesService.execute({ page, limit: PAGE_SIZE, ...filters })
       .then((data) => {
         if (!active) return;
         setResult(data);
@@ -82,7 +86,7 @@ export default function PublicActivitiesPage() {
         setLoadedPage(page);
       });
     return () => { active = false; };
-  }, [page, t]);
+  }, [page, filters, t]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -102,6 +106,79 @@ export default function PublicActivitiesPage() {
             <ArrowLeft size={16} aria-hidden="true" /> {t("activities.public.backHome")}
           </Link>
         </div>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setPage(1);
+            setFilters({
+              search: search.trim() || undefined,
+              type: selectedType || undefined,
+              difficulty: selectedDifficulty || undefined,
+            });
+          }}
+          className="mx-auto mt-8 grid max-w-5xl gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3"
+          aria-label={t("activities.public.filtersTitle")}
+        >
+          <div className="sm:col-span-2">
+            <label htmlFor="public-activity-search" className="mb-1.5 block text-sm font-semibold text-dark">{t("activities.public.searchLabel")}</label>
+            <input
+              id="public-activity-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("activities.public.searchPlaceholder")}
+              maxLength={120}
+              className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            />
+          </div>
+          <div>
+            <label htmlFor="public-activity-type" className="mb-1.5 block text-sm font-semibold text-dark">{t("activities.public.typeLabel")}</label>
+            <select
+              id="public-activity-type"
+              value={selectedType}
+              onChange={(event) => setSelectedType(event.target.value as ActivityType | "")}
+              className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <option value="">{t("activities.public.allTypes")}</option>
+              {Object.entries(activityTypeKeys).map(([value, key]) => (
+                <option key={value} value={value}>{t(key)}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="public-activity-difficulty" className="mb-1.5 block text-sm font-semibold text-dark">{t("activities.public.difficultyLabel")}</label>
+            <select
+              id="public-activity-difficulty"
+              value={selectedDifficulty}
+              onChange={(event) => setSelectedDifficulty(event.target.value as ActivityDifficulty | "")}
+              className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <option value="">{t("activities.public.allDifficulties")}</option>
+              <option value="EASY">{t("activities.difficulty.easy")}</option>
+              <option value="MEDIUM">{t("activities.difficulty.medium")}</option>
+              <option value="HARD">{t("activities.difficulty.hard")}</option>
+            </select>
+          </div>
+          <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
+            <button type="submit" className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+              {t("activities.public.applyFilters")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setSelectedType("");
+                setSelectedDifficulty("");
+                setFilters({});
+                setPage(1);
+              }}
+              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-5 text-sm font-semibold text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              {t("activities.public.clearFilters")}
+            </button>
+          </div>
+        </form>
 
         {loading ? (
           <p role="status" className="mt-10 text-sm text-muted">{t("activities.public.loading")}</p>
