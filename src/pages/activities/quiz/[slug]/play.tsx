@@ -460,7 +460,7 @@ export default function PlayQuizPage() {
                         <div>
                           <ConfettiCelebration active={canParticipateInRanking && attemptResult !== null && questions.length > 0 && correctCount === questions.length} />
                       <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t("play.result")}</p>
-                          <p className="mt-1 text-3xl font-bold text-dark">{canParticipateInRanking && attemptResult ? attemptResult.attempt.score : localScore}<span className="text-lg text-muted">/100 {t("activities.play.points")}</span></p>
+                          <p className="mt-1 text-3xl font-bold text-dark">{canParticipateInRanking && attemptResult ? attemptResult.attempt.score : localScore}<span className="text-lg text-muted">/1000 {t("activities.play.points")}</span></p>
                           <p className="mt-2 text-sm text-muted">{t("activities.play.correctAnswers")}: {correctCount} de {questions.length}</p>
                           
                           
