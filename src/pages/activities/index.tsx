@@ -7,6 +7,7 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { FaqSection } from "@/modules/faq/components/FaqSection";
 import { activitiesFaq, activitiesFaqEn } from "@/modules/faq/data/faqContent";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
+import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import { listPublicActivitiesService } from "@/modules/activities/services/listPublicActivitiesService";
 import type { ActivityListData, ActivityType, ListedActivity } from "@/modules/activities/types/activityList.types";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -118,6 +119,9 @@ export default function PublicActivitiesPage() {
                   <Link href={getPlayHref(activity)} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-4 text-sm font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                     <Gamepad2 size={16} aria-hidden="true" /> {t("activities.public.tryActivity")}
                   </Link>
+                  <div className="mt-2">
+                    <ActivityShareButton slug={activity.slug} type={activity.type} />
+                  </div>
                 </article>
               ))}
             </div>
