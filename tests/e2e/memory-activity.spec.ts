@@ -94,7 +94,7 @@ test.describe("public memory activity", () => {
           data: {
             attempt: {
               id: "attempt-e2e",
-              score: 100,
+              score: 1000,
               accuracyPoints: 100,
               totalPairs: 1,
               matchedPairs: 1,
