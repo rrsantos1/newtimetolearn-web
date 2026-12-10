@@ -372,6 +372,7 @@ export default function WordMatchingPlayPage() {
                   </div>
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
                 <button
                   type="button" disabled={!participant.isNameValid || starting}
                   onClick={() => void start()}
