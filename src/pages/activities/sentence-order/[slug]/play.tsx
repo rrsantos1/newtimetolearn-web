@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import api from "@/lib/api";
 import Link from "next/link";
 import axios from "axios";
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Play, Trophy } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
@@ -69,6 +69,9 @@ export default function SentenceOrderPlayPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
+  const [ranking, setRanking] = useState<Awaited<ReturnType<typeof dragDropActivityService.getRanking>>>([]);
+  const [rankingLoading, setRankingLoading] = useState(false);
+  const [rankingError, setRankingError] = useState("");
 
   const sentences = useMemo(() => activity?.version.content.sentences ?? [], [activity]);
   const currentSentence = sentences[sentenceIndex];
@@ -95,6 +98,18 @@ export default function SentenceOrderPlayPage() {
     "border-orange-300 bg-orange-50 text-orange-950 hover:bg-orange-100",
   ];
 
+  const loadRanking = useCallback(async (activitySlug: string): Promise<void> => {
+    setRankingLoading(true);
+    setRankingError("");
+    try {
+      setRanking(await dragDropActivityService.getRanking(activitySlug, "sentence-order"));
+    } catch (rankingFailure: unknown) {
+      setRankingError(getError(rankingFailure, t("activities.play.sentenceOrder.loadError")));
+    } finally {
+      setRankingLoading(false);
+    }
+  }, [t]);
+
   useEffect(() => {
     if (!router.isReady || !slug) return;
     let active = true;
@@ -106,6 +121,7 @@ export default function SentenceOrderPlayPage() {
         if (!active) return;
         if (loaded.type !== "sentence_order") throw new Error(t("activities.play.sentenceOrder.typeError"));
         setActivity(loaded);
+        if (canParticipateInRanking) void loadRanking(loaded.slug);
         setAvailableWords(shuffle(loaded.version.content.sentences[0]?.words ?? []));
         setOrderedWords([]);
       } catch (loadError: unknown) {
@@ -113,7 +129,7 @@ export default function SentenceOrderPlayPage() {
       } finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  }, [router.isReady, slug, user, t]);
+  }, [router.isReady, slug, user, t, canParticipateInRanking, loadRanking]);
 
   async function start(): Promise<void> {
     if (!activity || starting) return;
@@ -180,7 +196,7 @@ export default function SentenceOrderPlayPage() {
     {loading ? <p role="status" className="rounded-xl bg-surface p-6 text-sm text-muted">{t("activities.play.sentenceOrder.loading")}</p>
     : error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
     : activity ? <div className="mx-auto w-full max-w-screen-2xl space-y-6 px-1 sm:px-2">
-      {phase === "ready" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+      {phase === "ready" && <div className="grid grid-cols-1 gap-5"><section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} /></div>
         <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.sentenceOrder.readyTitle")}</h2>
         <p className="mt-2 text-base leading-7 text-muted">{t("activities.play.sentenceOrder.instructions")}</p>
@@ -188,7 +204,16 @@ export default function SentenceOrderPlayPage() {
         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
                 <button type="button" disabled={!participant.isNameValid || starting} onClick={() => void start()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{t("play.start")}</button>
+      </section>
+      {canParticipateInRanking && <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
+        <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-xl font-bold text-dark">{t("play.rankingRecord")}</h2></div>
+        <p className="mt-1 text-base text-muted">{t("activities.play.rankingHint")}</p>
+        {rankingLoading ? <div role="status" className="mt-5 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />{t("play.loadingRanking")}</div>
+        : rankingError ? <div><p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p><button type="button" onClick={() => void loadRanking(activity.slug)} className="mt-3 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-dark hover:bg-background">{t("play.retry")}</button></div>
+        : ranking.length === 0 ? <p className="mt-3 text-sm text-muted">{t("play.noRanking")}</p>
+        : <ol className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border">{ranking.map((entry) => <li key={`${entry.position}-${entry.createdAt}`} className="flex items-center justify-between gap-3 px-4 py-3"><div className="flex min-w-0 items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-dark">{entry.position}</span><p className="truncate text-sm font-semibold text-dark">{entry.studentName}</p></div><span className="shrink-0 font-bold text-dark">{entry.score} pts</span></li>)}</ol>}
       </section>}
+      </div>}
       {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>
         <h2 className="mt-7 text-xl font-bold text-sky-950 sm:text-2xl">{t("activities.play.sentenceOrder.shuffledWords")}</h2>
