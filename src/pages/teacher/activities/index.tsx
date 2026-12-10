@@ -22,6 +22,7 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { deleteActivityService } from "@/modules/activities/services/deleteActivityService";
 import { listActivitiesService } from "@/modules/activities/services/listActivitiesService";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
+import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
 import { favoriteActivityService } from "@/modules/activities/services/favoriteActivityService";
 import { activityTypeTranslationKeys } from "@/modules/activities/types/activityCatalog";
@@ -733,6 +734,10 @@ export default function TeacherActivitiesPage() {
                         >
                           <Gamepad2 size={16} aria-hidden="true" />
                         </Link>
+                      )}
+
+                      {activity.publishedVersion && (
+                        <ActivityShareButton slug={activity.slug} type={activity.type} compact />
                       )}
 
                       {activity.latestVersion?.status === "DRAFT" &&
