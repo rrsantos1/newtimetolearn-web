@@ -511,7 +511,7 @@ export default function WordMatchingPlayPage() {
                           </span>
                           <span className="w-full border-t border-dashed border-border pt-2 text-xs text-muted">
                             {assignedSource ? (
-                              <span className="block rounded-lg bg-background p-2">
+                              <span className="block rounded-lg border border-sky-200 bg-sky-50 p-2">
                                 <span className="mb-1 block font-semibold text-dark">
                                   {t(
                                     "activities.play.wordMatching.assignedItem",
