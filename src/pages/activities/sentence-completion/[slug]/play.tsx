@@ -374,7 +374,7 @@ export default function SentenceCompletionPlayPage() {
                 <h2 className="mt-4 text-xl font-bold text-dark">
                   {t("play.ready")}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-muted">
+                <p className="mt-2 text-base leading-7 text-muted">
                   {t("activities.play.sentenceCompletion.instructions")}
                 </p>
                 <div className="mt-5 grid gap-3 rounded-xl bg-background p-4 sm:grid-cols-2">
