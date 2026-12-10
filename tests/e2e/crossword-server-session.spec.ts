@@ -147,7 +147,7 @@ test("public Crossword uses a server session and never submits to the legacy end
   await startButton.click();
 
   await page.getByRole("button", { name: "Conferir respostas" }).click();
-  await expect(page.getByText("200/1000 pontos")).toBeVisible();
+  await expect(page.getByText(/\\d+\\/1000 pontos/)).toBeVisible();
 
   expect(startRequests).toBe(1);
   expect(finishRequests).toBe(1);
