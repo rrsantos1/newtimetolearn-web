@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+import api from "@/lib/api";
 import Link from "next/link";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -10,7 +11,7 @@ import { PublicActivityLayout } from "@/modules/activities/components/PublicActi
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import api from "@/lib/api";
+
 import {
   dragDropActivityService,
   type DragDropAttemptResult,
@@ -102,7 +103,7 @@ export default function SentenceCompletionPlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
@@ -144,7 +145,7 @@ export default function SentenceCompletionPlayPage() {
 
   const loadRanking = useCallback(
     async (activitySlug: string) => {
-      if (!isStudent) return;
+      if (!canParticipateInRanking) return;
       setRankingLoading(true);
       setRankingError("");
       try {
@@ -160,7 +161,7 @@ export default function SentenceCompletionPlayPage() {
         setRankingLoading(false);
       }
     },
-    [isStudent, t],
+    [canParticipateInRanking, t],
   );
 
   useEffect(() => {
@@ -169,22 +170,16 @@ export default function SentenceCompletionPlayPage() {
     void (async () => {
       try {
         const loaded = user
-          ? (
-              await api.get<ActivityResponse>(
-                `/activities/${encodeURIComponent(slug)}`,
-              )
-            ).data.data
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
           : await (
               await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<
-              ActivityResponse["data"]
-            >(slug);
+            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "sentence_completion")
           throw new Error(t("activities.play.sentenceCompletion.typeError"));
         setActivity(loaded);
         setWords(shuffle(loaded.version.content.words));
-        if (isStudent) void loadRanking(loaded.slug);
+        if (canParticipateInRanking) void loadRanking(loaded.slug);
       } catch (loadError: unknown) {
         if (active)
           setError(
@@ -200,14 +195,14 @@ export default function SentenceCompletionPlayPage() {
     return () => {
       active = false;
     };
-  }, [isStudent, loadRanking, router.isReady, slug, user, t]);
+  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t]);
 
   const finishActivity = useCallback(
     async (finalAnswers: Record<string, string>) => {
       if (phase !== "playing" || !activity || submitting) return;
       setPhase("finished");
       setSubmitError("");
-      if (!isStudent) return;
+      if (!canParticipateInRanking) return;
       setSubmitting(true);
       try {
         const answersToSubmit: DragDropAnswer[] = Object.entries(
@@ -242,7 +237,7 @@ export default function SentenceCompletionPlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, attemptToken, isStudent, phase, submitting, t],
+    [activity, attemptToken, canParticipateInRanking, phase, submitting, t],
   );
 
   function assign(blankId: string, wordId: string): void {
@@ -354,7 +349,7 @@ export default function SentenceCompletionPlayPage() {
           {phase === "ready" && (
             <div
               className={
-                isStudent
+                canParticipateInRanking
                   ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]"
                   : ""
               }
@@ -387,15 +382,15 @@ export default function SentenceCompletionPlayPage() {
                   style={{ color: "var(--primary-foreground)" }}
                 >
                   <Play size={18} aria-hidden="true" />
-                  {isStudent ? t("play.start") : t("play.test")}
+                  {canParticipateInRanking ? t("play.start") : t("play.test")}
                 </button>
-                {!isStudent && (
+                {!canParticipateInRanking && (
                   <p className="mt-3 text-xs text-muted">
                     {t("play.teacherTestNotice")}
                   </p>
                 )}
               </section>
-              {isStudent && (
+              {canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm">
                   <div className="flex items-center gap-2">
                     <Trophy
@@ -515,14 +510,14 @@ export default function SentenceCompletionPlayPage() {
             <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
               <ConfettiCelebration
                 active={
-                  isStudent &&
+                  canParticipateInRanking &&
                   result !== null &&
                   result.attempt.totalItems > 0 &&
                   result.attempt.correctCount === result.attempt.totalItems
                 }
               />
               <h2 className="text-xl font-bold text-dark">
-                {isStudent ? t("play.result") : t("play.previewFinished")}
+                {canParticipateInRanking ? t("play.result") : t("play.previewFinished")}
               </h2>
               {submitting ? (
                 <p
@@ -638,7 +633,7 @@ export default function SentenceCompletionPlayPage() {
                 style={{ color: "var(--primary-foreground)" }}
               >
                 <Play size={17} aria-hidden="true" />
-                {isStudent ? t("play.retry") : t("play.testAgain")}
+                {canParticipateInRanking ? t("play.retry") : t("play.testAgain")}
               </button>
             </section>
           )}

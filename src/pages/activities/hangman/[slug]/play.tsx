@@ -69,7 +69,7 @@ export default function HangmanPlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
@@ -81,8 +81,8 @@ export default function HangmanPlayPage() {
   const [wordIndex, setWordIndex] = useState(0);
   const [usedLetters, setUsedLetters] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
-  const [totalMistakes, setTotalMistakes] = useState(0);
-  const [solvedIds, setSolvedIds] = useState<string[]>([]);
+  const [, setTotalMistakes] = useState(0);
+  const [, setSolvedIds] = useState<string[]>([]);
   const [ranking, setRanking] = useState<HangmanRankingEntry[]>([]);
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
@@ -97,13 +97,13 @@ export default function HangmanPlayPage() {
   const words = activity?.version.content.words ?? [];
   const activeWord = words[wordIndex];
   const loadRanking = useCallback(async (): Promise<void> => {
-    if (!slug || !isStudent) return;
+    if (!slug || !canParticipateInRanking) return;
     setRankingLoading(true);
     setRankingError("");
     try { setRanking(await getHangmanRankingService.execute(slug)); }
     catch (error: unknown) { setRankingError(getErrorMessage(error, t("play.loadingRanking"))); }
     finally { setRankingLoading(false); }
-  }, [isStudent, slug, t]);
+  }, [canParticipateInRanking, slug, t]);
 
   useEffect(() => {
     if (!router.isReady || !slug) return;
@@ -116,12 +116,12 @@ export default function HangmanPlayPage() {
         if (!alive) return;
         if (loaded.type !== "hangman") throw new Error(t("activities.play.hangman.typeError"));
         setActivity(loaded);
-        if (isStudent) void loadRanking();
+        if (canParticipateInRanking) void loadRanking();
       } catch (error: unknown) { if (alive) setLoadError(getErrorMessage(error, t("activities.play.hangman.loadError"))); }
       finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
-  }, [router.isReady, slug, user, loadRanking, t]);
+  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t]);
 
   const finish = useCallback(async (lost: boolean): Promise<void> => {
     if (resultRef.current || !activity) return;
@@ -129,7 +129,7 @@ export default function HangmanPlayPage() {
     setPhase("finished");
     setRevealLost(lost);
     setSubmitError("");
-    if (!isStudent) {
+    if (!canParticipateInRanking) {
       setSubmitError(t("activities.play.hangman.previewNotice"));
       return;
     }
@@ -148,7 +148,7 @@ export default function HangmanPlayPage() {
       resultRef.current = false;
       setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError")));
     } finally { setScoreSaving(false); }
-  }, [activity, isStudent, participant.participantId, sessionToken, t]);
+  }, [activity, canParticipateInRanking, participant.participantId, sessionToken, t]);
 
   async function startGame(): Promise<void> {
     setWordIndex(0);
@@ -162,7 +162,7 @@ export default function HangmanPlayPage() {
     setSubmitError("");
     setRevealLost(false);
     resultRef.current = false;
-    if (isStudent && activity) {
+    if (canParticipateInRanking && activity) {
       setScoreSaving(true);
       try {
         const session = await hangmanGameSessionService.start(activity.slug, participant.payload());
@@ -183,7 +183,7 @@ export default function HangmanPlayPage() {
 
   async function chooseLetter(letter: string): Promise<void> {
     if (phase !== "playing" || usedLetters.includes(letter) || !activeWord) return;
-    if (isStudent) {
+    if (canParticipateInRanking) {
       if (!sessionToken) return;
       try {
         const session = await hangmanGameSessionService.guess(activity?.slug ?? slug, sessionToken, letter, participant.participantId || undefined);
@@ -230,7 +230,7 @@ export default function HangmanPlayPage() {
 
   async function retryWord(): Promise<void> {
     if (phase !== "losing") return;
-    if (isStudent && sessionToken) {
+    if (canParticipateInRanking && sessionToken) {
       try {
         const session = await hangmanGameSessionService.retry(slug, sessionToken, participant.participantId || undefined);
         setUsedLetters(session.usedLetters);
@@ -247,7 +247,7 @@ export default function HangmanPlayPage() {
 
   async function nextWord(): Promise<void> {
     if (phase !== "word-complete") return;
-    if (isStudent && sessionToken) {
+    if (canParticipateInRanking && sessionToken) {
       try {
         const session = await hangmanGameSessionService.advance(slug, sessionToken, participant.participantId || undefined);
         if (session.gameFinished) {
@@ -270,7 +270,7 @@ export default function HangmanPlayPage() {
     setPhase("playing");
   }
 
-  const displayLetters = activeWord ? (isStudent ? maskedLetters.join("") : normalizeAnswer(activeWord.answer ?? activeWord.word)) : "";
+  const displayLetters = activeWord ? (canParticipateInRanking ? maskedLetters.join("") : normalizeAnswer(activeWord.answer ?? activeWord.word)) : "";
   return <PublicActivityLayout immersive
       title={activity?.version.name ?? t("activities.play.hangman.title")}
       description={activity?.version.description ?? t("activities.play.hangman.description")}
@@ -279,23 +279,23 @@ export default function HangmanPlayPage() {
     {loading ? <div role="status" className="rounded-xl bg-surface p-6 text-sm text-muted"><LoaderCircle className="mr-2 inline animate-spin" size={18} />{t("play.loading")}</div>
     : loadError ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{loadError}</p>
     : activity ? <div className="space-y-5">
-      {phase === "ready" && (isStudent || isTeacherOrAdmin) && <div className="grid gap-5 lg:grid-cols-2">
+      {phase === "ready" && (canParticipateInRanking || isTeacherOrAdmin) && <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-indigo-50 p-6 shadow-sm sm:p-8"><h2 className="text-xl font-bold text-dark">{t("play.readyTitleSimple")}</h2><p className="mt-2 text-sm leading-6 text-muted">{t("play.readyDescription")}</p><div className="mt-4 rounded-xl border border-sky-100 bg-white/80 p-4 text-sm text-slate-600">{t("activities.play.hangman.rules", { count: words.length })}</div>{!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>{!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewNotRanked")}</p>}</section>
-        {isStudent && <section className="rounded-2xl border border-amber-200 bg-linear-to-br from-amber-50 to-orange-50 p-6"><div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>{rankingLoading ? <p className="mt-4 text-sm text-muted">{t("play.loadingRanking")}</p> : rankingError ? <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p> : <RankingList ranking={ranking} />}</section>}
+                <button type="button" disabled={!participant.isNameValid} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Play size={18} aria-hidden="true" />{canParticipateInRanking ? t("play.start") : t("play.test")}</button>{!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("play.previewNotRanked")}</p>}</section>
+        {canParticipateInRanking && <section className="rounded-2xl border border-amber-200 bg-linear-to-br from-amber-50 to-orange-50 p-6"><div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>{rankingLoading ? <p className="mt-4 text-sm text-muted">{t("play.loadingRanking")}</p> : rankingError ? <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p> : <RankingList ranking={ranking} />}</section>}
       </div>}
-      {phase === "ready" && !isStudent && !isTeacherOrAdmin && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("play.notAvailable")}</p>}
+      {phase === "ready" && !canParticipateInRanking && !isTeacherOrAdmin && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("play.notAvailable")}</p>}
       {(phase === "playing" || phase === "word-complete" || phase === "losing") && activeWord && <section className="rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-4 shadow-sm sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-semibold text-indigo-800">{t("activities.play.hangman.wordProgress", { current: wordIndex + 1, total: words.length })}</p><p className="rounded-full bg-rose-100 px-3 py-1 text-sm text-rose-700">{t("play.errors")}: <strong className="font-bold">{mistakes}/6</strong></p></div>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(240px,0.75fr)]">
           <div className="flex min-h-90 flex-col items-center justify-center rounded-2xl border border-amber-200 bg-linear-to-b from-amber-50 to-orange-100 p-4 shadow-inner sm:min-h-105 sm:p-6"><GallowsDrawing mistakes={mistakes} /><p className="mt-2 text-center text-xs text-muted">{mistakes > 0 ? t("activities.play.hangman.bodyParts").split("|").slice(0, mistakes).join(" · ") : t("activities.play.hangman.noParts")}</p></div>
           <div className="space-y-4"><div className="rounded-xl border border-violet-200 bg-linear-to-br from-violet-50 to-fuchsia-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-violet-700">{t("activities.play.hangman.clue")}</p><p className="mt-2 text-sm leading-6 text-dark">{activeWord.clue}</p>{activeWord.imageUrl && <div className="relative mt-4 aspect-video overflow-hidden rounded-lg"><Image src={activeWord.imageUrl} alt={activeWord.imageAlt || t("activities.play.hangman.clueImageAlt")} fill sizes="(max-width: 1024px) 100vw, 360px" loading="eager" unoptimized className="object-contain" /></div>}</div>
-            <div className="flex flex-wrap justify-center gap-2">{Array.from({ length: displayLetters.length }, (_, index) => <span key={index} className="flex size-9 items-center justify-center rounded-t-lg border-b-4 border-indigo-500 bg-white/80 text-lg font-bold text-indigo-900 shadow-sm sm:size-11 sm:text-xl">{isStudent ? (displayLetters[index] === "_" ? " " : displayLetters[index]) : (displayLetters[index] === " " || displayLetters[index] === "-" ? displayLetters[index] : usedLetters.includes(displayLetters[index] ?? "") ? displayLetters[index] : " ")}</span>)}</div>
+            <div className="flex flex-wrap justify-center gap-2">{Array.from({ length: displayLetters.length }, (_, index) => <span key={index} className="flex size-9 items-center justify-center rounded-t-lg border-b-4 border-indigo-500 bg-white/80 text-lg font-bold text-indigo-900 shadow-sm sm:size-11 sm:text-xl">{canParticipateInRanking ? (displayLetters[index] === "_" ? " " : displayLetters[index]) : (displayLetters[index] === " " || displayLetters[index] === "-" ? displayLetters[index] : usedLetters.includes(displayLetters[index] ?? "") ? displayLetters[index] : " ")}</span>)}</div>
             {phase === "playing" ? <><p className="text-center text-xs text-muted">{t("play.chooseLetter")}</p><div className="grid grid-cols-7 gap-2 sm:grid-cols-9">{ALPHABET.map((letter) => { const selected = usedLetters.includes(letter); return <button type="button" key={letter} onClick={() => void chooseLetter(letter)} disabled={selected} aria-label={t("activities.play.hangman.letterButton", { letter, status: selected ? t("activities.play.hangman.alreadyUsed") : "" })} className={`min-h-10 rounded-lg border px-1 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${selected ? (displayLetters.includes(letter) ? "border-green-200 bg-green-50 text-green-800 line-through" : "border-red-200 bg-red-50 text-red-700 line-through") : "border-sky-200 bg-white text-sky-900 shadow-sm hover:border-sky-500 hover:bg-sky-100"}`}>{letter}</button>; })}</div></> : phase === "losing" ? <div role="status" aria-live="polite" className="rounded-xl border border-red-200 bg-red-50 p-4 text-center"><p className="font-semibold text-red-800">{t("activities.play.hangman.sixMistakes")}</p><p className="mt-1 text-sm text-red-700">{t("play.tryWordAgain")}</p><div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row"><button type="button" onClick={() => void retryWord()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-white px-5 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><RotateCcw size={17} aria-hidden="true" />{t("play.retry")}</button><button type="button" onClick={() => void finish(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Trophy size={17} aria-hidden="true" />{t("activities.play.hangman.finishAndView")}</button></div></div> : <div className="relative rounded-xl border border-emerald-200 bg-linear-to-br from-emerald-50 to-lime-50 p-4 text-center"><ConfettiCelebration active={phase === "word-complete"} /><p className="font-semibold text-green-800">{t("activities.play.hangman.wordFound")}</p><button type="button" onClick={() => void nextWord()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white"><ArrowRight size={17} aria-hidden="true" />{wordIndex + 1 < words.length ? t("play.nextWord") : t("play.viewResult")}</button></div>}
           </div>
         </div>
       </section>}
-      {phase === "finished" && <section className="relative rounded-2xl border border-violet-200 bg-linear-to-br from-violet-50 via-white to-sky-50 p-5 shadow-sm sm:p-7"><ConfettiCelebration active={isStudent && result !== null && result.attempt.score >= 80} /><h2 className="text-xl font-bold text-dark">{revealLost ? t("play.gameOver") : t("play.activityCompleted")}</h2>{scoreSaving && <p role="status" className="mt-3 text-sm text-muted">{t("activities.play.hangman.savingResult")}</p>}{result ? <><p className="mt-3 text-4xl font-bold text-dark">{result.attempt.score}/100 {t("play.scoreSuffix")}</p><p className="mt-2 text-sm text-muted">{t("activities.play.hangman.resultSummary", { solved: result.attempt.solvedWords, total: result.attempt.totalWords, mistakes: result.attempt.mistakes })}</p><div className="mt-6"><div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h3 className="text-lg font-bold text-dark">{t("play.rankingUpdated")}</h3></div><RankingList ranking={result.ranking} /></div><p className="mt-4 rounded-xl bg-background px-4 py-3 text-sm font-semibold text-muted">{result.isInRanking ? t("activities.play.hangman.topFiveMessage") : t("activities.play.hangman.keepPracticing")}</p></> : <p className="mt-3 text-sm text-muted">{submitError || t("activities.play.hangman.notRegistered")}</p>}{!isStudent && <p className="mt-3 text-sm text-muted">{submitError}</p>}<button type="button" onClick={startGame} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white"><RotateCcw size={17} aria-hidden="true" />{t("play.playAgain")}</button></section>}
+      {phase === "finished" && <section className="relative rounded-2xl border border-violet-200 bg-linear-to-br from-violet-50 via-white to-sky-50 p-5 shadow-sm sm:p-7"><ConfettiCelebration active={canParticipateInRanking && result !== null && result.attempt.score >= 80} /><h2 className="text-xl font-bold text-dark">{revealLost ? t("play.gameOver") : t("play.activityCompleted")}</h2>{scoreSaving && <p role="status" className="mt-3 text-sm text-muted">{t("activities.play.hangman.savingResult")}</p>}{result ? <><p className="mt-3 text-4xl font-bold text-dark">{result.attempt.score}/100 {t("play.scoreSuffix")}</p><p className="mt-2 text-sm text-muted">{t("activities.play.hangman.resultSummary", { solved: result.attempt.solvedWords, total: result.attempt.totalWords, mistakes: result.attempt.mistakes })}</p><div className="mt-6"><div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h3 className="text-lg font-bold text-dark">{t("play.rankingUpdated")}</h3></div><RankingList ranking={result.ranking} /></div><p className="mt-4 rounded-xl bg-background px-4 py-3 text-sm font-semibold text-muted">{result.isInRanking ? t("activities.play.hangman.topFiveMessage") : t("activities.play.hangman.keepPracticing")}</p></> : <p className="mt-3 text-sm text-muted">{submitError || t("activities.play.hangman.notRegistered")}</p>}{!canParticipateInRanking && <p className="mt-3 text-sm text-muted">{submitError}</p>}<button type="button" onClick={startGame} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white"><RotateCcw size={17} aria-hidden="true" />{t("play.playAgain")}</button></section>}
     </div> : null}
   </PublicActivityLayout>;
 }

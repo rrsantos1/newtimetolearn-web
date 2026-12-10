@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import Link from "next/link";
@@ -9,12 +9,14 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { CrosswordGame, type CrosswordClue } from "@/modules/activities/components/CrosswordGame";
-import { getCrosswordService } from "@/modules/activities/services/crossword/getCrosswordService";
+import { submitCrosswordAttemptService, type CrosswordAttemptResult, type CrosswordAnswerInput } from "@/modules/activities/services/crossword/crosswordGameSessionService";
+
 import { getCrosswordRankingService, type CrosswordRankingEntry } from "@/modules/activities/services/crossword/getCrosswordRankingService";
-import { submitCrosswordAttemptService, type CrosswordAttemptResult } from "@/modules/activities/services/crossword/submitCrosswordAttemptService";
+
 import type { EditableCrosswordActivity } from "@/modules/activities/types/crossword.types";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getCrosswordService } from "@/modules/activities/services/crossword/getCrosswordService";
 
 type CrosswordGrid = (string | null)[][];
 type GamePhase = "ready" | "playing" | "finished";
@@ -99,7 +101,7 @@ export default function PlayCrosswordPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableCrosswordActivity | null>(null);
@@ -115,7 +117,10 @@ export default function PlayCrosswordPage() {
   const [attemptResult, setAttemptResult] = useState<CrosswordAttemptResult | null>(null);
   const [submittingAttempt, setSubmittingAttempt] = useState(false);
   const [attemptError, setAttemptError] = useState("");
-  const [pendingAttempt, setPendingAttempt] = useState<{ answers: string[] } | null>(null);
+  const [pendingAttempt, setPendingAttempt] = useState<{ answers: CrosswordAnswerInput[] } | null>(null);
+  const [sessionToken, setSessionToken] = useState("");
+  const [startingGame, setStartingGame] = useState(false);
+  const startingGameRef = useRef(false);
 
   const loadRanking = useCallback(async (slug: string): Promise<void> => {
     setRankingLoading(true);
@@ -129,9 +134,9 @@ export default function PlayCrosswordPage() {
     }
   }, [t]);
 
-  const handleComplete = useCallback(async (answers: string[]): Promise<void> => {
+  const handleComplete = useCallback(async (answers: CrosswordAnswerInput[]): Promise<void> => {
     if (!activity) return;
-    if (!isStudent) {
+    if (!canParticipateInRanking) {
       setPhase("finished");
       return;
     }
@@ -143,7 +148,13 @@ export default function PlayCrosswordPage() {
     setPhase("finished");
 
     try {
-      const result = await submitCrosswordAttemptService.execute(activity.slug, answers);
+      if (!sessionToken) throw new Error(t("activities.play.retrySubmit"));
+      const result = await submitCrosswordAttemptService.finishSession(
+        activity.slug,
+        sessionToken,
+        answers,
+        user ? undefined : participant.participantId,
+      );
       setAttemptResult(result);
       setRanking(result.ranking);
       setPendingAttempt(null);
@@ -152,7 +163,7 @@ export default function PlayCrosswordPage() {
     } finally {
       setSubmittingAttempt(false);
     }
-  }, [activity, attemptResult, isStudent, submittingAttempt, t]);
+  }, [activity, attemptResult, canParticipateInRanking, participant.participantId, sessionToken, submittingAttempt, t, user]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -185,7 +196,7 @@ export default function PlayCrosswordPage() {
         setActivity(result);
         setGrid(rawGrid);
         setClues(rawClues);
-        if (isStudent) void loadRanking(result.slug);
+        if (canParticipateInRanking) void loadRanking(result.slug);
       } catch (loadError: unknown) {
         if (!cancelled) setError(getErrorMessage(loadError, t("activities.play.crossword.loadError")));
       } finally {
@@ -195,14 +206,40 @@ export default function PlayCrosswordPage() {
 
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug, user, loadRanking, t]);
+  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t]);
 
-  function startGame(): void {
+  async function startGame(): Promise<void> {
+    if (!activity || startingGameRef.current) return;
+    startingGameRef.current = true;
+    setStartingGame(true);
     setAttemptResult(null);
     setAttemptError("");
     setPendingAttempt(null);
-    setPhase("playing");
-    setGameKey((current) => current + 1);
+    setSessionToken("");
+
+    try {
+      if (canParticipateInRanking) {
+        const session = await submitCrosswordAttemptService.startSession(
+          activity.slug,
+          user ? {} : participant.payload(),
+        );
+        const sessionClues = normalizeCrosswordClues(session.clues);
+        if (!isCrosswordGrid(session.grid) || !sessionClues || sessionClues.length === 0) {
+          throw new Error(t("activities.play.crossword.contentError"));
+        }
+        setSessionToken(session.sessionToken);
+        setGrid(session.grid);
+        setClues(sessionClues);
+      }
+
+      setPhase("playing");
+      setGameKey((current) => current + 1);
+    } catch (startError: unknown) {
+      setAttemptError(getErrorMessage(startError, t("activities.play.crossword.loadError")));
+    } finally {
+      startingGameRef.current = false;
+      setStartingGame(false);
+    }
   }
 
   return (
@@ -232,13 +269,14 @@ export default function PlayCrosswordPage() {
                     <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.prepared")}</h2>
                     <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.crosswordInstruction")}</p>
                                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
-                      <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
+                <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || startingGame} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                      {startingGame ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{canParticipateInRanking ? t("play.start") : t("play.test")}
                     </button>
-                    {!isStudent && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
+                    {attemptError && <p role="alert" className="mt-3 text-sm text-red-700">{attemptError}</p>}
+                    {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
                   </section>
 
-                  {isStudent && (
+                  {canParticipateInRanking && (
                     <section className="rounded-2xl border border-sky-200 bg-sky-50/50 p-6 shadow-sm sm:p-7">
                       <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingRecord")}</h2></div>
                       <p className="mt-1 text-sm text-muted">{t("activities.play.rankingHint")}</p>
@@ -250,17 +288,17 @@ export default function PlayCrosswordPage() {
                 </div>
               )}
 
-              {phase === "playing" && <CrosswordGame key={gameKey} grid={grid} clues={clues}  onComplete={handleComplete} canAutoFill={!isStudent} />}
+              {phase === "playing" && <CrosswordGame key={gameKey} grid={grid} clues={clues}  onComplete={handleComplete} canAutoFill={!canParticipateInRanking} />}
 
-              {phase === "finished" && !isStudent && (
+              {phase === "finished" && !canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-8">
                   <h2 className="text-xl font-bold text-dark">{t("activities.play.previewDone")}</h2>
                   <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.previewDoneText")}</p>
-                  <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("activities.play.crossword.tryAgain")}</button>
+                  <button type="button" onClick={() => void startGame()} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("activities.play.crossword.tryAgain")}</button>
                 </section>
               )}
 
-              {phase === "finished" && isStudent && (
+              {phase === "finished" && canParticipateInRanking && (
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
                   {submittingAttempt ? (
                     <div role="status" className="flex items-center gap-3 text-sm font-medium text-muted"><LoaderCircle size={20} className="animate-spin" aria-hidden="true" />{t("activities.play.submitting")}</div>
@@ -285,7 +323,7 @@ export default function PlayCrosswordPage() {
                         </p>
                       </div>
                       <div className="mt-6"><div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("activities.play.recordUpdated")}</h2></div><RankingList ranking={ranking} /></div>
-                      <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("play.playAgain")}</button>
+                      <button type="button" onClick={() => void startGame()} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("play.playAgain")}</button>
                     </>
                   ) : null}
                 </section>

@@ -12,10 +12,16 @@ export interface CrosswordClue {
   answer?: string;
 }
 
+export interface CrosswordAnswer {
+  number: number;
+  direction: "across" | "down";
+  answer: string;
+}
+
 interface CrosswordGameProps {
   grid: (string | null)[][];
   clues: CrosswordClue[];
-  onComplete: (answers: string[]) => void;
+  onComplete: (answers: CrosswordAnswer[]) => void;
   canAutoFill: boolean;
 }
 
@@ -82,15 +88,19 @@ export function CrosswordGame({ grid, clues, onComplete, canAutoFill }: Readonly
   );
   const completedRef = useRef(false);
 
-  function getAnswers(): string[] {
+  function getAnswers(): CrosswordAnswer[] {
     return clues.map((clue) => {
       const lettersForClue = Array.from({ length: clue.length }, (_, offset) => {
         const row = clue.row + (clue.direction === "down" ? offset : 0);
         const col = clue.col + (clue.direction === "across" ? offset : 0);
         return lettersRef.current[getCellKey(row, col)] ?? "";
       });
-      return normalizeAnswer(lettersForClue.join(""));
-    }).filter(Boolean);
+      return {
+        number: clue.number,
+        direction: clue.direction,
+        answer: normalizeAnswer(lettersForClue.join("")),
+      };
+    });
   }
 
   const activeClue = clues.find(

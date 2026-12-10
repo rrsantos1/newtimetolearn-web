@@ -5,16 +5,18 @@ on:
     branches:
       - main
       - feature/drag-drop-activities
+      - feature/public-activity-catalogue-filters
   pull_request:
     branches:
       - main
+      - security/crossword-server-sessions
 
 permissions:
   contents: read
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
