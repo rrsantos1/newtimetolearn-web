@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface AnonymousParticipantFieldProps {
   value: string;
@@ -9,6 +10,8 @@ export function AnonymousParticipantField({
   value,
   onChange,
 }: Readonly<AnonymousParticipantFieldProps>) {
+  const { t } = useTranslation();
+
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
     onChange(event.target.value);
   }
@@ -16,7 +19,7 @@ export function AnonymousParticipantField({
   return (
     <div className="mt-5">
       <label htmlFor="activity-participant-name" className="mb-1.5 block text-sm font-semibold text-dark">
-        Seu nome para o ranking
+        {t("activities.participantName")}
       </label>
       <input
         id="activity-participant-name"
@@ -25,10 +28,10 @@ export function AnonymousParticipantField({
         maxLength={120}
         value={value}
         onChange={handleChange}
-        placeholder="Digite seu nome"
+        placeholder="{t("activities.participantNamePlaceholder")}"
         className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       />
-      <p className="mt-1 text-xs text-muted">Seu nome será exibido junto à pontuação no ranking.</p>
+      <p className="mt-1 text-xs text-muted">{t("activities.participantNameHelp")}</p>
     </div>
   );
 }
