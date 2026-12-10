@@ -1,4 +1,6 @@
 import api from "@/lib/api";
+import type { ActivityParticipantPayload } from "@/modules/activities/hooks/useActivityParticipant";
+import type { MemoryItemValue } from "@/modules/activities/schemas/createMemorySchema";
 
 export interface MemoryAttemptResult {
   attempt: {
@@ -15,13 +17,58 @@ export interface MemoryAttemptResult {
   isInRanking: boolean;
 }
 
-interface Response { success: true; data: MemoryAttemptResult; }
+interface ApiResponse<T> {
+  success: true;
+  data: T;
+}
+
+export interface MemoryGameSession {
+  sessionToken: string;
+  totalPairs: number;
+  expiresAt: string;
+  cards: Array<{ cardId: string; item: MemoryItemValue }>;
+}
+
+export interface MemoryCardFlipResult {
+  awaitingSecond: boolean;
+  matched: boolean;
+  matchedCardIds: string[];
+  matchedPairs: number;
+  totalPairs: number;
+  wrongAttempts: number;
+}
 
 export const submitMemoryAttemptService = {
-  async execute(slug: string, matchedPairIds: string[], wrongAttempts: number): Promise<MemoryAttemptResult> {
-    const response = await api.post<Response>(`/activities/${encodeURIComponent(slug)}/memory/attempts`, {
-      matchedPairIds, wrongAttempts
-    });
+  async start(slug: string, participant: ActivityParticipantPayload): Promise<MemoryGameSession> {
+    const response = await api.post<ApiResponse<MemoryGameSession>>(
+      `/activities/${encodeURIComponent(slug)}/memory/session`,
+      participant,
+    );
+    return response.data.data;
+  },
+
+  async flip(
+    slug: string,
+    sessionToken: string,
+    cardId: string,
+    participantId?: string,
+  ): Promise<MemoryCardFlipResult> {
+    const response = await api.post<ApiResponse<MemoryCardFlipResult>>(
+      `/activities/${encodeURIComponent(slug)}/memory/session/${encodeURIComponent(sessionToken)}/flip`,
+      { cardId, participantId },
+    );
+    return response.data.data;
+  },
+
+  async finish(
+    slug: string,
+    sessionToken: string,
+    participantId?: string,
+  ): Promise<MemoryAttemptResult> {
+    const response = await api.post<ApiResponse<MemoryAttemptResult>>(
+      `/activities/${encodeURIComponent(slug)}/memory/session/${encodeURIComponent(sessionToken)}/finish`,
+      { participantId },
+    );
     return response.data.data;
   },
 };
