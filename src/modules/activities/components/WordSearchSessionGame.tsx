@@ -81,7 +81,7 @@ export function WordSearchSessionGame({ grid, words, foundWords, onSelect, onCom
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-dark">{t("wordSearch.game.findWords")}</p>
-            <p className="mt-1 text-xs text-muted">Selecione a primeira letra e depois a última letra da palavra.</p>
+            <p className="mt-1 text-xs text-muted">{t("wordSearch.game.dragInstructions")}</p>
           </div>
           <span className="rounded-full bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-900">
             {foundWords.length} de {words.length}
@@ -92,7 +92,7 @@ export function WordSearchSessionGame({ grid, words, foundWords, onSelect, onCom
             role="group"
             aria-label={t("wordSearch.game.gridLabel")}
             className="grid aspect-square w-full max-w-[min(100%,calc(100dvh-17rem))] select-none gap-px"
-            style={{ gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${grid.length}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))` }}
           >
             {grid.map((row, rowIndex) => row.map((letter, colIndex) => {
               const key = `${rowIndex}:${colIndex}`;
