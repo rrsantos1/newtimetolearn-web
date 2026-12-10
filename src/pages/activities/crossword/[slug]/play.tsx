@@ -313,7 +313,7 @@ export default function PlayCrosswordPage() {
                         <div>
                           <ConfettiCelebration active={attemptResult.attempt.wordsFound.length === attemptResult.attempt.totalWords} />
                       <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t("play.result")}</p>
-                          <p className="mt-1 text-3xl font-bold text-dark">{attemptResult.attempt.score}<span className="text-lg text-muted">/100 {t("activities.play.points")}</span></p>
+                          <p className="mt-1 text-3xl font-bold text-dark">{attemptResult.attempt.score}<span className="text-lg text-muted">/1000 {t("activities.play.points")}</span></p>
                           <p className="mt-2 text-sm text-muted">{t("activities.play.correctWords")}: {attemptResult.attempt.wordsFound.length} de {attemptResult.attempt.totalWords}</p>
                           
                           <p className="mt-1 text-sm text-muted">{t("play.accuracy")}:  {attemptResult.attempt.accuracyPoints}/100</p>
