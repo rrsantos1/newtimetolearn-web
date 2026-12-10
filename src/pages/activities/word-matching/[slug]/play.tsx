@@ -453,7 +453,7 @@ export default function WordMatchingPlayPage() {
             <div className="space-y-5">              
               <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)]">
                 <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6">                  
-                  <div className={`mt-4 grid gap-3 ${sources.length >= 12 ? "sm:grid-cols-3 xl:grid-cols-6" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
+                  <div className={`grid gap-3 ${sources.length >= 12 ? "sm:grid-cols-3 xl:grid-cols-6" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
                     {targets.map((target) => {
                       const targetId = target.id ?? "";
                       const assignedEntry = Object.entries(answers).find(
