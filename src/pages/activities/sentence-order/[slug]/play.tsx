@@ -18,7 +18,6 @@ import { useTranslation } from "@/hooks/useTranslation";
 interface Word { id: string; text: string }
 interface Sentence { id: string; words: Word[] }
 interface ActivityData { slug: string; type: string; version: { name: string; description: string | null; content: { sentences: Sentence[] } } }
-interface ActivityResponse { success: true; data: ActivityData }
 type Phase = "ready" | "playing" | "finished";
 function shuffle<T extends { id: string }>(items: T[]): T[] {
   const result = [...items];
