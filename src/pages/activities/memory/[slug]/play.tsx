@@ -293,7 +293,7 @@ export default function MemoryGamePage() {
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 {startError && <p role="alert" className="mt-3 text-sm text-red-700">{startError}</p>}
                 <button type="button" disabled={!participant.isNameValid || starting} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60" style={{ color: "var(--primary-foreground)" }}>
-                  {starting ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{canParticipateInRanking ? t("play.start") : t("play.test")}
+                  {starting ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{t("play.start")}
                 </button>
                 {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("play.teacherTestNotice")}</p>}
               </section>
