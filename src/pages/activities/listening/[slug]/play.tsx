@@ -89,15 +89,15 @@ function PassageText({
   return <p className="text-base leading-10 text-dark sm:text-lg">{content}</p>;
 }
 
-function RankingList({ result }: Readonly<{ result: ListeningAttemptResult }>) {
+function RankingList({ ranking }: Readonly<{ ranking: ListeningAttemptResult["ranking"] }>) {
   const { t } = useTranslation();
-  if (result.ranking.length === 0) {
+  if (ranking.length === 0) {
     return <p className="mt-3 text-sm text-muted">{t("play.noRanking")}</p>;
   }
 
   return (
     <ol className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border">
-      {result.ranking.map((entry) => (
+      {ranking.map((entry) => (
         <li key={`${entry.position}-${entry.createdAt}`} className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-dark">{entry.position}</span>
@@ -132,6 +132,9 @@ export default function PlayListeningPage() {
   const [submitError, setSubmitError] = useState("");
   const [sessionToken, setSessionToken] = useState("");
   const [previewNotice, setPreviewNotice] = useState("");
+  const [ranking, setRanking] = useState<ListeningAttemptResult["ranking"]>([]);
+  const [rankingLoading, setRankingLoading] = useState(false);
+  const [rankingError, setRankingError] = useState("");
   const submittedRef = useRef(false);
 
   const passages = useMemo(
@@ -150,6 +153,18 @@ export default function PlayListeningPage() {
     [answers, passages],
   );
 
+  const loadRanking = useCallback(async (activitySlug: string): Promise<void> => {
+    setRankingLoading(true);
+    setRankingError("");
+    try {
+      setRanking(await listeningService.getRanking(activitySlug));
+    } catch (rankingFailure: unknown) {
+      setRankingError(getErrorMessage(rankingFailure, t("activities.play.listening.loadError")));
+    } finally {
+      setRankingLoading(false);
+    }
+  }, [t]);
+
   useEffect(() => {
     if (!router.isReady) return;
     let cancelled = false;
@@ -167,6 +182,7 @@ export default function PlayListeningPage() {
           throw new Error(t("activities.play.listening.notReady"));
         }
         setActivity(loaded);
+        if (canParticipateInRanking) void loadRanking(loaded.slug);
       } catch (caught: unknown) {
         if (!cancelled) setLoadError(getErrorMessage(caught, t("activities.play.listening.loadError")));
       } finally {
@@ -178,7 +194,7 @@ export default function PlayListeningPage() {
     return () => {
       cancelled = true;
     };
-  }, [router.isReady, slug, user, t]);
+  }, [router.isReady, slug, user, t, canParticipateInRanking, loadRanking]);
 
   const finishAttempt = useCallback(async (retry = false): Promise<void> => {
     if ((phase !== "playing" && !(retry && phase === "finished")) || submittedRef.current || !activity) return;
@@ -280,6 +296,7 @@ export default function PlayListeningPage() {
         ) : activity ? (
           <>
             {phase === "ready" && (
+              <div className="grid grid-cols-1 gap-5">
               <section className="rounded-2xl border border-cyan-200 bg-cyan-50/50 p-5 shadow-sm sm:p-8">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Headphones size={24} aria-hidden="true" /></div>
                 <h2 className="mt-4 text-xl font-bold text-dark">{t("play.listenInstructions")}</h2>
@@ -297,6 +314,26 @@ export default function PlayListeningPage() {
                 {submitting && <p role="status" className="mt-3 text-sm text-muted">{t("play.correcting")}</p>}
                 {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
               </section>
+              {canParticipateInRanking && (
+                <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
+                  <div className="flex items-center gap-2">
+                    <Trophy size={21} className="text-primary" aria-hidden="true" />
+                    <h2 className="text-xl font-bold text-dark">{t("play.rankingRecord")}</h2>
+                  </div>
+                  <p className="mt-1 text-base text-muted">{t("activities.play.rankingHint")}</p>
+                  {rankingLoading ? (
+                    <div role="status" className="mt-5 flex items-center gap-2 text-sm text-muted">
+                      <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> {t("play.loadingRanking")}
+                    </div>
+                  ) : rankingError ? (
+                    <div>
+                      <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p>
+                      <button type="button" onClick={() => void loadRanking(activity.slug)} className="mt-3 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-dark hover:bg-background">{t("play.retry")}</button>
+                    </div>
+                  ) : <RankingList ranking={ranking} />}
+                </section>
+              )}
+              </div>
             )}
 
             {phase === "playing" && (
@@ -363,7 +400,7 @@ export default function PlayListeningPage() {
                       <>
                         <div>
                           <div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.ranking")}</h2></div>
-                          <RankingList result={result} />
+                          <RankingList ranking={result.ranking} />
                         </div>
                         <div className="space-y-3">
                           <h2 className="text-lg font-bold text-dark">{t("play.correction")}</h2>
