@@ -81,7 +81,7 @@ function ItemView({ item }: Readonly<{ item: DragItem }>) {
   const { t } = useTranslation();
   if (item.type === "text")
     return (
-      <span className="wrap-break-word text-sm font-semibold text-dark sm:text-base">
+      <span className="wrap-break-word text-base font-semibold text-dark sm:text-lg">
         {item.value}
       </span>
     );
