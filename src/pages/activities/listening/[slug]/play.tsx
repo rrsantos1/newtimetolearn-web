@@ -1,3 +1,4 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
@@ -174,7 +175,7 @@ export default function PlayListeningPage() {
         if (!slug) throw new Error(t("activities.play.listening.identifyError"));
         const loaded = user
           ? await listeningService.getExecution(slug)
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<ListeningExecutionActivity>(slug);
+          : getPublicActivityExecutionService.execute<ListeningExecutionActivity>(slug);
         if (cancelled) return;
         if (loaded.type !== "listening") throw new Error(t("activities.play.listening.typeError"));
         if (loaded.version.content.passages.length === 0) throw new Error(t("activities.play.listening.noPassages"));
