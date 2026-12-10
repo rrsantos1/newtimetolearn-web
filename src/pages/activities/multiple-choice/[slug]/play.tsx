@@ -359,7 +359,7 @@ export default function MultipleChoicePlayPage() {
             <div
               className={
                 canParticipateInRanking
-                  ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]"
+                  ? "grid grid-cols-1 gap-5"
                   : ""
               }
             >
@@ -408,7 +408,7 @@ export default function MultipleChoicePlayPage() {
                       className="text-primary"
                       aria-hidden="true"
                     />
-                    <h2 className="text-lg font-bold text-dark">
+                    <h2 className="text-xl font-bold text-dark">
                       {t("play.ranking")}
                     </h2>
                   </div>
