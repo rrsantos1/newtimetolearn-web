@@ -365,7 +365,7 @@ export default function WordMatchingPlayPage() {
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 <button
-                  type="button"
+                  type="button" disabled={!participant.isNameValid}
                   onClick={start}
                   className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   style={{ color: "var(--primary-foreground)" }}
