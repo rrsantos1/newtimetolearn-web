@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import Link from "next/link";
@@ -118,6 +118,8 @@ export default function PlayCrosswordPage() {
   const [attemptError, setAttemptError] = useState("");
   const [pendingAttempt, setPendingAttempt] = useState<{ answers: CrosswordAnswerInput[] } | null>(null);
   const [sessionToken, setSessionToken] = useState("");
+  const [startingGame, setStartingGame] = useState(false);
+  const startingGameRef = useRef(false);
 
   const loadRanking = useCallback(async (slug: string): Promise<void> => {
     setRankingLoading(true);
@@ -206,14 +208,16 @@ export default function PlayCrosswordPage() {
   }, [router.isReady, router.query.slug, user, loadRanking, t]);
 
   async function startGame(): Promise<void> {
-    if (!activity) return;
+    if (!activity || startingGameRef.current) return;
+    startingGameRef.current = true;
+    setStartingGame(true);
     setAttemptResult(null);
     setAttemptError("");
     setPendingAttempt(null);
     setSessionToken("");
 
-    if (isStudent) {
-      try {
+    try {
+      if (isStudent) {
         const session = await submitCrosswordAttemptService.startSession(
           activity.slug,
           user ? {} : participant.payload(),
@@ -225,14 +229,16 @@ export default function PlayCrosswordPage() {
         setSessionToken(session.sessionToken);
         setGrid(session.grid);
         setClues(sessionClues);
-      } catch (startError: unknown) {
-        setAttemptError(getErrorMessage(startError, t("activities.play.crossword.loadError")));
-        return;
       }
-    }
 
-    setPhase("playing");
-    setGameKey((current) => current + 1);
+      setPhase("playing");
+      setGameKey((current) => current + 1);
+    } catch (startError: unknown) {
+      setAttemptError(getErrorMessage(startError, t("activities.play.crossword.loadError")));
+    } finally {
+      startingGameRef.current = false;
+      setStartingGame(false);
+    }
   }
 
   return (
@@ -262,8 +268,8 @@ export default function PlayCrosswordPage() {
                     <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.prepared")}</h2>
                     <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.crosswordInstruction")}</p>
                                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
-                      <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
+                <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || startingGame} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                      {startingGame ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{isStudent ? t("play.start") : t("play.test")}
                     </button>
                     {attemptError && <p role="alert" className="mt-3 text-sm text-red-700">{attemptError}</p>}
                     {!isStudent && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
