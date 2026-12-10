@@ -1,3 +1,4 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
@@ -195,7 +196,7 @@ export default function PlayQuizPage() {
       try {
         const result = user
           ? await getQuizService.execute(slug)
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableQuizActivity>(slug);
+          : getPublicActivityExecutionService.execute<EditableQuizActivity>(slug);
         if (cancelled) return;
         if (result.type !== "quiz") {
           setError(t("activities.play.quiz.typeError"));
