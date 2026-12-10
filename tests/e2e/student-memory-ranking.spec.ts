@@ -136,7 +136,7 @@ test("student completes a memory activity and receives the server-calculated sco
         data: {
           attempt: {
             id: "e2e-memory-attempt",
-            score: 100,
+            score: 1000,
             accuracyPoints: 100,
             totalPairs: 1,
             matchedPairs: 1,
