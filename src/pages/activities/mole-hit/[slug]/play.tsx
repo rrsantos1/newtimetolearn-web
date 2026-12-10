@@ -80,6 +80,7 @@ export default function MoleHitPlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
+  const getParticipantPayload = participant.payload;
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
@@ -148,7 +149,7 @@ export default function MoleHitPlayPage() {
       }
     })();
     return () => { active = false; };
-  }, [router.isReady, slug, user, loadRanking, t]);
+  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t]);
 
   const finishGame = useCallback(async (): Promise<void> => {
     if (!activity || gameEndedRef.current) return;
@@ -247,7 +248,7 @@ export default function MoleHitPlayPage() {
           return;
         }
         setScoreSaving(true);
-        void moleHitGameSessionService.start(activity.slug, selectedDifficulty, participant.payload())
+        void moleHitGameSessionService.start(activity.slug, selectedDifficulty, getParticipantPayload())
           .then((session) => {
             sessionTokenRef.current = session.sessionToken ?? "";
             hitsRef.current = session.hits;
@@ -275,7 +276,7 @@ export default function MoleHitPlayPage() {
       setCountdown(countdownValueRef.current);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [activity, canParticipateInRanking, participant.payload, phase, selectedDifficulty, t]);
+  }, [activity, canParticipateInRanking, getParticipantPayload, phase, selectedDifficulty, t]);
 
   useEffect(() => {
     if (phase !== "playing") return;
