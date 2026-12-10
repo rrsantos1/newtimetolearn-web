@@ -91,7 +91,7 @@ export default function PlayWordSearchPage() {
   const participant = useActivityParticipant(user?.name);
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher/activities" : user.roles.includes("ADMIN") ? "/admin/activities" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
 
   const [activity, setActivity] = useState<EditableWordSearchActivity | null>(null);
   const [grid, setGrid] = useState<string[][]>([]);
@@ -127,7 +127,7 @@ export default function PlayWordSearchPage() {
     async (wordsFound: string[]): Promise<void> => {
       if (!activity) return;
 
-      if (!isStudent) {
+      if (!canParticipateInRanking) {
         setPhase("finished");
         return;
       }
@@ -157,7 +157,7 @@ export default function PlayWordSearchPage() {
         setSubmittingAttempt(false);
       }
     },
-    [activity, attemptResult, isStudent, submittingAttempt, t],
+    [activity, attemptResult, canParticipateInRanking, submittingAttempt, t],
   );
 
   useEffect(() => {
@@ -202,7 +202,7 @@ export default function PlayWordSearchPage() {
         setGrid(generatedGrid);
         setWordPositions(generatedPositions);
         setWords(contentWords);
-        if (isStudent) {
+        if (canParticipateInRanking) {
           void loadRanking(result.slug);
         }
       } catch (loadError: unknown) {
@@ -258,7 +258,7 @@ export default function PlayWordSearchPage() {
                         <Play size={18} aria-hidden="true" /> {t("activities.play.testWordSearch")}
                       </button>
                     )}
-                    {isStudent && (
+                    {canParticipateInRanking && (
                       <>
                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                         <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
@@ -266,10 +266,10 @@ export default function PlayWordSearchPage() {
                         </button>
                       </>
                     )}
-                    {!isStudent && !user?.roles.includes("TEACHER") && <p className="mt-5 text-sm text-muted">{t("activities.play.previewOnly")}</p>}
+                    {!canParticipateInRanking && !user?.roles.includes("TEACHER") && <p className="mt-5 text-sm text-muted">{t("activities.play.previewOnly")}</p>}
                   </section>
 
-                  {isStudent && (
+                  {canParticipateInRanking && (
                     <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
                       <div className="flex items-center gap-2">
                         <Trophy size={21} className="text-primary" aria-hidden="true" />
@@ -299,7 +299,7 @@ export default function PlayWordSearchPage() {
                     words={words}
                     wordPositions={wordPositions}
                     
-                    canSubmitScore={isStudent}
+                    canSubmitScore={canParticipateInRanking}
                     onComplete={handleComplete}
                   />
                   {(submittingAttempt || attemptError) && (
@@ -316,7 +316,7 @@ export default function PlayWordSearchPage() {
                 </>
               )}
 
-              {phase === "finished" && !isStudent && (
+              {phase === "finished" && !canParticipateInRanking && (
                 <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-6 shadow-sm sm:p-8">
                   <h2 className="text-xl font-bold text-dark">{t("activities.play.previewDone")}</h2>
                   <p className="mt-2 text-sm leading-6 text-muted">
@@ -331,7 +331,7 @@ export default function PlayWordSearchPage() {
                 </section>
               )}
 
-              {phase === "finished" && attemptResult && isStudent && (
+              {phase === "finished" && attemptResult && canParticipateInRanking && (
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
