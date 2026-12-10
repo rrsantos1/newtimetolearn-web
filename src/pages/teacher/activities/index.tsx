@@ -217,8 +217,7 @@ export default function TeacherActivitiesPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [activityToDelete, setActivityToDelete] =
     useState<ListedActivity | null>(null);
-  const [deleteErrorMessage, setDeleteErrorMessage] = useState("");
-  const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState("");  const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
   const [submittingSlug, setSubmittingSlug] = useState<string | null>(null);
   const [submissionErrorMessage, setSubmissionErrorMessage] = useState("");
 
@@ -437,8 +436,7 @@ export default function TeacherActivitiesPage() {
         <div
           role="status"
           className="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
-        >
-          <CheckCircle2
+        >          <CheckCircle2
             size={18}
             className="mt-0.5 shrink-0"
             aria-hidden="true"
@@ -561,7 +559,7 @@ export default function TeacherActivitiesPage() {
                         activity.coverAltText ?? getActivityName(activity, t)
                       }
                       className="aspect-video w-full rounded-xl bg-background"
-                      loading={index === 0 ? "eager" : "lazy"}
+                      loading={index < 3 ? "eager" : "lazy"}
                     />
                   </div>
                   <aside className="flex min-w-0 flex-wrap content-start gap-x-4 gap-y-2 text-xs text-muted lg:flex-col lg:gap-3 lg:pt-1">
@@ -657,8 +655,7 @@ export default function TeacherActivitiesPage() {
                         }
                         title={
                           activity.isFavorite
-                            ? t("activities.teacher.removeFavorite")
-                            : t("activities.teacher.addFavorite")
+                            ? t("activities.teacher.removeFavorite")                            : t("activities.teacher.addFavorite")
                         }
                         className={`inline-flex size-9 items-center justify-center rounded-lg border border-border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${activity.isFavorite ? "text-red-600" : "text-muted hover:text-red-600"}`}
                       >
@@ -877,8 +874,7 @@ export default function TeacherActivitiesPage() {
                 >
                   {t("activities.deleteTitle")}
                 </h2>
-                <p className="mt-2 wrap-break-word text-sm font-semibold text-dark">
-                  {getActivityName(activityToDelete, t)}
+                <p className="mt-2 wrap-break-word text-sm font-semibold text-dark">                  {getActivityName(activityToDelete, t)}
                 </p>
               </div>
               <button
