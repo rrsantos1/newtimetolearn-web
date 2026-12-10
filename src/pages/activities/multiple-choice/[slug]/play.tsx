@@ -41,6 +41,7 @@ interface ActivityResponse {
     slug: string;
     type: string;
     version: {
+      versionNumber: number;
       name: string;
       description: string | null;
       content: { pairs: Pair[] };
@@ -290,10 +291,47 @@ export default function MultipleChoicePlayPage() {
     setStarting(true);
     setSubmitError("");
     try {
-      const token = canParticipateInRanking
-        ? await dragDropActivityService.start(activity.slug, "multiple-choice", participant.payload())
-        : "";
-      setSessionToken(token);
+      const session = canParticipateInRanking
+        ? await dragDropActivityService.startWithIdentifiers(activity.slug, "multiple-choice", participant.payload())
+        : null;
+      if (
+        canParticipateInRanking &&
+        (!session?.executionItems || session.versionNumber !== activity.version.versionNumber)
+      ) {
+        throw new Error(t("activities.play.multipleChoice.submitError"));
+      }
+      if (session?.executionItems) {
+        const sourceIds = new Map<string, string>(
+          session.executionItems.sources.map((item): [string, string] => [item.key, item.id]),
+        );
+        const targetIds = new Map<string, string>(
+          session.executionItems.targets.map((item): [string, string] => [item.key, item.id]),
+        );
+        if (
+          sourceIds.size !== questions.length ||
+          targetIds.size !== options.length ||
+          questions.some((question) => !sourceIds.has(getOptionKey(question.source))) ||
+          options.some((option) => !targetIds.has(getOptionKey(option)))
+        ) {
+          throw new Error(t("activities.play.multipleChoice.submitError"));
+        }
+        setQuestions((previous) => previous.map((question) => ({
+          ...question,
+          source: {
+            ...question.source,
+            id: sourceIds.get(getOptionKey(question.source)) ?? question.source.id,
+          },
+          target: {
+            ...question.target,
+            id: targetIds.get(getOptionKey(question.target)) ?? question.target.id,
+          },
+        })));
+        setOptions((previous) => previous.map((option) => ({
+          ...option,
+          id: targetIds.get(getOptionKey(option)) ?? option.id,
+        })));
+      }
+      setSessionToken(session?.sessionToken ?? "");
       setAnswers({});
       setSelectedId("");
       setCurrentIndex(0);
