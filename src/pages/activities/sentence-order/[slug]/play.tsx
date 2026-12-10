@@ -6,7 +6,7 @@ import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Play, Trophy } from
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import api from "@/lib/api";
+
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
