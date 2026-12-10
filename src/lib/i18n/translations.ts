@@ -3535,7 +3535,7 @@ const translations = {
     "activities.play.sentenceOrder.score": "Pontuação",
     "activities.play.sentenceOrder.correctAnswers": "Posições corretas",
     "activities.play.sentenceOrder.sentences": "Frases",
-    "activities.play.sentenceOrder.testScore": "Pontuação de teste: {score}/100. O resultado não foi registrado.",
+    "activities.play.sentenceOrder.testScore": "Pontuação de teste: {score}/1000. O resultado não foi registrado.",
     "activities.play.sentenceOrder.registering": "Registrando resultado...",
     "activities.play.sentenceOrder.ranking": "Ranking",
     "activities.play.sentenceOrder.retry": "Jogar novamente",
