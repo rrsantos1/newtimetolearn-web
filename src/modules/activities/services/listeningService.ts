@@ -205,6 +205,7 @@ interface ListeningSessionStartResponse {
     sessionToken: string;
     expiresAt: string;
     totalBlanks: number;
+    versionNumber: number;
   };
 }
 
