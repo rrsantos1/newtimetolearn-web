@@ -77,7 +77,7 @@ test("student completes a memory activity and receives the server-calculated sco
 
   await signInAsStudent(page);
 
-  await page.route("**/activities/public/memory-student-e2e", async (route) => {
+  await page.route("**/activities/memory-student-e2e", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
