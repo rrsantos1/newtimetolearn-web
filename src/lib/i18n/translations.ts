@@ -1639,7 +1639,7 @@ const translations = {
     "activities.play.sentenceOrder.score": "Score",
     "activities.play.sentenceOrder.correctAnswers": "Correct positions",
     "activities.play.sentenceOrder.sentences": "Sentences",
-    "activities.play.sentenceOrder.testScore": "Test score: {score}/100. The result was not recorded.",
+    "activities.play.sentenceOrder.testScore": "Test score: {score}/1000. The result was not recorded.",
     "activities.play.sentenceOrder.registering": "Registering result...",
     "activities.play.sentenceOrder.ranking": "Ranking",
     "activities.play.sentenceOrder.retry": "Play again",
