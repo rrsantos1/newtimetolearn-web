@@ -347,7 +347,7 @@ export default function WordMatchingPlayPage() {
             <div
               className={
                 canParticipateInRanking
-                  ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]"
+                  ? "grid grid-cols-1 gap-5"
                   : ""
               }
             >
@@ -396,7 +396,7 @@ export default function WordMatchingPlayPage() {
                       className="text-primary"
                       aria-hidden="true"
                     />
-                    <h2 className="text-lg font-bold text-dark">
+                    <h2 className="text-xl font-bold text-dark">
                       {t("play.ranking")}
                     </h2>
                   </div>
@@ -415,7 +415,7 @@ export default function WordMatchingPlayPage() {
             <div className="space-y-5">              
               <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)]">
                 <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6">                  
-                  <div className={`mt-4 grid gap-3 ${sources.length >= 12 ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
+                  <div className={`mt-4 grid gap-3 ${sources.length >= 12 ? "sm:grid-cols-3 xl:grid-cols-6" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
                     {targets.map((target) => {
                       const targetId = target.id ?? "";
                       const assignedEntry = Object.entries(answers).find(
