@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
+import api from "@/lib/api";
 import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Play, Trophy } from "lucide-react";
@@ -98,7 +99,9 @@ export default function SentenceOrderPlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = await getPublicActivityExecutionService.execute<ActivityData>(slug);
+        const loaded = user
+          ? (await api.get<{ success: true; data: ActivityData }>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await getPublicActivityExecutionService.execute<ActivityData>(slug);
         if (!active) return;
         if (loaded.type !== "sentence_order") throw new Error(t("activities.play.sentenceOrder.typeError"));
         setActivity(loaded);
