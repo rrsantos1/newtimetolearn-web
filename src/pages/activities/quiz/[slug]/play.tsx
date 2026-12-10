@@ -86,8 +86,7 @@ function parseImages(value: unknown): QuizImage[] {
 function parseQuestions(value: unknown): QuizQuestion[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const questions = value.flatMap((item): QuizQuestion[] => {
-    if (!isRecord(item) || typeof item.id !== "string" || typeof item.statement !== "string" ||
-      typeof item.correctOptionId !== "string" || !Array.isArray(item.options)) return [];
+    if (!isRecord(item) || typeof item.id !== "string" || typeof item.statement !== "string" || !Array.isArray(item.options)) return [];
     const options = item.options.flatMap((option): QuizOption[] => {
       if (!isRecord(option) || typeof option.id !== "string") return [];
       return [{
@@ -95,13 +94,13 @@ function parseQuestions(value: unknown): QuizQuestion[] | null {
         text: typeof option.text === "string" ? option.text : "",
       }];
     });
-    if (options.length < 3 || !options.some((option) => option.id === item.correctOptionId)) return [];
+    if (options.length < 3) return [];
     return [{
       id: item.id,
       statement: item.statement,
       images: parseImages(item.images),
       options,
-      correctOptionId: item.correctOptionId,
+      correctOptionId: typeof item.correctOptionId === "string" ? item.correctOptionId : "",
       explanation: typeof item.explanation === "string" ? item.explanation : "",
     }];
   });
@@ -169,10 +168,15 @@ export default function PlayQuizPage() {
     catch (loadError: unknown) { setRankingError(getErrorMessage(loadError).replace("Não foi possível carregar o Quiz.", t("activities.play.quiz.rankingError"))); }
     finally { setRankingLoading(false); }
   }, [t]);
-  const correctCount = useMemo(
-    () => questions.filter((question) => answers[question.id] === question.correctOptionId).length,
-    [answers, questions],
-  );
+  const correctCount = useMemo(() => {
+    const answerKey = new Map(
+      (attemptResult?.correctAnswers ?? []).map((answer) => [answer.questionId, answer.optionId]),
+    );
+    return questions.filter((question) => {
+      const correctOptionId = answerKey.get(question.id) ?? question.correctOptionId;
+      return correctOptionId.length > 0 && answers[question.id] === correctOptionId;
+    }).length;
+  }, [answers, attemptResult, questions]);
   const localScore = questions.length === 0 ? 0 : Math.round((correctCount / questions.length) * 100);
 
   useEffect(() => {
@@ -220,14 +224,15 @@ export default function PlayQuizPage() {
     if (!isStudent) return;
     setSubmitting(true);
     try {
-      const selectedOptionIds = questions.flatMap((question) => {
-        const answer = finalAnswers[question.id];
-        return answer ? [answer] : [];
+      const submittedAnswers = questions.flatMap((question) => {
+        const optionId = finalAnswers[question.id];
+        return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, selectedOptionIds);
+      const result = await submitQuizAttemptService.execute(activity.slug, submittedAnswers);
       setAttemptResult(result);
       setRanking(result.ranking);
-      const correctAnswers = questions.filter((question) => finalAnswers[question.id] === question.correctOptionId).length;
+      const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
+      const correctAnswers = questions.filter((question) => finalAnswers[question.id] === correctAnswerMap.get(question.id)).length;
       if (correctAnswers === questions.length && questions.length > 0) {
         playActivitySound("applause");
       } else if (correctAnswers > 0) {
@@ -247,14 +252,15 @@ export default function PlayQuizPage() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      const selectedOptionIds = questions.flatMap((question) => {
-        const answer = answers[question.id];
-        return answer ? [answer] : [];
+      const submittedAnswers = questions.flatMap((question) => {
+        const optionId = answers[question.id];
+        return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, selectedOptionIds);
+      const result = await submitQuizAttemptService.execute(activity.slug, submittedAnswers);
       setAttemptResult(result);
       setRanking(result.ranking);
-      const correctAnswers = questions.filter((question) => answers[question.id] === question.correctOptionId).length;
+      const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
+      const correctAnswers = questions.filter((question) => answers[question.id] === correctAnswerMap.get(question.id)).length;
       if (correctAnswers === questions.length && questions.length > 0) {
         playActivitySound("applause");
       } else if (correctAnswers > 0) {
@@ -453,8 +459,9 @@ export default function PlayQuizPage() {
                       <div className="mt-7 space-y-4">
                         <h2 className="text-lg font-bold text-dark">{t("activities.play.reviewAnswers")}</h2>
                         {questions.map((question, index) => {
-                          const isCorrect = answers[question.id] === question.correctOptionId;
-                          const correctOption = question.options.find((option) => option.id === question.correctOptionId);
+                          const correctOptionId = attemptResult?.correctAnswers.find((answer) => answer.questionId === question.id)?.optionId ?? question.correctOptionId;
+                          const isCorrect = correctOptionId.length > 0 && answers[question.id] === correctOptionId;
+                          const correctOption = question.options.find((option) => option.id === correctOptionId);
                           const chosenOption = question.options.find((option) => option.id === answers[question.id]);
                           return (
                             <article key={question.id} className="rounded-xl border border-border p-4">
