@@ -174,7 +174,7 @@ export default function SentenceCompletionPlayPage() {
       try {
         const loaded = user
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          : await getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "sentence_completion")
           throw new Error(t("activities.play.sentenceCompletion.typeError"));
