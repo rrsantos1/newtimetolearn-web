@@ -4,6 +4,7 @@ export interface ActivityAttemptHistoryItem {
   id: string;
   studentName: string;
   score: number;
+  scoringVersion?: number;
   accuracyPoints?: number;
   totalWords?: number;
   wordsFound?: string[];
