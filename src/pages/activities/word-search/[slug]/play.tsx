@@ -15,6 +15,7 @@ import type { EditableWordSearchActivity } from "@/modules/activities/types/acti
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getWordSearchActivityService } from "@/modules/activities/services/wordSearch/getWordSearchActivityService";
 
 type GamePhase = "ready" | "playing" | "finished";
 
@@ -127,7 +128,9 @@ export default function PlayWordSearchPage() {
       }
 
       try {
-        const result = await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableWordSearchActivity>(slug);
+        const result = user
+          ? await getWordSearchActivityService.execute(slug)
+          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableWordSearchActivity>(slug);
         if (cancelled) return;
         if (result.type !== "word_search") {
           setError(t("activities.play.wordSearch.typeError"));
