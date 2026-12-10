@@ -78,7 +78,10 @@ function imageUrl(item: Extract<DragItem, { type: "image" }>): string | null {
   const base = process.env.NEXT_PUBLIC_B2_PUBLIC_BASE_URL?.replace(/\/$/, "");
   return base ? `${base}/${item.storageKey}` : null;
 }
-function ItemView({ item }: Readonly<{ item: DragItem }>) {
+function ItemView({
+  item,
+  compact = false,
+}: Readonly<{ item: DragItem; compact?: boolean }>) {
   const { t } = useTranslation();
   if (item.type === "text")
     return (
@@ -88,12 +91,14 @@ function ItemView({ item }: Readonly<{ item: DragItem }>) {
     );
   const src = imageUrl(item);
   return src ? (
-    <span className="relative block aspect-4/3 min-h-36 w-full overflow-hidden rounded-lg bg-background sm:min-h-44">
+    <span
+      className={`relative block w-full overflow-hidden rounded-lg bg-background ${compact ? "aspect-4/3 h-24 sm:h-28" : "aspect-4/3 min-h-36 sm:min-h-44"}`}
+    >
       <Image
         src={src}
         alt={item.altText || t("activities.type.wordMatching")}
         fill
-        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 35vw"
+        sizes={compact ? "(max-width: 640px) 40vw, (max-width: 1024px) 30vw, 20vw" : "(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 35vw"}
         quality={95}
         className="object-contain"
       />
@@ -605,7 +610,7 @@ export default function WordMatchingPlayPage() {
                     <h3 className="text-base font-bold text-dark sm:text-lg">
                       {t("activities.play.wordMatching.corrections")}
                     </h3>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {result.attempt.corrections.map((correction) => {
                       const source = sources.find(
                         (item) => item.id === correction.itemId,
@@ -628,7 +633,7 @@ export default function WordMatchingPlayPage() {
                               {t("activities.play.wordMatching.word")}
                             </p>
                             {source ? (
-                              <ItemView item={source} />
+                              <ItemView item={source} compact />
                             ) : (
                               <span className="text-sm text-muted">
                                 {t("activities.play.wordMatching.item")}
@@ -651,7 +656,7 @@ export default function WordMatchingPlayPage() {
                                   )}
                             </p>
                             {selectedTarget ? (
-                              <ItemView item={selectedTarget} />
+                              <ItemView item={selectedTarget} compact />
                             ) : (
                               <span className="text-sm text-muted">
                                 {t("play.unanswered")}
@@ -662,7 +667,7 @@ export default function WordMatchingPlayPage() {
                                 <p className="mb-2 text-sm font-semibold text-emerald-800">
                                   {t("play.correctAnswer")}
                                 </p>
-                                <ItemView item={expectedTarget} />
+                                <ItemView item={expectedTarget} compact />
                               </div>
                             )}
                           </div>
