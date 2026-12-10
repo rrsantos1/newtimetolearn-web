@@ -13,7 +13,7 @@ export const marketplaceService = {
   async createProduct(input: { title: string; description: string; category: string; priceCents: number; file?: File; externalUrl?: string; previewFile?: File }, publisher: "teacher" | "admin" = "teacher") {
     const endpoint = publisher === "admin" ? "/marketplace/admin/products" : "/marketplace/products";
     if (input.file) {
-      const response = await api.post<{ success: true; data: { id: string; status: string } }>(endpoint, input.file, {
+      const response = await api.post<{ success: true; data: { id: string; status: string; jobId?: string } }>(endpoint, input.file, {
         headers: {
           "Content-Type": input.file.type,
           "x-file-name": encodeURIComponent(input.file.name),
