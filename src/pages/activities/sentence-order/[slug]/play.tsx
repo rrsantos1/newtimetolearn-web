@@ -52,7 +52,7 @@ export default function SentenceOrderPlayPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const isStudent = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
