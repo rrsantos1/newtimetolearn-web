@@ -113,8 +113,8 @@ export default function HangmanPlayPage() {
     void (async () => {
       try {
         const loaded = user
-          ? (api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!alive) return;
         if (loaded.type !== "hangman") throw new Error(t("activities.play.hangman.typeError"));
         setActivity(loaded);
