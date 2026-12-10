@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
+import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import Link from "next/link";
 import axios from "axios";
 import {
@@ -316,6 +317,7 @@ export default function ExploreActivitiesPage() {
                     {activity.executionCount === 1 ? t("activities.executionCountOne") : t("activities.executionCountMany")}
                   </span>
 
+                  <ActivityShareButton slug={activity.slug} type={activity.type} />
                   {activity.type === "word_search" ? (
                     <Link
                       href={`/activities/word-search/${encodeURIComponent(activity.slug)}/play`}
