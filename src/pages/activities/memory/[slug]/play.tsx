@@ -339,7 +339,7 @@ export default function MemoryGamePage() {
               <h2 className="text-xl font-bold text-dark">{canParticipateInRanking ? t("play.result") : t("play.previewFinished")}</h2>
               {result ? (
                 <>
-                  <p className="mt-3 text-3xl font-bold text-dark">{result.attempt.score}/100 {t("activities.play.memory.points")}</p>
+                  <p className="mt-3 text-3xl font-bold text-dark">{result.attempt.score}/1000 {t("activities.play.memory.points")}</p>
                   <p className="mt-2 text-sm text-muted">{t("activities.play.memory.resultSummary", { matched: result.attempt.matchedPairs, total: result.attempt.totalPairs, errors: result.attempt.wrongAttempts, penalty: result.attempt.penaltyPoints })}</p>
                   <div className="mt-6"><div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h3 className="text-lg font-bold text-dark">{t("play.rankingUpdated")}</h3></div><RankingList ranking={result.ranking} /></div>
                   <p className={`mt-4 rounded-xl px-4 py-3 text-sm font-semibold ${result.isInRanking ? "bg-emerald-50 text-emerald-800" : "bg-background text-muted"}`}>{result.isInRanking ? t("play.rankingSuccess") : t("play.rankingMiss")}</p>
