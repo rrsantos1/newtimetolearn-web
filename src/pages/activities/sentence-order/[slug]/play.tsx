@@ -88,7 +88,7 @@ export default function SentenceOrderPlayPage() {
     const position = Number(answer.itemId.slice(separator + 1));
     return total + (sentence?.words[position]?.id === answer.selectedId ? 1 : 0);
   }, 0);
-  const previewPoints = Math.max(0, 100 - (completedAnswers.length - finalCorrectCount));
+  const previewPoints = (completedAnswers.length === 0 ? 0 : Math.round((finalCorrectCount / completedAnswers.length) * 800));
   const wordColors = [
     "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100",
     "border-sky-300 bg-sky-50 text-sky-950 hover:bg-sky-100",
