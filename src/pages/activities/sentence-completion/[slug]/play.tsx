@@ -1,3 +1,4 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import { useRouter } from "next/router";
 import api from "@/lib/api";
 import Link from "next/link";
@@ -173,9 +174,7 @@ export default function SentenceCompletionPlayPage() {
       try {
         const loaded = user
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await (
-              await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "sentence_completion")
           throw new Error(t("activities.play.sentenceCompletion.typeError"));
