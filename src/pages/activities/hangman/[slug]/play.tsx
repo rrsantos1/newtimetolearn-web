@@ -9,6 +9,8 @@ import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySou
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { getHangmanRankingService, type HangmanRankingEntry } from "@/modules/activities/services/getHangmanRankingService";
 import { submitHangmanAttemptService, type HangmanAttemptResult } from "@/modules/activities/services/submitHangmanAttemptService";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -66,7 +68,8 @@ export default function HangmanPlayPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const participant = useActivityParticipant(user?.name);
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
@@ -112,7 +115,7 @@ export default function HangmanPlayPage() {
         if (!alive) return;
         if (loaded.type !== "hangman") throw new Error(t("activities.play.hangman.typeError"));
         setActivity(loaded);
-        if (user?.roles.includes("STUDENT")) void loadRanking();
+        if (isStudent) void loadRanking();
       } catch (error: unknown) { if (alive) setLoadError(getErrorMessage(error, t("activities.play.hangman.loadError"))); }
       finally { if (alive) setLoading(false); }
     })();
@@ -209,7 +212,8 @@ export default function HangmanPlayPage() {
     : loadError ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{loadError}</p>
     : activity ? <div className="space-y-5">
       {phase === "ready" && (isStudent || isTeacherOrAdmin) && <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-indigo-50 p-6 shadow-sm sm:p-8"><h2 className="text-xl font-bold text-dark">{t("play.readyTitleSimple")}</h2><p className="mt-2 text-sm leading-6 text-muted">{t("play.readyDescription")}</p><div className="mt-4 rounded-xl border border-sky-100 bg-white/80 p-4 text-sm text-slate-600">{t("activities.play.hangman.rules", { count: words.length })}</div><button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>{!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewNotRanked")}</p>}</section>
+        <section className="rounded-2xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-indigo-50 p-6 shadow-sm sm:p-8"><h2 className="text-xl font-bold text-dark">{t("play.readyTitleSimple")}</h2><p className="mt-2 text-sm leading-6 text-muted">{t("play.readyDescription")}</p><div className="mt-4 rounded-xl border border-sky-100 bg-white/80 p-4 text-sm text-slate-600">{t("activities.play.hangman.rules", { count: words.length })}</div>{!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>{!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewNotRanked")}</p>}</section>
         {isStudent && <section className="rounded-2xl border border-amber-200 bg-linear-to-br from-amber-50 to-orange-50 p-6"><div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>{rankingLoading ? <p className="mt-4 text-sm text-muted">{t("play.loadingRanking")}</p> : rankingError ? <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p> : <RankingList ranking={ranking} />}</section>}
       </div>}
       {phase === "ready" && !isStudent && !isTeacherOrAdmin && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("play.notAvailable")}</p>}
