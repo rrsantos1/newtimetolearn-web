@@ -191,9 +191,7 @@ export default function PlayQuizPage() {
         return;
       }
       try {
-        const result = user
-          ? await getQuizService.execute(slug)
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableQuizActivity>(slug);
+        const result = await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableQuizActivity>(slug);
         if (cancelled) return;
         if (result.type !== "quiz") {
           setError(t("activities.play.quiz.typeError"));
