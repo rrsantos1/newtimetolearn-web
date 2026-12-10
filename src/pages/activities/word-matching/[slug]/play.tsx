@@ -42,6 +42,7 @@ interface ActivityResponse {
     type: string;
     isOwner: boolean;
     version: {
+      versionNumber: number;
       name: string;
       description: string | null;
       content: { pairs: MatchingPair[] };
@@ -299,7 +300,10 @@ export default function WordMatchingPlayPage() {
       const session = canParticipateInRanking
         ? await dragDropActivityService.startWithIdentifiers(activity.slug, "word-matching", participant.payload())
         : null;
-      if (canParticipateInRanking && !session?.executionItems) {
+      if (
+        canParticipateInRanking &&
+        (!session?.executionItems || session.versionNumber !== activity.version.versionNumber)
+      ) {
         throw new Error(t("activities.play.wordMatching.submitError"));
       }
       if (session?.executionItems) {
