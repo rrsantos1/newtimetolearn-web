@@ -260,7 +260,7 @@ export default function PlayWordSearchPage() {
                     )}
                     {isStudent && (
                       {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                  <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
+                  <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
                         <Play size={18} aria-hidden="true" /> {t("activities.play.startWordSearch")}
                       </button>
                     )}
