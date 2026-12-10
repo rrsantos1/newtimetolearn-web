@@ -81,8 +81,8 @@ export default function HangmanPlayPage() {
   const [wordIndex, setWordIndex] = useState(0);
   const [usedLetters, setUsedLetters] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
-  const [totalMistakes, setTotalMistakes] = useState(0);
-  const [solvedIds, setSolvedIds] = useState<string[]>([]);
+  const [, setTotalMistakes] = useState(0);
+  const [, setSolvedIds] = useState<string[]>([]);
   const [ranking, setRanking] = useState<HangmanRankingEntry[]>([]);
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
@@ -119,7 +119,7 @@ export default function HangmanPlayPage() {
       finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
-  }, [router.isReady, slug, user, loadRanking, t]);
+  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t]);
 
   const finish = useCallback(async (lost: boolean): Promise<void> => {
     if (resultRef.current || !activity) return;
