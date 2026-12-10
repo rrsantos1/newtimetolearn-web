@@ -4,6 +4,7 @@ import {
   type RankedActivityAnswer,
   type RankedActivityKind,
   type RankedActivityParticipantPayload,
+  type RankedActivitySessionStart,
 } from "@/modules/activities/services/rankedActivityGameSessionService";
 
 export interface DragDropRankingEntry {
@@ -53,6 +54,14 @@ export const dragDropActivityService = {
   ): Promise<string> {
     const session = await rankedActivityGameSessionService.start(slug, kind, participant);
     return session.sessionToken;
+  },
+
+  async startWithIdentifiers(
+    slug: string,
+    kind: RankedActivityKind,
+    participant: RankedActivityParticipantPayload,
+  ): Promise<RankedActivitySessionStart> {
+    return rankedActivityGameSessionService.start(slug, kind, participant);
   },
 
   async submit(
