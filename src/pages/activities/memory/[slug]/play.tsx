@@ -88,7 +88,7 @@ export default function MemoryGamePage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -146,7 +146,7 @@ export default function MemoryGamePage() {
         if (!active) return;
         if (loaded.type !== "memory") throw new Error(t("activities.play.memory.typeError"));
         setActivity(loaded);
-        if (isStudent) void loadRanking(loaded.slug);
+        if (canParticipateInRanking) void loadRanking(loaded.slug);
       } catch (error: unknown) {
         if (active) setLoadError(error instanceof Error && error.message === t("activities.play.memory.typeError") ? error.message : getErrorMessage(error, t("activities.play.memory.loadError")));
       } finally {
@@ -154,7 +154,7 @@ export default function MemoryGamePage() {
       }
     })();
     return () => { active = false; };
-  }, [router.isReady, slug, user, isStudent, loadRanking, t]);
+  }, [router.isReady, slug, user, canParticipateInRanking, loadRanking, t]);
 
   const finishGame = useCallback(async (automatic = false): Promise<void> => {
     if (phase !== "playing" || !activity) return;
@@ -164,7 +164,7 @@ export default function MemoryGamePage() {
     }
     setPhase("finished");
     setSubmitError("");
-    if (!isStudent) {
+    if (!canParticipateInRanking) {
       setSubmitError(`${t("play.previewFinished")}. ${t("activities.play.memory.previewNotice")}`);
       return;
     }
@@ -182,7 +182,7 @@ export default function MemoryGamePage() {
     } finally {
       setMovePending(false);
     }
-  }, [activity, isStudent, openIds.length, participant.participantId, phase, sessionToken, t]);
+  }, [activity, canParticipateInRanking, openIds.length, participant.participantId, phase, sessionToken, t]);
 
   async function startGame(): Promise<void> {
     if (!activity) return;
@@ -194,7 +194,7 @@ export default function MemoryGamePage() {
     setResult(null);
     setSubmitError("");
     try {
-      if (isStudent) {
+      if (canParticipateInRanking) {
         const session = await submitMemoryAttemptService.start(activity.slug, participant.payload());
         setSessionToken(session.sessionToken);
         setTotalPairs(session.totalPairs);
@@ -221,7 +221,7 @@ export default function MemoryGamePage() {
     const nextOpen = [...openIds, card.id];
     setOpenIds(nextOpen);
 
-    if (!isStudent) {
+    if (!canParticipateInRanking) {
       if (nextOpen.length !== 2) return;
       const selected = nextOpen.map((id) => cards.find((item) => item.id === id)).filter((item): item is Card => Boolean(item));
       if (selected.length === 2 && selected[0].pairId === selected[1].pairId) {
@@ -282,7 +282,7 @@ export default function MemoryGamePage() {
       ) : activity ? (
         <div className="space-y-5">
           {phase === "ready" && (
-            <div className={isStudent ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]" : ""}>
+            <div className={canParticipateInRanking ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]" : ""}>
               <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 shadow-sm sm:p-8">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Play size={24} aria-hidden="true" /></div>
                 <h2 className="mt-4 text-xl font-bold text-dark">{t("play.readyTitle")}</h2>
@@ -293,12 +293,12 @@ export default function MemoryGamePage() {
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 {startError && <p role="alert" className="mt-3 text-sm text-red-700">{startError}</p>}
                 <button type="button" disabled={!participant.isNameValid || starting} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60" style={{ color: "var(--primary-foreground)" }}>
-                  {starting ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{isStudent ? t("play.start") : t("play.test")}
+                  {starting ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}{canParticipateInRanking ? t("play.start") : t("play.test")}
                 </button>
-                {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.teacherTestNotice")}</p>}
+                {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("play.teacherTestNotice")}</p>}
               </section>
 
-              {isStudent && (
+              {canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
                   <div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>
                   <p className="mt-1 text-sm text-muted">{t("play.bestScoresHint")}</p>
@@ -335,8 +335,8 @@ export default function MemoryGamePage() {
 
           {phase === "finished" && (
             <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
-              <ConfettiCelebration active={isStudent && result !== null && result.attempt.totalPairs > 0 && result.attempt.matchedPairs === result.attempt.totalPairs} />
-              <h2 className="text-xl font-bold text-dark">{isStudent ? t("play.result") : t("play.previewFinished")}</h2>
+              <ConfettiCelebration active={canParticipateInRanking && result !== null && result.attempt.totalPairs > 0 && result.attempt.matchedPairs === result.attempt.totalPairs} />
+              <h2 className="text-xl font-bold text-dark">{canParticipateInRanking ? t("play.result") : t("play.previewFinished")}</h2>
               {result ? (
                 <>
                   <p className="mt-3 text-3xl font-bold text-dark">{result.attempt.score}/100 {t("activities.play.memory.points")}</p>
@@ -345,9 +345,9 @@ export default function MemoryGamePage() {
                   <p className={`mt-4 rounded-xl px-4 py-3 text-sm font-semibold ${result.isInRanking ? "bg-emerald-50 text-emerald-800" : "bg-background text-muted"}`}>{result.isInRanking ? t("play.rankingSuccess") : t("play.rankingMiss")}</p>
                 </>
               ) : <p className="mt-3 text-sm text-muted">{submitError || (movePending ? t("activities.play.memory.savingResult") : t("activities.play.memory.submitError"))}</p>}
-              {!isStudent && <p className="mt-3 text-sm text-muted">{submitError || t("activities.play.memory.teacherPreview")}</p>}
+              {!canParticipateInRanking && <p className="mt-3 text-sm text-muted">{submitError || t("activities.play.memory.teacherPreview")}</p>}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <button type="button" onClick={() => { setPhase("ready"); setCards([]); setSessionToken(""); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{isStudent ? t("play.playAgain") : t("play.tryAgain")}</button>
+                <button type="button" onClick={() => { setPhase("ready"); setCards([]); setSessionToken(""); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{canParticipateInRanking ? t("play.playAgain") : t("play.tryAgain")}</button>
               </div>
             </section>
           )}
