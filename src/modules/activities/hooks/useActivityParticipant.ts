@@ -24,10 +24,7 @@ export function useActivityParticipant(authenticatedName?: string) {
   const [studentName, setStudentName] = useState("");
 
   useEffect(() => {
-    if (authenticatedName) {
-      setStudentName(authenticatedName);
-      return;
-    }
+    if (authenticatedName) return;
 
     try {
       const storedValue = window.localStorage.getItem(STORAGE_KEY);
