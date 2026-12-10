@@ -304,10 +304,10 @@ export default function WordMatchingPlayPage() {
       }
       if (session?.executionItems) {
         const sourceIds = new Map<string, string>(
-          session.executionItems.sources.map((item) => [item.key, item.id]),
+          session.executionItems.sources.map((item): [string, string] => [item.key, item.id]),
         );
         const targetIds = new Map<string, string>(
-          session.executionItems.targets.map((item) => [item.key, item.id]),
+          session.executionItems.targets.map((item): [string, string] => [item.key, item.id]),
         );
         const hasMissingIdentifier =
           sources.some((item) => !sourceIds.has(getDragItemKey(item))) ||
