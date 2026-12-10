@@ -7,6 +7,8 @@ import axios from "axios";
 import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
@@ -139,7 +141,8 @@ export default function MultipleChoicePlayPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const participant = useActivityParticipant(user?.name);
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
@@ -372,6 +375,7 @@ export default function MultipleChoicePlayPage() {
                     </p>
                   </div>
                 </div>
+                {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 <button
                   type="button"
                   onClick={start}
