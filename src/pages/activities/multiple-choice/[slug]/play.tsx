@@ -238,7 +238,7 @@ export default function MultipleChoicePlayPage() {
     return () => {
       active = false;
     };
-  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t]);
+  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t, participant]);
 
   const finish = useCallback(
     async (finalAnswers: Record<string, string>) => {
@@ -282,7 +282,7 @@ export default function MultipleChoicePlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, canParticipateInRanking, participant.payload, phase, sessionToken, submitting, t],
+    [activity, canParticipateInRanking, phase, sessionToken, submitting, t, participant],
   );
 
   async function start(): Promise<void> {

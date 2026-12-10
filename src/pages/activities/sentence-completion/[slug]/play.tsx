@@ -196,7 +196,7 @@ export default function SentenceCompletionPlayPage() {
     return () => {
       active = false;
     };
-  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t]);
+  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t, participant]);
 
   const finishActivity = useCallback(
     async (finalAnswers: Record<string, string>) => {
@@ -239,7 +239,7 @@ export default function SentenceCompletionPlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, canParticipateInRanking, participant.payload, phase, sessionToken, submitting, t],
+    [activity, canParticipateInRanking, phase, sessionToken, submitting, t, participant],
   );
 
   function assign(blankId: string, wordId: string): void {

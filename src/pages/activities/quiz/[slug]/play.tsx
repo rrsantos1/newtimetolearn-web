@@ -217,7 +217,7 @@ export default function PlayQuizPage() {
     }
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t, user]);
+  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t, user, participant]);
 
   const finishQuiz = useCallback(async (finalAnswers: Record<string, string>): Promise<void> => {
     if (!activity || phase !== "playing" || submitting) return;
@@ -247,7 +247,7 @@ export default function PlayQuizPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, canParticipateInRanking, participant.payload, phase, questions, sessionToken, submitting, t]);
+  }, [activity, canParticipateInRanking, phase, questions, sessionToken, submitting, t, participant]);
 
   async function retrySubmission(): Promise<void> {
     if (!activity || submitting) return;
