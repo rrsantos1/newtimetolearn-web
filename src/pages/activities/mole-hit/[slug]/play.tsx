@@ -227,7 +227,6 @@ export default function MoleHitPlayPage() {
       completedCyclesRef.current += 1;
     }
     const option = optionQueueRef.current.shift() ?? "";
-    const isCorrect = correctOptions.includes(option);
     setActiveHole({ eventId: "preview", index: safeHole, option, resolved: null });
     if (visibleTimeoutRef.current !== null) window.clearTimeout(visibleTimeoutRef.current);
     const visibleMs = settings.visibleMs;
@@ -235,7 +234,6 @@ export default function MoleHitPlayPage() {
       () => setActiveHole((current) => current?.index === safeHole ? null : current),
       visibleMs,
     );
-    void isCorrect;
   }, [activity, finishGame, holeCount, isStudent, participant.participantId, phase, settings.visibleMs, t]);
 
   useEffect(() => {
