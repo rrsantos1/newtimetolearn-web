@@ -283,8 +283,11 @@ export default function PlayQuizPage() {
     setSubmitError("");
     try {
       if (canParticipateInRanking) {
-        const token = await submitQuizAttemptService.start(activity.slug, participant.payload());
-        setSessionToken(token);
+        const session = await submitQuizAttemptService.startSession(activity.slug, participant.payload());
+        if (session.versionNumber !== activity.version.versionNumber) {
+          throw new Error(t("activities.play.quiz.submitError"));
+        }
+        setSessionToken(session.sessionToken);
       } else {
         setSessionToken("");
       }
