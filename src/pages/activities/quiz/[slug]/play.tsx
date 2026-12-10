@@ -8,6 +8,8 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, LoaderCircle, Play, Trophy, XCircle } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { getQuizService, type EditableQuizActivity } from "@/modules/activities/services/getQuizService";
 import { submitQuizAttemptService, type QuizAttemptResult } from "@/modules/activities/services/submitQuizAttemptService";
 import { getQuizRankingService, type QuizRankingEntry } from "@/modules/activities/services/getQuizRankingService";
@@ -140,7 +142,8 @@ export default function PlayQuizPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const participant = useActivityParticipant(user?.name);
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableQuizActivity | null>(null);
@@ -199,7 +202,7 @@ export default function PlayQuizPage() {
         }
         setActivity(result);
         setQuestions(shuffleQuiz(parsedQuestions));
-        if (user?.roles.includes("STUDENT")) void loadRanking(result.slug);
+        if (isStudent) void loadRanking(result.slug);
       } catch (loadError: unknown) {
         if (!cancelled) setError(getErrorMessage(loadError));
       } finally {
@@ -330,6 +333,7 @@ export default function PlayQuizPage() {
                     <div><p className="text-muted">{t("play.questions")}</p><p className="mt-1 font-semibold text-dark">{questions.length}</p></div>
                                         <div><p className="text-muted">{t("activities.play.requiredAnswers")}</p><p className="mt-1 font-semibold text-dark">{t("activities.play.allBeforeNext")}</p></div>
                   </div>
+                  {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                   <button type="button" onClick={startQuiz} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                     <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
                   </button>
