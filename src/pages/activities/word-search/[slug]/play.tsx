@@ -1,3 +1,4 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import { useCallback, useEffect, useState } from "react";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import Link from "next/link";
@@ -130,7 +131,7 @@ export default function PlayWordSearchPage() {
       try {
         const result = user
           ? await getWordSearchActivityService.execute(slug)
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableWordSearchActivity>(slug);
+          : getPublicActivityExecutionService.execute<EditableWordSearchActivity>(slug);
         if (cancelled) return;
         if (result.type !== "word_search") {
           setError(t("activities.play.wordSearch.typeError"));
