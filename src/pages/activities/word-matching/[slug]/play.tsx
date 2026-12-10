@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { useRouter } from "next/router";
+import api from "@/lib/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
@@ -187,11 +188,11 @@ export default function WordMatchingPlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = await (
-          await import("@/modules/activities/services/getPublicActivityExecutionService")
-        ).getPublicActivityExecutionService.execute<
-          ActivityResponse["data"]
-        >(slug);
+        const loaded = user
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await (
+              await import("@/modules/activities/services/getPublicActivityExecutionService")
+            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "word_matching")
           throw new Error(t("activities.play.wordMatching.typeError"));
