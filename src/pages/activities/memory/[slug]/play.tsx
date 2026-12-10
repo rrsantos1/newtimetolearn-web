@@ -1,3 +1,5 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
+import api from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -178,15 +180,11 @@ export default function MemoryGamePage() {
       try {
         const loaded = user
           ? (
-              await (
-                await import("@/lib/api")
-              ).default.get<ActivityResponse>(
+              api.get<ActivityResponse>(
                 `/activities/${encodeURIComponent(slug)}`,
               )
             ).data.data
-          : await (
-              await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<
+          : getPublicActivityExecutionService.execute<
               ActivityResponse["data"]
             >(slug);
         if (!active) return;
