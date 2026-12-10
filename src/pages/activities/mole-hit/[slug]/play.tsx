@@ -11,7 +11,7 @@ import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import { submitMoleHitAttemptService, type MoleHitAttemptResult } from "@/modules/activities/services/submitMoleHitAttemptService";
+import { moleHitGameSessionService, type MoleHitAttemptResult } from "@/modules/activities/services/moleHitGameSessionService";
 import { getMoleHitRankingService } from "@/modules/activities/services/getMoleHitRankingService";
 import type { MoleHitRankingEntry } from "@/modules/activities/services/getMoleHitRankingService";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -25,13 +25,13 @@ interface ActivityResponse {
       name: string;
       description: string | null;
       difficulty: "EASY" | "MEDIUM" | "HARD";
-      content: { holeCount: 6 | 9 | 12; theme?: string; correctOptions: string[]; incorrectOptions: string[] };
+      content: { holeCount: 6 | 9 | 12; theme?: string; correctOptions?: string[]; incorrectOptions?: string[] };
     };
   };
 }
 
 type GamePhase = "ready" | "countdown" | "playing" | "finished";
-type ActiveMole = { index: number; option: string; isCorrect: boolean; resolved: "correct" | "incorrect" | null };
+type ActiveMole = { eventId: string; index: number; option: string; resolved: "correct" | "incorrect" | null };
 
 function shuffleOptions(options: string[], previousFirst: string): string[] {
   const shuffled = [...options];
@@ -106,7 +106,7 @@ export default function MoleHitPlayPage() {
   const hitsRef = useRef(0);
   const missesRef = useRef(0);
   const gameEndedRef = useRef(false);
-  const attemptTokenRef = useRef("");
+  const sessionTokenRef = useRef("");
   const spawnTimeoutRef = useRef<number | null>(null);
   const visibleTimeoutRef = useRef<number | null>(null);
   const hitEffectTimeoutRef = useRef<number | null>(null);
@@ -153,7 +153,7 @@ export default function MoleHitPlayPage() {
   }, [router.isReady, slug, user, loadRanking, t]);
 
   const finishGame = useCallback(async (): Promise<void> => {
-    if (phase !== "playing" || !activity || gameEndedRef.current) return;
+    if (!activity || gameEndedRef.current) return;
     gameEndedRef.current = true;
     setPhase("finished");
     setActiveHole(null);
@@ -168,8 +168,13 @@ export default function MoleHitPlayPage() {
       setSubmitError(t("activities.play.moleHit.previewNotice"));
       return;
     }
+    if (!sessionTokenRef.current) {
+      setScoreSaving(false);
+      setSubmitError(t("activities.play.moleHit.submitError"));
+      return;
+    }
     try {
-      const submitted = await submitMoleHitAttemptService.execute(activity.slug, attemptTokenRef.current, hitsRef.current, missesRef.current);
+      const submitted = await moleHitGameSessionService.finish(activity.slug, sessionTokenRef.current, participant.participantId || undefined);
       setResult(submitted);
       setRanking(submitted.ranking);
     } catch (error: unknown) {
@@ -177,10 +182,29 @@ export default function MoleHitPlayPage() {
     } finally {
       setScoreSaving(false);
     }
-  }, [activity, isStudent, phase, t]);
+  }, [activity, isStudent, participant.participantId, t]);
 
   const spawnMole = useCallback(() => {
     if (phase !== "playing" || gameEndedRef.current) return;
+    if (isStudent) {
+      if (!activity || !sessionTokenRef.current) return;
+      void moleHitGameSessionService.advance(activity.slug, sessionTokenRef.current, participant.participantId || undefined)
+        .then((session) => {
+          setHits(session.hits);
+          setMisses(session.misses);
+          hitsRef.current = session.hits;
+          missesRef.current = session.misses;
+          if (session.gameFinished) {
+            void finishGame();
+            return;
+          }
+          if (session.event) {
+            setActiveHole({ eventId: session.event.eventId, index: session.event.holeIndex, option: session.event.option, resolved: null });
+          }
+        })
+        .catch((error: unknown) => setSubmitError(getErrorMessage(error, t("activities.play.moleHit.submitError"))));
+      return;
+    }
     const nextHole = Math.floor(Math.random() * holeCount);
     const safeHole = lastSpawnRef.current === nextHole && holeCount > 1 ? (nextHole + 1) % holeCount : nextHole;
     lastSpawnRef.current = safeHole;
@@ -199,14 +223,15 @@ export default function MoleHitPlayPage() {
     }
     const option = optionQueueRef.current.shift() ?? "";
     const isCorrect = correctOptions.includes(option);
-    setActiveHole({ index: safeHole, option, isCorrect, resolved: null });
+    setActiveHole({ eventId: "preview", index: safeHole, option, resolved: null });
     if (visibleTimeoutRef.current !== null) window.clearTimeout(visibleTimeoutRef.current);
     const visibleMs = settings.visibleMs;
     visibleTimeoutRef.current = window.setTimeout(
       () => setActiveHole((current) => current?.index === safeHole ? null : current),
       visibleMs,
     );
-  }, [activity, finishGame, holeCount, phase, settings.visibleMs]);
+    void isCorrect;
+  }, [activity, finishGame, holeCount, isStudent, participant.participantId, phase, settings.visibleMs, t]);
 
   useEffect(() => {
     if (phase !== "countdown") return;
@@ -215,7 +240,6 @@ export default function MoleHitPlayPage() {
         window.clearInterval(timer);
         countdownValueRef.current = 0;
         setCountdown(0);
-        attemptTokenRef.current = crypto.randomUUID();
         gameEndedRef.current = false;
         setPhase("playing");
         return;
@@ -230,26 +254,30 @@ export default function MoleHitPlayPage() {
     if (phase !== "playing") return;
     let timer: number;
     const scheduleNext = (): void => {
-      spawnMole();
-      const spawnMs = settings.spawnMs;
-      timer = window.setTimeout(scheduleNext, spawnMs);
+      timer = window.setTimeout(() => {
+        if (gameEndedRef.current) return;
+        spawnMole();
+        scheduleNext();
+      }, settings.spawnMs);
       spawnTimeoutRef.current = timer;
     };
+    if (!isStudent) spawnMole();
     scheduleNext();
     return () => {
       window.clearTimeout(timer);
       if (spawnTimeoutRef.current !== null) window.clearTimeout(spawnTimeoutRef.current);
       if (visibleTimeoutRef.current !== null) window.clearTimeout(visibleTimeoutRef.current);
     };
-  }, [phase, settings.spawnMs, spawnMole]);
+  }, [isStudent, phase, settings.spawnMs, spawnMole]);
 
-  function startGame(): void {
+  async function startGame(): Promise<void> {
     hitsRef.current = 0;
     missesRef.current = 0;
     lastSpawnRef.current = null;
     optionQueueRef.current = [];
     previousCycleFirstRef.current = "";
     completedCyclesRef.current = 0;
+    sessionTokenRef.current = "";
     setHits(0);
     setMisses(0);
     setActiveHole(null);
@@ -257,9 +285,29 @@ export default function MoleHitPlayPage() {
     if (hitEffectTimeoutRef.current !== null) window.clearTimeout(hitEffectTimeoutRef.current);
     setResult(null);
     setSubmitError("");
+    gameEndedRef.current = false;
+    if (isStudent && activity) {
+      setScoreSaving(true);
+      try {
+        const session = await moleHitGameSessionService.start(activity.slug, selectedDifficulty, participant.payload());
+        sessionTokenRef.current = session.sessionToken ?? "";
+        setHits(session.hits);
+        setMisses(session.misses);
+        hitsRef.current = session.hits;
+        missesRef.current = session.misses;
+        if (session.event) {
+          setActiveHole({ eventId: session.event.eventId, index: session.event.holeIndex, option: session.event.option, resolved: null });
+        }
+      } catch (error: unknown) {
+        setSubmitError(getErrorMessage(error, t("activities.play.moleHit.submitError")));
+        setScoreSaving(false);
+        return;
+      } finally {
+        setScoreSaving(false);
+      }
+    }
     countdownValueRef.current = 3;
     setCountdown(3);
-    gameEndedRef.current = false;
     setPhase("countdown");
     window.requestAnimationFrame(() => {
       gameBoardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -269,8 +317,36 @@ export default function MoleHitPlayPage() {
   function hitHole(index: number): void {
     if (phase !== "playing" || gameEndedRef.current) return;
     if (activeHole?.index === index && activeHole.resolved !== null) return;
+    if (isStudent) {
+      if (!activeHole || !sessionTokenRef.current) return;
+      void moleHitGameSessionService.hit(activity?.slug ?? slug, sessionTokenRef.current, activeHole.eventId, index, participant.participantId || undefined)
+        .then((session) => {
+          hitsRef.current = session.hits;
+          missesRef.current = session.misses;
+          setHits(session.hits);
+          setMisses(session.misses);
+          if (index !== activeHole.index) {
+            playActivitySound("error");
+            return;
+          }
+          if (!session.eventResolved) return;
+          setActiveHole({ ...activeHole, resolved: session.correct ? "correct" : "incorrect" });
+          if (session.correct) {
+            setHitEffect({ index, key: ++hitEffectCounterRef.current });
+            playActivitySound("success");
+            if (hitEffectTimeoutRef.current !== null) window.clearTimeout(hitEffectTimeoutRef.current);
+            hitEffectTimeoutRef.current = window.setTimeout(() => setHitEffect(null), 650);
+          } else {
+            playActivitySound("error");
+          }
+        })
+        .catch((error: unknown) => setSubmitError(getErrorMessage(error, t("activities.play.moleHit.submitError"))));
+      return;
+    }
     if (activeHole?.index === index) {
-      if (activeHole.isCorrect) {
+      const content = activity?.version.content;
+      const isCorrect = content?.correctOptions?.includes(activeHole.option) ?? false;
+      if (isCorrect) {
         hitsRef.current += 1;
         setHits(hitsRef.current);
         setActiveHole({ ...activeHole, resolved: "correct" });
@@ -307,7 +383,7 @@ export default function MoleHitPlayPage() {
                   <div><label htmlFor="mole-hit-difficulty" className="mb-1 block text-sm font-semibold text-dark">{t("play.mode")}</label><select id="mole-hit-difficulty" value={selectedDifficulty} onChange={(event) => setSelectedDifficulty(event.target.value as "EASY" | "MEDIUM" | "HARD")} className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><option value="EASY">{t("activities.play.moleHit.easy")}</option><option value="MEDIUM">{t("activities.play.moleHit.medium")}</option><option value="HARD">{t("activities.play.moleHit.hard")}</option></select><p className="mt-1 text-xs text-muted">{t("play.readyDescription")}</p></div>
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>
+                <button type="button" disabled={!participant.isNameValid} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}><Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}</button>
                 {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
               </section>
               {isStudent && <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7"><div className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("play.rankingCurrent")}</h2></div>{rankingLoading ? <div role="status" className="mt-5 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />{t("play.loadingRanking")}</div> : rankingError ? <p role="alert" className="mt-4 text-sm text-amber-800">{rankingError}</p> : <RankingList ranking={ranking} />}</section>}
