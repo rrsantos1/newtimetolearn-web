@@ -303,8 +303,12 @@ export default function WordMatchingPlayPage() {
         throw new Error(t("activities.play.wordMatching.submitError"));
       }
       if (session?.executionItems) {
-        const sourceIds = new Map(session.executionItems.sources.map((item) => [item.key, item.id]));
-        const targetIds = new Map(session.executionItems.targets.map((item) => [item.key, item.id]));
+        const sourceIds = new Map<string, string>(
+          session.executionItems.sources.map((item) => [item.key, item.id]),
+        );
+        const targetIds = new Map<string, string>(
+          session.executionItems.targets.map((item) => [item.key, item.id]),
+        );
         const hasMissingIdentifier =
           sources.some((item) => !sourceIds.has(getDragItemKey(item))) ||
           targets.some((item) => !targetIds.has(getDragItemKey(item)));
