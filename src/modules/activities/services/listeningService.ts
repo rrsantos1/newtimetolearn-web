@@ -266,6 +266,13 @@ export const listeningService = {
     return response.data.data;
   },
 
+  async getRanking(slug: string): Promise<ListeningAttemptResult["ranking"]> {
+    const response = await api.get<{ success: true; data: { ranking: ListeningAttemptResult["ranking"] } }>(
+      `/activities/${encodeURIComponent(slug)}/ranking`,
+    );
+    return response.data.data.ranking;
+  },
+
   async startSession(
     slug: string,
     participant: { participantId?: string; studentName?: string },
