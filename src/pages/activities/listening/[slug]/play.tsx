@@ -12,7 +12,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import { listeningService } from "@/modules/activities/services/listeningService";
+
 import type {
   ListeningAttemptResult,
   ListeningExecutionActivity,
