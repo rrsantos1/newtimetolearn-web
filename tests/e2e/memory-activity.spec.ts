@@ -6,17 +6,13 @@ const activity = {
   version: {
     name: "Memória E2E",
     description: "Atividade usada nos testes automatizados.",
-    content: {
-      pairs: [
-        {
-          id: "pair-one",
-          first: { type: "text", value: "Hello" },
-          second: { type: "text", value: "Hello" },
-        },
-      ],
-    },
+    content: { pairCount: 1 },
   },
 };
+
+const firstCardId = "10000000-0000-4000-8000-000000000001";
+const secondCardId = "10000000-0000-4000-8000-000000000002";
+const sessionToken = "test-memory-session-token-123456789";
 
 test.describe("public memory activity", () => {
   test.beforeEach(async ({ page }) => {
@@ -24,64 +20,113 @@ test.describe("public memory activity", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({
-          success: true,
-          data: activity,
-        }),
+        body: JSON.stringify({ success: true, data: activity }),
+      });
+    });
+
+    await page.route("**/activities/memory-e2e/ranking", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, data: { ranking: [] } }),
       });
     });
   });
 
-  test("loads the ready screen with activity details", async ({ page }) => {
+  test("loads the ready screen and asks for an anonymous participant name", async ({ page }) => {
     await page.goto("/pt-BR/activities/memory/memory-e2e/play");
 
-    await expect(
-      page.getByRole("heading", { name: "Memória E2E" }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Preparado para o desafio?" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Memória E2E" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Preparado para o desafio?" })).toBeVisible();
     await expect(page.getByText("Quantidade de pares")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Iniciar atividade" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Iniciar atividade" })).toBeDisabled();
+    await expect(page.getByLabel("Seu nome para o ranking")).toBeVisible();
   });
 
-  test("completes an anonymous preview without registering a ranked attempt", async ({
-    page,
-  }) => {
-    let attemptRequests = 0;
+  test("validates card matches and records the score through the server session", async ({ page }) => {
+    let flipRequests = 0;
+    let finishRequests = 0;
+    let legacyAttemptRequests = 0;
 
-    await page.route("**/activities/*/memory/attempts", async (route) => {
-      attemptRequests += 1;
+    await page.route("**/activities/memory-e2e/memory/session", async (route) => {
+      const payload = route.request().postDataJSON() as { participantId?: string; studentName?: string };
+      expect(payload.participantId).toBeTruthy();
+      expect(payload.studentName).toBe("Aluno Teste");
       await route.fulfill({
-        status: 500,
+        status: 201,
         contentType: "application/json",
         body: JSON.stringify({
-          success: false,
-          error: { message: "Anonymous attempts must not be submitted." },
+          success: true,
+          data: {
+            sessionToken,
+            totalPairs: 1,
+            expiresAt: new Date(Date.now() + 60_000).toISOString(),
+            cards: [
+              { cardId: firstCardId, item: { type: "text", value: "Hello" } },
+              { cardId: secondCardId, item: { type: "text", value: "Hello" } },
+            ],
+          },
         }),
       });
     });
 
+    await page.route("**/activities/memory-e2e/memory/session/*/flip", async (route) => {
+      flipRequests += 1;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: flipRequests === 1
+            ? { awaitingSecond: true, matched: false, matchedCardIds: [], matchedPairs: 0, totalPairs: 1, wrongAttempts: 0 }
+            : { awaitingSecond: false, matched: true, matchedCardIds: [firstCardId, secondCardId], matchedPairs: 1, totalPairs: 1, wrongAttempts: 0 },
+        }),
+      });
+    });
+
+    await page.route("**/activities/memory-e2e/memory/session/*/finish", async (route) => {
+      finishRequests += 1;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            attempt: {
+              id: "attempt-e2e",
+              score: 100,
+              accuracyPoints: 100,
+              totalPairs: 1,
+              matchedPairs: 1,
+              wrongAttempts: 0,
+              penaltyPoints: 0,
+              createdAt: new Date().toISOString(),
+            },
+            ranking: [],
+            isInRanking: false,
+          },
+        }),
+      });
+    });
+
+    await page.route("**/activities/memory-e2e/memory/attempts", async (route) => {
+      legacyAttemptRequests += 1;
+      await route.fulfill({ status: 500, body: "Legacy endpoint must not be used." });
+    });
+
     await page.goto("/pt-BR/activities/memory/memory-e2e/play");
+    await page.getByLabel("Seu nome para o ranking").fill("Aluno Teste");
     await page.getByRole("button", { name: "Iniciar atividade" }).click();
 
     const hiddenCards = page.getByRole("button", { name: "Revelar carta" });
     await expect(hiddenCards).toHaveCount(2);
-
     await hiddenCards.nth(0).click();
-    await page.getByRole("button", { name: "Revelar carta" }).click();
+    await hiddenCards.nth(0).click();
 
-    await expect(
-      page.getByRole("heading", { name: "Prévia concluída" }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        "Prévia concluída. O resultado não foi registrado no ranking dos alunos.",
-        { exact: true },
-      ).first(),
-    ).toBeVisible();
-    expect(attemptRequests).toBe(0);
+    await expect(page.getByRole("heading", { name: "Resultado final" })).toBeVisible();
+    await expect(page.getByText("100/100")).toBeVisible();
+    expect(flipRequests).toBe(2);
+    expect(finishRequests).toBe(1);
+    expect(legacyAttemptRequests).toBe(0);
   });
 });
