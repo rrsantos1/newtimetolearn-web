@@ -21,7 +21,7 @@ const ranking = [
   {
     position: 1,
     studentName: "Aluno de Teste",
-    score: 100,
+    score: 1000,
     createdAt: "2026-11-07T12:00:00.000Z",
   },
 ];
