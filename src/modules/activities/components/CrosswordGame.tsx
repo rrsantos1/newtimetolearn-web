@@ -2,7 +2,13 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 
-export interface CrosswordAnswerInput {\n  number: number;\n  direction: "across" | "down";\n  answer: string;\n}\n\nexport interface CrosswordClue {
+export interface CrosswordAnswerInput {
+  number: number;
+  direction: "across" | "down";
+  answer: string;
+}
+
+export interface CrosswordClue {
   number: number;
   clue: string;
   direction: "across" | "down";
