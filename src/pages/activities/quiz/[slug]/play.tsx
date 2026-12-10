@@ -10,7 +10,7 @@ import { ArrowLeft, CheckCircle2, LoaderCircle, Play, Trophy, XCircle } from "lu
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import { getQuizService, type EditableQuizActivity } from "@/modules/activities/services/getQuizService";
+import type { EditableQuizActivity } from "@/modules/activities/services/getQuizService";
 import { submitQuizAttemptService, type QuizAttemptResult } from "@/modules/activities/services/submitQuizAttemptService";
 import { getQuizRankingService, type QuizRankingEntry } from "@/modules/activities/services/getQuizRankingService";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
