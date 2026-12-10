@@ -52,7 +52,7 @@ export default function SentenceOrderPlayPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
-  const isStudent = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -148,7 +148,7 @@ export default function SentenceOrderPlayPage() {
     }
     setCompletedAnswers(nextAnswers);
     setPhase("finished");
-    if (!isStudent || !activity) {
+    if (!canParticipateInRanking || !activity) {
       if (previewPoints === 100) playActivitySound("applause");
       return;
     }
@@ -175,7 +175,7 @@ export default function SentenceOrderPlayPage() {
         <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.sentenceOrder.instructions")}</p>
         <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
+                <button type="button" disabled={!participant.isNameValid} onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{canParticipateInRanking ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>
@@ -262,10 +262,10 @@ export default function SentenceOrderPlayPage() {
         </div>
       </section>}
       {phase === "finished" && <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-        {(isStudent ? result?.attempt.score === 100 : previewPoints === 100) && <ConfettiCelebration active={true} />}
+        {(canParticipateInRanking ? result?.attempt.score === 100 : previewPoints === 100) && <ConfettiCelebration active={true} />}
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
         <h2 className="mt-4 text-2xl font-bold text-dark">{t("activities.play.sentenceOrder.completed")}</h2>
-        {isStudent && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {canParticipateInRanking && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.score")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.score}/100</p></div>
           <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.correctAnswers")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.correctCount}/{result.attempt.totalItems}</p></div>
           <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.sentences")}</p><p className="mt-1 text-2xl font-bold text-dark">{sentences.length}</p></div>
