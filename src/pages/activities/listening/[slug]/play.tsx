@@ -117,7 +117,7 @@ export default function PlayListeningPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -183,10 +183,10 @@ export default function PlayListeningPage() {
     if ((phase !== "playing" && !(retry && phase === "finished")) || submittedRef.current || !activity) return;
     submittedRef.current = true;
     setPhase("finished");
-    setSubmitting(isStudent);
+    setSubmitting(canParticipateInRanking);
     setSubmitError("");
 
-    if (!isStudent) {
+    if (!canParticipateInRanking) {
       setSubmitting(false);
       setPreviewNotice(t("activities.play.listening.previewNotice"));
       return;
@@ -222,7 +222,7 @@ export default function PlayListeningPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, answers, isStudent, passages, phase, participant.participantId, sessionToken, t, user]);
+  }, [activity, answers, canParticipateInRanking, passages, phase, participant.participantId, sessionToken, t, user]);
 
 
 
@@ -233,10 +233,10 @@ export default function PlayListeningPage() {
     setSubmitError("");
     setPreviewNotice("");
     setSessionToken("");
-    setSubmitting(isStudent);
+    setSubmitting(canParticipateInRanking);
 
     try {
-      if (isStudent) {
+      if (canParticipateInRanking) {
         const session = await listeningService.startSession(
           slug,
           user ? {} : participant.payload(),
@@ -290,11 +290,11 @@ export default function PlayListeningPage() {
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                 <button type="button" disabled={!participant.isNameValid || (!user && !participant.participantId) || submitting} onClick={() => void startActivity()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
-                  <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
+                  <Play size={18} aria-hidden="true" />{canParticipateInRanking ? t("play.start") : t("play.test")}
                 </button>
                 {submitError && <p role="alert" className="mt-3 text-sm text-red-700">{submitError}</p>}
                 {submitting && <p role="status" className="mt-3 text-sm text-muted">{t("play.correcting")}</p>}
-                {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
+                {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
               </section>
             )}
 
@@ -344,7 +344,7 @@ export default function PlayListeningPage() {
                 ) : (
                   <>
                     <div>
-                      <ConfettiCelebration active={isStudent && result !== null && result.attempt.totalBlanks > 0 && result.attempt.correctBlanks === result.attempt.totalBlanks} />
+                      <ConfettiCelebration active={canParticipateInRanking && result !== null && result.attempt.totalBlanks > 0 && result.attempt.correctBlanks === result.attempt.totalBlanks} />
                       <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t("play.result")}</p>
                       {result ? (
                         <>
