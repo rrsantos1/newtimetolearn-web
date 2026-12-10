@@ -206,7 +206,7 @@ export default function PlayWordSearchPage() {
                       <Play size={24} aria-hidden="true" />
                     </div>
                     <h2 className="mt-4 text-xl font-bold text-dark">{t("play.readyTitle")}</h2>
-                    <p className="mt-2 text-sm leading-6 text-muted">
+                    <p className="mt-2 text-base leading-7 text-muted">
                       {t("activities.play.wordSearchInstruction")}
                     </p>
                                         {canParticipateInRanking && (
