@@ -1,3 +1,5 @@
+import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
+import api from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -137,8 +139,8 @@ export default function MoleHitPlayPage() {
     void (async () => {
       try {
         const loaded = user
-          ? (await (await import("@/lib/api")).default.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          ? (api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "mole_hit") throw new Error(t("activities.play.moleHit.typeError"));
         setActivity(loaded);
