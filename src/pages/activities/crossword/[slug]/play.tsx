@@ -16,6 +16,7 @@ import { getCrosswordRankingService, type CrosswordRankingEntry } from "@/module
 import type { EditableCrosswordActivity } from "@/modules/activities/types/crossword.types";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getCrosswordService } from "@/modules/activities/services/crossword/getCrosswordService";
 
 type CrosswordGrid = (string | null)[][];
 type GamePhase = "ready" | "playing" | "finished";
@@ -177,7 +178,9 @@ export default function PlayCrosswordPage() {
         return;
       }
       try {
-        const result = await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableCrosswordActivity>(slug);
+        const result = user
+          ? await getCrosswordService.execute(slug)
+          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<EditableCrosswordActivity>(slug);
         if (cancelled) return;
         if (result.type !== "crossword") {
           setError(t("activities.play.crossword.typeError"));
