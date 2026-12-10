@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
+import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import { listActivitiesService } from "@/modules/activities/services/listActivitiesService";
 import { updateActivityVisibilityService } from "@/modules/activities/services/updateActivityVisibilityService";
 import { activityTypeTranslationKeys } from "@/modules/activities/types/activityCatalog";
@@ -288,6 +289,7 @@ export default function PublicActivitiesAdminPage() {
                     : "rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-muted"}>
                     {activity.visibility === "PUBLIC" ? t("adminPublic.onHome") : t("adminPublic.authenticatedOnly")}
                   </span>
+                  <ActivityShareButton slug={activity.slug} type={activity.type} compact />
                   <button
                     type="button"
                     onClick={() => void toggleVisibility(activity)}
