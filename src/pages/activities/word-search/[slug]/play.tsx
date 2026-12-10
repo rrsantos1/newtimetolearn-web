@@ -154,7 +154,7 @@ export default function PlayWordSearchPage() {
 
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug, user, loadRanking, t]);
+  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t]);
 
   async function startGame(): Promise<void> {
     if (!activity || startingGame) return;
