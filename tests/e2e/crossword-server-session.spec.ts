@@ -142,7 +142,7 @@ test("public Crossword uses a server session and never submits to the legacy end
   await page.goto(`/pt-BR/activities/crossword/${slug}/play`);
   await expect(page.getByRole("heading", { name: "Cruzadinha E2E" }).first()).toBeVisible();
   await page.getByLabel("Seu nome para o ranking").fill("Aluno Crossword");
-  const startButton = page.getByRole("button", { name: "Iniciar atividade" });
+  const startButton = page.getByRole("button", { name: "Iniciar" });
   await expect(startButton).toBeEnabled();
   await startButton.click();
 
