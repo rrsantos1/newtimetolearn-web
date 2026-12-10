@@ -10,7 +10,7 @@ import { PublicActivityLayout } from "@/modules/activities/components/PublicActi
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import api from "@/lib/api";
+
 import {
   dragDropActivityService,
   type DragDropAttemptResult,
