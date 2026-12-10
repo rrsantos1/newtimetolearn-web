@@ -158,6 +158,8 @@ export default function PlayQuizPage() {
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [sessionToken, setSessionToken] = useState("");
   const [submitError, setSubmitError] = useState("");
 
 
@@ -228,7 +230,7 @@ export default function PlayQuizPage() {
         const optionId = finalAnswers[question.id];
         return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, submittedAnswers);
+      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, participant.payload());
       setAttemptResult(result);
       setRanking(result.ranking);
       const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
@@ -245,7 +247,7 @@ export default function PlayQuizPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, canParticipateInRanking, phase, questions, submitting, t]);
+  }, [activity, canParticipateInRanking, participant.payload, phase, questions, sessionToken, submitting, t]);
 
   async function retrySubmission(): Promise<void> {
     if (!activity || submitting) return;
@@ -256,7 +258,7 @@ export default function PlayQuizPage() {
         const optionId = answers[question.id];
         return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, submittedAnswers);
+      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, participant.payload());
       setAttemptResult(result);
       setRanking(result.ranking);
       const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
@@ -275,12 +277,26 @@ export default function PlayQuizPage() {
     }
   }
 
-  function startQuiz(): void {
-    setAnswers({});
-    setCurrentIndex(0);
-    setAttemptResult(null);
+  async function startQuiz(): Promise<void> {
+    if (!activity || starting) return;
+    setStarting(true);
     setSubmitError("");
-    setPhase("playing");
+    try {
+      if (canParticipateInRanking) {
+        const token = await submitQuizAttemptService.start(activity.slug, participant.payload());
+        setSessionToken(token);
+      } else {
+        setSessionToken("");
+      }
+      setAnswers({});
+      setCurrentIndex(0);
+      setAttemptResult(null);
+      setPhase("playing");
+    } catch (startFailure: unknown) {
+      setSubmitError(getErrorMessage(startFailure).replace("Não foi possível carregar o Quiz.", t("activities.play.quiz.submitError")));
+    } finally {
+      setStarting(false);
+    }
   }
   function chooseAnswer(questionId: string, optionId: string): void {
     setAnswers((previous) => ({ ...previous, [questionId]: optionId }));
@@ -340,7 +356,8 @@ export default function PlayQuizPage() {
                                         <div><p className="text-muted">{t("activities.play.requiredAnswers")}</p><p className="mt-1 font-semibold text-dark">{t("activities.play.allBeforeNext")}</p></div>
                   </div>
                   {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                  <button type="button" disabled={!participant.isNameValid} onClick={startQuiz} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                  {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
+                  <button type="button" disabled={!participant.isNameValid || starting} onClick={() => void startQuiz()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                     <Play size={18} aria-hidden="true" />{canParticipateInRanking ? t("play.start") : t("play.test")}
                   </button>
                   {!canParticipateInRanking && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}

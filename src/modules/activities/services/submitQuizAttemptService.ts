@@ -1,4 +1,8 @@
-import api from "@/lib/api";
+import {
+  rankedActivityGameSessionService,
+  type RankedActivityAnswer,
+  type RankedActivityParticipantPayload,
+} from "@/modules/activities/services/rankedActivityGameSessionService";
 
 export interface QuizAttemptResult {
   attempt: {
@@ -19,22 +23,48 @@ export interface QuizAttemptResult {
   correctAnswers: Array<{ questionId: string; optionId: string; explanation: string }>;
 }
 
-interface SubmitQuizAttemptResponse {
-  success: true;
-  data: QuizAttemptResult;
-}
-
 export interface QuizAnswerSubmission {
   questionId: string;
   optionId: string;
 }
 
 export const submitQuizAttemptService = {
-  async execute(slug: string, answers: QuizAnswerSubmission[]): Promise<QuizAttemptResult> {
-    const response = await api.post<SubmitQuizAttemptResponse>(
-      `/activities/${encodeURIComponent(slug)}/attempts`,
-      { wordsFound: [], answers },
+  async start(
+    slug: string,
+    participant: RankedActivityParticipantPayload,
+  ): Promise<string> {
+    const session = await rankedActivityGameSessionService.start(slug, "quiz", participant);
+    return session.sessionToken;
+  },
+
+  async execute(
+    slug: string,
+    sessionToken: string,
+    answers: QuizAnswerSubmission[],
+    participant: RankedActivityParticipantPayload,
+  ): Promise<QuizAttemptResult> {
+    const submitted = await rankedActivityGameSessionService.finish(
+      slug,
+      "quiz",
+      sessionToken,
+      answers.map((answer): RankedActivityAnswer => ({
+        itemId: answer.questionId,
+        selectedId: answer.optionId,
+      })),
+      participant,
     );
-    return response.data.data;
+    return {
+      attempt: {
+        id: submitted.attempt.id,
+        score: submitted.attempt.score,
+        accuracyPoints: submitted.attempt.accuracyPoints,
+        totalWords: submitted.attempt.totalItems,
+        wordsFound: submitted.corrections.flatMap((item) => item.selectedId ? [item.selectedId] : []),
+        createdAt: submitted.attempt.createdAt,
+      },
+      ranking: submitted.ranking,
+      isInRanking: submitted.isInRanking,
+      correctAnswers: submitted.correctAnswers,
+    };
   },
 };

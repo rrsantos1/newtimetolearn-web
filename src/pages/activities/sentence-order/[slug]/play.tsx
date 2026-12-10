@@ -62,7 +62,8 @@ export default function SentenceOrderPlayPage() {
   const [completedAnswers, setCompletedAnswers] = useState<DragDropAnswer[]>([]);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [draggedWordId, setDraggedWordId] = useState<string | null>(null);
-  const [attemptToken, setAttemptToken] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
+  const [starting, setStarting] = useState(false);
   const [result, setResult] = useState<DragDropAttemptResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -114,18 +115,28 @@ export default function SentenceOrderPlayPage() {
     return () => { active = false; };
   }, [router.isReady, slug, user, t]);
 
-  function start(): void {
-    if (!activity) return;
-    setSentenceIndex(0);
-    setCompletedAnswers([]);
-    setAvailableWords(shuffle(activity.version.content.sentences[0]?.words ?? []));
-    setOrderedWords([]);
-    setDraggedIndex(null);
-    setDraggedWordId(null);
-    setAttemptToken(globalThis.crypto.randomUUID());
-    setResult(null);
+  async function start(): Promise<void> {
+    if (!activity || starting) return;
+    setStarting(true);
     setSubmitError("");
-    setPhase("playing");
+    try {
+      const token = canParticipateInRanking
+        ? await dragDropActivityService.start(activity.slug, "sentence-order", participant.payload())
+        : "";
+      setSessionToken(token);
+      setSentenceIndex(0);
+      setCompletedAnswers([]);
+      setAvailableWords(shuffle(activity.version.content.sentences[0]?.words ?? []));
+      setOrderedWords([]);
+      setDraggedIndex(null);
+      setDraggedWordId(null);
+      setResult(null);
+      setPhase("playing");
+    } catch (startFailure: unknown) {
+      setSubmitError(getError(startFailure, t("activities.play.sentenceOrder.submitError")));
+    } finally {
+      setStarting(false);
+    }
   }
   function currentAnswers(): DragDropAnswer[] {
     if (!currentSentence) return [];
@@ -154,7 +165,7 @@ export default function SentenceOrderPlayPage() {
     }
     setSubmitting(true);
     try {
-      const submitted = await dragDropActivityService.submit(activity.slug, "sentence-order", nextAnswers, attemptToken);
+      const submitted = await dragDropActivityService.submit(activity.slug, "sentence-order", nextAnswers, sessionToken, participant.payload());
       setResult(submitted);
       if (submitted.attempt.score === 100) playActivitySound("applause");
       else if (submitted.attempt.correctCount > 0) playActivitySound("success");
@@ -175,7 +186,8 @@ export default function SentenceOrderPlayPage() {
         <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.sentenceOrder.instructions")}</p>
         <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{canParticipateInRanking ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
+                {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
+                <button type="button" disabled={!participant.isNameValid || starting} onClick={() => void start()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{canParticipateInRanking ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>

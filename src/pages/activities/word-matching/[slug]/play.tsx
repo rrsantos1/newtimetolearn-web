@@ -148,7 +148,8 @@ export default function WordMatchingPlayPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [selectedSourceId, setSelectedSourceId] = useState("");
   const [draggedSourceId, setDraggedSourceId] = useState("");
-  const [attemptToken, setAttemptToken] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
+  const [starting, setStarting] = useState(false);
   const [result, setResult] = useState<DragDropAttemptResult | null>(null);
   const [ranking, setRanking] = useState<DragDropRankingEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -242,7 +243,8 @@ export default function WordMatchingPlayPage() {
           activity.slug,
           "word-matching",
           answersToSubmit,
-          attemptToken,
+          sessionToken,
+          participant.payload(),
         );
         setResult(submitted);
         setRanking(submitted.ranking);
@@ -267,7 +269,7 @@ export default function WordMatchingPlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, attemptToken, canParticipateInRanking, phase, submitting, t],
+    [activity, canParticipateInRanking, participant.payload, phase, sessionToken, submitting, t],
   );
 
   function assign(sourceId: string, targetId: string): void {
@@ -284,13 +286,24 @@ export default function WordMatchingPlayPage() {
     setSelectedSourceId("");
   }
 
-  function start(): void {
-    setAttemptToken(globalThis.crypto.randomUUID());
-    setAnswers({});
-    setSelectedSourceId("");
-    setResult(null);
+  async function start(): Promise<void> {
+    if (!activity || starting) return;
+    setStarting(true);
     setSubmitError("");
-    setPhase("playing");
+    try {
+      const token = canParticipateInRanking
+        ? await dragDropActivityService.start(activity.slug, "word-matching", participant.payload())
+        : "";
+      setSessionToken(token);
+      setAnswers({});
+      setSelectedSourceId("");
+      setResult(null);
+      setPhase("playing");
+    } catch (startFailure: unknown) {
+      setSubmitError(getErrorMessage(startFailure, t("activities.play.wordMatching.submitError")));
+    } finally {
+      setStarting(false);
+    }
   }
 
   return (
@@ -359,9 +372,10 @@ export default function WordMatchingPlayPage() {
                   </div>
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
                 <button
-                  type="button" disabled={!participant.isNameValid}
-                  onClick={start}
+                  type="button" disabled={!participant.isNameValid || starting}
+                  onClick={() => void start()}
                   className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   style={{ color: "var(--primary-foreground)" }}
                 >
