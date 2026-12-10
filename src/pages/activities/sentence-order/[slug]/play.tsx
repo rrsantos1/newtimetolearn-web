@@ -4,6 +4,8 @@ import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import api from "@/lib/api";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
@@ -48,8 +50,9 @@ export default function SentenceOrderPlayPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const participant = useActivityParticipant(user?.name);
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -171,7 +174,8 @@ export default function SentenceOrderPlayPage() {
         <h2 className="mt-4 text-xl font-bold text-dark">{t("activities.play.sentenceOrder.readyTitle")}</h2>
         <p className="mt-2 text-sm leading-6 text-muted">{t("activities.play.sentenceOrder.instructions")}</p>
         <p className="mt-4 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceCount", { sentences: sentences.length, words: totalWords })}</p>
-        <button type="button" onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
+        {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                <button type="button" disabled={!participant.isNameValid} onClick={start} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white" style={{ color: "var(--primary-foreground)" }}><Play size={18} />{isStudent ? t("activities.play.sentenceOrder.start") : t("activities.play.sentenceOrder.test")}</button>
       </section>}
       {phase === "playing" && currentSentence && <section className="rounded-3xl border border-sky-200 bg-linear-to-br from-sky-50 via-white to-violet-50 p-6 shadow-md sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-dark">{t("activities.play.sentenceOrder.sentenceNumber", { current: sentenceIndex + 1, total: sentences.length })}</span></div>
