@@ -124,7 +124,7 @@ test.describe("public memory activity", () => {
     await hiddenCards.nth(0).click();
 
     await expect(page.getByRole("heading", { name: "Resultado final" })).toBeVisible();
-    await expect(page.getByText("100/100")).toBeVisible();
+    await expect(page.getByText("1000/1000")).toBeVisible();
     expect(flipRequests).toBe(2);
     expect(finishRequests).toBe(1);
     expect(legacyAttemptRequests).toBe(0);
