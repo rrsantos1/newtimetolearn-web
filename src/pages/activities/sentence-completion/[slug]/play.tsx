@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+import api from "@/lib/api";
 import Link from "next/link";
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -168,11 +169,11 @@ export default function SentenceCompletionPlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = await (
-          await import("@/modules/activities/services/getPublicActivityExecutionService")
-        ).getPublicActivityExecutionService.execute<
-          ActivityResponse["data"]
-        >(slug);
+        const loaded = user
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await (
+              await import("@/modules/activities/services/getPublicActivityExecutionService")
+            ).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "sentence_completion")
           throw new Error(t("activities.play.sentenceCompletion.typeError"));
