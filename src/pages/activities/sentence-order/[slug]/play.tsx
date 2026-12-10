@@ -18,7 +18,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 interface Word { id: string; text: string }
 interface Sentence { id: string; words: Word[] }
-interface ActivityData { slug: string; type: string; version: { name: string; description: string | null; content: { sentences: Sentence[] } } }
+interface ActivityData { slug: string; type: string; version: { versionNumber: number; name: string; description: string | null; content: { sentences: Sentence[] } } }
 type Phase = "ready" | "playing" | "finished";
 function shuffle<T extends { id: string }>(items: T[]): T[] {
   const result = [...items];
@@ -136,10 +136,13 @@ export default function SentenceOrderPlayPage() {
     setStarting(true);
     setSubmitError("");
     try {
-      const token = canParticipateInRanking
-        ? await dragDropActivityService.start(activity.slug, "sentence-order", participant.payload())
-        : "";
-      setSessionToken(token);
+      const session = canParticipateInRanking
+        ? await dragDropActivityService.startWithIdentifiers(activity.slug, "sentence-order", participant.payload())
+        : null;
+      if (canParticipateInRanking && session?.versionNumber !== activity.version.versionNumber) {
+        throw new Error(t("activities.play.sentenceOrder.submitError"));
+      }
+      setSessionToken(session?.sessionToken ?? "");
       setSentenceIndex(0);
       setCompletedAnswers([]);
       setAvailableWords(shuffle(activity.version.content.sentences[0]?.words ?? []));
