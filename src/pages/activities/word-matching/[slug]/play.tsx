@@ -17,7 +17,7 @@ import {
   type DragDropRankingEntry,
 } from "@/modules/activities/services/dragDropActivityService";
 import type { DragDropAnswer } from "@/modules/activities/services/dragDropActivityService";
-import api from "@/lib/api";
+
 import { useTranslation } from "@/hooks/useTranslation";
 
 type DragItem =
