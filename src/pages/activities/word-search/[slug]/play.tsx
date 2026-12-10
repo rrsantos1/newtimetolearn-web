@@ -200,7 +200,7 @@ export default function PlayWordSearchPage() {
           ) : activity ? (
             <>
               {phase === "ready" && (
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
+                <div className="grid grid-cols-1 gap-5">
                   <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-6 shadow-sm sm:p-8">
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <Play size={24} aria-hidden="true" />
@@ -213,7 +213,7 @@ export default function PlayWordSearchPage() {
                       <>
                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
                         <button type="button" disabled={!participant.isNameValid || startingGame} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
-                          <Play size={18} aria-hidden="true" /> {t("activities.play.startWordSearch")}
+                          <Play size={18} aria-hidden="true" /> {t("play.start")}
                         </button>
                       </>
                     )}
@@ -224,9 +224,9 @@ export default function PlayWordSearchPage() {
                     <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
                       <div className="flex items-center gap-2">
                         <Trophy size={21} className="text-primary" aria-hidden="true" />
-                        <h2 className="text-lg font-bold text-dark">{t("play.rankingRecord")}</h2>
+                        <h2 className="text-xl font-bold text-dark">{t("play.rankingRecord")}</h2>
                       </div>
-                      <p className="mt-1 text-sm text-muted">{t("activities.play.rankingHint")}</p>
+                      <p className="mt-1 text-base text-muted">{t("activities.play.rankingHint")}</p>
                       {rankingLoading ? (
                         <div role="status" className="mt-5 flex items-center gap-2 text-sm text-muted">
                           <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> {t("play.loadingRanking")}
