@@ -121,7 +121,7 @@ export default function HangmanPlayPage() {
       finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
-  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t]);
+  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t, user]);
 
   const finish = useCallback(async (lost: boolean): Promise<void> => {
     if (resultRef.current || !activity) return;

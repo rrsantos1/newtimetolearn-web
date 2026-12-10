@@ -215,7 +215,7 @@ export default function PlayQuizPage() {
     }
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t]);
+  }, [router.isReady, router.query.slug, canParticipateInRanking, loadRanking, t, user]);
 
   const finishQuiz = useCallback(async (finalAnswers: Record<string, string>): Promise<void> => {
     if (!activity || phase !== "playing" || submitting) return;

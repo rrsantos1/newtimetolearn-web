@@ -151,7 +151,7 @@ export default function MoleHitPlayPage() {
       }
     })();
     return () => { active = false; };
-  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t]);
+  }, [router.isReady, slug, canParticipateInRanking, loadRanking, t, user]);
 
   const finishGame = useCallback(async (): Promise<void> => {
     if (!activity || gameEndedRef.current) return;
