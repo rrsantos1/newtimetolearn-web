@@ -5,6 +5,8 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
+import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { WordSearchGame } from "@/modules/activities/components/WordSearchGame";
 import { getWordSearchActivityService } from "@/modules/activities/services/wordSearch/getWordSearchActivityService";
 import { getWordSearchRankingService, type WordSearchRankingEntry } from "@/modules/activities/services/wordSearch/getWordSearchRankingService";
@@ -86,9 +88,10 @@ export default function PlayWordSearchPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useAuth();
+  const participant = useActivityParticipant(user?.name);
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher/activities" : user.roles.includes("ADMIN") ? "/admin/activities" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
-  const isStudent = user?.roles.includes("STUDENT") ?? false;
+  const isStudent = user ? user.roles.includes("STUDENT") : true;
 
   const [activity, setActivity] = useState<EditableWordSearchActivity | null>(null);
   const [grid, setGrid] = useState<string[][]>([]);
@@ -199,7 +202,7 @@ export default function PlayWordSearchPage() {
         setGrid(generatedGrid);
         setWordPositions(generatedPositions);
         setWords(contentWords);
-        if (user?.roles.includes("STUDENT")) {
+        if (isStudent) {
           void loadRanking(result.slug);
         }
       } catch (loadError: unknown) {
@@ -256,7 +259,8 @@ export default function PlayWordSearchPage() {
                       </button>
                     )}
                     {isStudent && (
-                      <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
+                      {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
+                  <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
                         <Play size={18} aria-hidden="true" /> {t("activities.play.startWordSearch")}
                       </button>
                     )}
