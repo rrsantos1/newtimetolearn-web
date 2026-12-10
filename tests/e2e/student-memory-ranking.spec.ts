@@ -13,15 +13,7 @@ const activity = {
   version: {
     name: "Memória do Aluno E2E",
     description: "Atividade usada para validar pontuação e ranking.",
-    content: {
-      pairs: [
-        {
-          id: "pair-one",
-          first: { type: "text", value: "Hello" },
-          second: { type: "text", value: "Hello" },
-        },
-      ],
-    },
+    content: { pairCount: 1 },
   },
 };
 
@@ -33,6 +25,10 @@ const ranking = [
     createdAt: "2026-11-07T12:00:00.000Z",
   },
 ];
+
+const firstCardId = "20000000-0000-4000-8000-000000000001";
+const secondCardId = "20000000-0000-4000-8000-000000000002";
+const sessionToken = "student-memory-session-token-123456789";
 
 async function signInAsStudent(page: Page): Promise<void> {
   await page.route("**/auth/login", async (route) => {
@@ -74,10 +70,10 @@ async function signInAsStudent(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/dashboard$/);
 }
 
-test("student completes a memory activity and receives the saved score and ranking", async ({
-  page,
-}) => {
-  const submittedAttempts: Array<Record<string, unknown>> = [];
+test("student completes a memory activity and receives the server-calculated score and ranking", async ({ page }) => {
+  let flipRequests = 0;
+  let finishRequests = 0;
+  let legacyAttemptRequests = 0;
 
   await signInAsStudent(page);
 
@@ -97,38 +93,71 @@ test("student completes a memory activity and receives the saved score and ranki
     });
   });
 
-  await page.route(
-    "**/activities/memory-student-e2e/memory/attempts",
-    async (route) => {
-      submittedAttempts.push(route.request().postDataJSON() as Record<string, unknown>);
-      await route.fulfill({
-        status: 201,
-        contentType: "application/json",
-        body: JSON.stringify({
-          success: true,
-          data: {
-            attempt: {
-              id: "e2e-memory-attempt",
-              score: 100,
-              accuracyPoints: 100,
-              totalPairs: 1,
-              matchedPairs: 1,
-              wrongAttempts: 0,
-              penaltyPoints: 0,
-              createdAt: "2026-11-07T12:00:00.000Z",
-            },
-            ranking,
-            isInRanking: true,
+  await page.route("**/activities/memory-student-e2e/memory/session", async (route) => {
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        data: {
+          sessionToken,
+          totalPairs: 1,
+          expiresAt: new Date(Date.now() + 60_000).toISOString(),
+          cards: [
+            { cardId: firstCardId, item: { type: "text", value: "Hello" } },
+            { cardId: secondCardId, item: { type: "text", value: "Hello" } },
+          ],
+        },
+      }),
+    });
+  });
+
+  await page.route("**/activities/memory-student-e2e/memory/session/*/flip", async (route) => {
+    flipRequests += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        data: flipRequests === 1
+          ? { awaitingSecond: true, matched: false, matchedCardIds: [], matchedPairs: 0, totalPairs: 1, wrongAttempts: 0 }
+          : { awaitingSecond: false, matched: true, matchedCardIds: [firstCardId, secondCardId], matchedPairs: 1, totalPairs: 1, wrongAttempts: 0 },
+      }),
+    });
+  });
+
+  await page.route("**/activities/memory-student-e2e/memory/session/*/finish", async (route) => {
+    finishRequests += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        data: {
+          attempt: {
+            id: "e2e-memory-attempt",
+            score: 100,
+            accuracyPoints: 100,
+            totalPairs: 1,
+            matchedPairs: 1,
+            wrongAttempts: 0,
+            penaltyPoints: 0,
+            createdAt: "2026-11-07T12:00:00.000Z",
           },
-        }),
-      });
-    },
-  );
+          ranking,
+          isInRanking: true,
+        },
+      }),
+    });
+  });
+
+  await page.route("**/activities/memory-student-e2e/memory/attempts", async (route) => {
+    legacyAttemptRequests += 1;
+    await route.fulfill({ status: 500, body: "Legacy client-scored endpoint must not be used." });
+  });
 
   await page.goto("/pt-BR/activities/memory/memory-student-e2e/play");
-  await expect(
-    page.getByRole("heading", { name: "Ranking atual — Top 5" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ranking atual — Top 5" })).toBeVisible();
 
   await page.getByRole("button", { name: "Iniciar atividade" }).click();
   const cards = page.getByRole("button", { name: "Revelar carta" });
@@ -142,8 +171,7 @@ test("student completes a memory activity and receives the saved score and ranki
   await expect(page.getByRole("listitem").getByText("Aluno de Teste", { exact: true })).toBeVisible();
   await expect(page.getByText("Parabéns! Seu resultado entrou no Top 5!")).toBeVisible();
 
-  expect(submittedAttempts).toHaveLength(1);
-  const submittedAttempt = submittedAttempts[0];
-  expect(submittedAttempt?.["matchedPairIds"]).toEqual(["pair-one"]);
-  expect(submittedAttempt?.["wrongAttempts"]).toBe(0);
+  expect(flipRequests).toBe(2);
+  expect(finishRequests).toBe(1);
+  expect(legacyAttemptRequests).toBe(0);
 });
