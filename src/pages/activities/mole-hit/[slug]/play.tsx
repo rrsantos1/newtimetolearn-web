@@ -139,8 +139,8 @@ export default function MoleHitPlayPage() {
     void (async () => {
       try {
         const loaded = user
-          ? (api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "mole_hit") throw new Error(t("activities.play.moleHit.typeError"));
         setActivity(loaded);
