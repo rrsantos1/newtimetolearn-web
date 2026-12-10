@@ -15,6 +15,7 @@ import { homeFaq, homeFaqEn } from "@/modules/faq/data/faqContent";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { useEffect, useState } from "react";
 import { ActivityCoverImage } from "@/modules/activities/components/ActivityCoverImage";
+import { ActivityShareButton } from "@/modules/activities/components/ActivityShareButton";
 import { listPublicActivitiesService } from "@/modules/activities/services/listPublicActivitiesService";
 import type { ListedActivity } from "@/modules/activities/types/activityList.types";
 import { Gamepad2 } from "lucide-react";
@@ -219,6 +220,9 @@ export default function Home() {
                 <Link href={getPlayHref(activity)} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-4 text-sm font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                   <Gamepad2 size={16} aria-hidden="true" /> Experimentar atividade
                 </Link>
+                <div className="mt-2">
+                  <ActivityShareButton slug={activity.slug} type={activity.type} />
+                </div>
               </article>
             ))}
           </div>
