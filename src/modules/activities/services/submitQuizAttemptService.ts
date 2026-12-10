@@ -2,6 +2,7 @@ import {
   rankedActivityGameSessionService,
   type RankedActivityAnswer,
   type RankedActivityParticipantPayload,
+  type RankedActivitySessionStart,
 } from "@/modules/activities/services/rankedActivityGameSessionService";
 
 export interface QuizAttemptResult {
@@ -35,6 +36,13 @@ export const submitQuizAttemptService = {
   ): Promise<string> {
     const session = await rankedActivityGameSessionService.start(slug, "quiz", participant);
     return session.sessionToken;
+  },
+
+  async startSession(
+    slug: string,
+    participant: RankedActivityParticipantPayload,
+  ): Promise<RankedActivitySessionStart> {
+    return rankedActivityGameSessionService.start(slug, "quiz", participant);
   },
 
   async execute(
