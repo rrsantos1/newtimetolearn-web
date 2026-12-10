@@ -129,6 +129,7 @@ export default function PlayListeningPage() {
   const [result, setResult] = useState<ListeningAttemptResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
   const [previewNotice, setPreviewNotice] = useState("");
   const submittedRef = useRef(false);
 
@@ -200,7 +201,13 @@ export default function PlayListeningPage() {
     );
 
     try {
-      const attemptResult = await listeningService.submitAttempt(activity.slug, submittedAnswers);
+      if (!sessionToken) throw new Error(t("activities.play.listening.submitError"));
+      const attemptResult = await listeningService.finishSession(
+        activity.slug,
+        sessionToken,
+        submittedAnswers,
+        user ? undefined : participant.participantId,
+      );
       setResult(attemptResult);
       if (attemptResult.attempt.totalBlanks > 0 && attemptResult.attempt.correctBlanks === attemptResult.attempt.totalBlanks) {
         playActivitySound("applause");
@@ -215,17 +222,33 @@ export default function PlayListeningPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, answers, isStudent, passages, phase, t]);
+  }, [activity, answers, isStudent, passages, phase, participant.participantId, sessionToken, t, user]);
 
 
 
-  function startActivity(): void {
+  async function startActivity(): Promise<void> {
     submittedRef.current = false;
     setAnswers({});
     setResult(null);
     setSubmitError("");
     setPreviewNotice("");
-    setPhase("playing");
+    setSessionToken("");
+    setSubmitting(isStudent);
+
+    try {
+      if (isStudent) {
+        const session = await listeningService.startSession(
+          slug,
+          user ? {} : participant.payload(),
+        );
+        setSessionToken(session.sessionToken);
+      }
+      setPhase("playing");
+    } catch (caught: unknown) {
+      setSubmitError(getErrorMessage(caught, t("activities.play.listening.loadError")));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function updateAnswer(key: string, value: string): void {
@@ -266,9 +289,11 @@ export default function PlayListeningPage() {
                   
                 </div>
                 {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                <button type="button" disabled={!participant.isNameValid} onClick={startActivity} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+                <button type="button" disabled={!participant.isNameValid || submitting} onClick={() => void startActivity()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                   <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
                 </button>
+                {submitError && <p role="alert" className="mt-3 text-sm text-red-700">{submitError}</p>}
+                {submitting && <p role="status" className="mt-3 text-sm text-muted">{t("play.correcting")}</p>}
                 {!isStudent && <p className="mt-3 text-xs text-muted">{t("play.previewOnly")}</p>}
               </section>
             )}
@@ -357,7 +382,7 @@ export default function PlayListeningPage() {
                       </>
                     )}
                     <div className="flex flex-col gap-3 sm:flex-row">
-                      <button type="button" onClick={startActivity} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}>{t("play.retry")}</button>
+                      <button type="button" onClick={() => void startActivity()} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}>{t("play.retry")}</button>
                     </div>
                   </>
                 )}
