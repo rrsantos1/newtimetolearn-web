@@ -89,6 +89,7 @@ export interface ListeningActivityDetailsResponse {
     coverImageUrl: string | null;
     coverAltText: string | null;
     version: {
+      versionNumber: number;
       name: string;
       description: string | null;
       difficulty: "EASY" | "MEDIUM" | "HARD";
@@ -145,6 +146,7 @@ export interface ListeningExecutionActivity {
   type: string;
   status: string;
   version: {
+    versionNumber: number;
     name: string;
     description: string | null;
     content: {
