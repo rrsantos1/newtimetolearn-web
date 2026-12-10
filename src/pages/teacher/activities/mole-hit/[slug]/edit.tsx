@@ -1,3 +1,4 @@
+import api from "@/lib/api";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import Link from "next/link";
@@ -77,7 +78,7 @@ export default function EditMoleHitPage() {
         return;
       }
       try {
-        const api = (await import("@/lib/api")).default;
+
         const response = await api.get<{
           success: true;
           data: EditableMoleHitActivity;
@@ -119,7 +120,7 @@ export default function EditMoleHitPage() {
     setSubmitError("");
     setMessage("");
     try {
-      const api = (await import("@/lib/api")).default;
+
       const response = await api.patch<{
         success: true;
         data: { version: { status: string; revision: number } };
