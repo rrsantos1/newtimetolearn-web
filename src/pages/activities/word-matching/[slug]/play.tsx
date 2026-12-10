@@ -67,6 +67,11 @@ function getErrorMessage(error: unknown, fallback: string): string {
   }
   return fallback;
 }
+function getDragItemKey(item: DragItem): string {
+  return item.type === "text"
+    ? `text:${item.value.trim().toLocaleLowerCase("pt-BR")}`
+    : `image:${item.storageKey}`;
+}
 function imageUrl(item: Extract<DragItem, { type: "image" }>): string | null {
   if (item.publicUrl) return item.publicUrl;
   const base = process.env.NEXT_PUBLIC_B2_PUBLIC_BASE_URL?.replace(/\/$/, "");
@@ -291,10 +296,25 @@ export default function WordMatchingPlayPage() {
     setStarting(true);
     setSubmitError("");
     try {
-      const token = canParticipateInRanking
-        ? await dragDropActivityService.start(activity.slug, "word-matching", participant.payload())
-        : "";
-      setSessionToken(token);
+      const session = canParticipateInRanking
+        ? await dragDropActivityService.startWithIdentifiers(activity.slug, "word-matching", participant.payload())
+        : null;
+      if (canParticipateInRanking && !session?.executionItems) {
+        throw new Error(t("activities.play.wordMatching.submitError"));
+      }
+      if (session?.executionItems) {
+        const sourceIds = new Map(session.executionItems.sources.map((item) => [item.key, item.id]));
+        const targetIds = new Map(session.executionItems.targets.map((item) => [item.key, item.id]));
+        setSources((previous) => previous.map((item) => ({
+          ...item,
+          id: sourceIds.get(getDragItemKey(item)) ?? item.id,
+        })));
+        setTargets((previous) => previous.map((item) => ({
+          ...item,
+          id: targetIds.get(getDragItemKey(item)) ?? item.id,
+        })));
+      }
+      setSessionToken(session?.sessionToken ?? "");
       setAnswers({});
       setSelectedSourceId("");
       setResult(null);
@@ -563,10 +583,11 @@ export default function WordMatchingPlayPage() {
                       total: result.attempt.totalItems,
                     })}
                   </p>
-                  <div className="mt-5 space-y-2">
-                    <h3 className="text-sm font-bold text-dark">
+                  <div className="mt-6 space-y-3">
+                    <h3 className="text-base font-bold text-dark sm:text-lg">
                       {t("activities.play.wordMatching.corrections")}
                     </h3>
+                    <div className="grid gap-4 sm:grid-cols-2">
                     {result.attempt.corrections.map((correction) => {
                       const source = sources.find(
                         (item) => item.id === correction.itemId,
@@ -582,10 +603,10 @@ export default function WordMatchingPlayPage() {
                       return (
                         <div
                           key={correction.itemId}
-                          className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center"
+                          className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5"
                         >
-                          <div>
-                            <p className="mb-1 text-xs text-muted">
+                          <div className="min-w-0">
+                            <p className="mb-2 text-sm font-semibold text-muted">
                               {t("activities.play.wordMatching.word")}
                             </p>
                             {source ? (
@@ -597,14 +618,14 @@ export default function WordMatchingPlayPage() {
                             )}
                           </div>
                           <span
-                            className={`text-sm font-bold ${correction.isCorrect ? "text-emerald-700" : "text-red-700"}`}
+                            className={`self-start rounded-full px-3 py-1 text-sm font-bold ${correction.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`}
                           >
                             {correction.isCorrect
                               ? t("play.correct")
                               : t("play.incorrect")}
                           </span>
-                          <div>
-                            <p className="mb-1 text-xs text-muted">
+                          <div className="min-w-0 rounded-lg bg-background p-3">
+                            <p className="mb-2 text-sm font-semibold text-muted">
                               {correction.isCorrect
                                 ? t("activities.play.wordMatching.match")
                                 : t(
@@ -620,7 +641,7 @@ export default function WordMatchingPlayPage() {
                             )}
                             {!correction.isCorrect && expectedTarget && (
                               <div className="mt-2 rounded-lg bg-emerald-50 p-2">
-                                <p className="mb-1 text-xs font-semibold text-emerald-800">
+                                <p className="mb-2 text-sm font-semibold text-emerald-800">
                                   {t("play.correctAnswer")}
                                 </p>
                                 <ItemView item={expectedTarget} />
@@ -630,6 +651,7 @@ export default function WordMatchingPlayPage() {
                         </div>
                       );
                     })}
+                    </div>
                   </div>
                   <div className="mt-6 flex items-center gap-2">
                     <Trophy
