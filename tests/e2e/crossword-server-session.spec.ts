@@ -46,10 +46,10 @@ test("public Crossword uses a server session and never submits to the legacy end
   let finishRequests = 0;
   let legacyAttemptRequests = 0;
 
-  await page.addInitScript((id) => {
+  await page.addInitScript((id: string) => {
     window.localStorage.setItem("timetolearn:anonymous-activity-participant", JSON.stringify({
       participantId: id,
-      studentName: "",
+      studentName: "Aluno Crossword",
     }));
   }, participantId);
 
