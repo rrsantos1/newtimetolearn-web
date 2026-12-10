@@ -40,6 +40,7 @@ interface ActivityResponse {
     type: string;
     isOwner: boolean;
     version: {
+      versionNumber: number;
       name: string;
       description: string | null;
 
@@ -261,10 +262,13 @@ export default function SentenceCompletionPlayPage() {
     setStarting(true);
     setSubmitError("");
     try {
-      const token = canParticipateInRanking
-        ? await dragDropActivityService.start(activity.slug, "sentence-completion", participant.payload())
-        : "";
-      setSessionToken(token);
+      const session = canParticipateInRanking
+        ? await dragDropActivityService.startWithIdentifiers(activity.slug, "sentence-completion", participant.payload())
+        : null;
+      if (canParticipateInRanking && session?.versionNumber !== activity.version.versionNumber) {
+        throw new Error(t("activities.play.sentenceCompletion.submitError"));
+      }
+      setSessionToken(session?.sessionToken ?? "");
       setAnswers({});
       setSelectedWordId("");
       setResult(null);
