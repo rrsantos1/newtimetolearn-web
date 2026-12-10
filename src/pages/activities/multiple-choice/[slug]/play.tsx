@@ -142,7 +142,7 @@ export default function MultipleChoicePlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
@@ -173,7 +173,7 @@ export default function MultipleChoicePlayPage() {
 
   const loadRanking = useCallback(
     async (activitySlug: string) => {
-      if (!isStudent) return;
+      if (!canParticipateInRanking) return;
       try {
         setRanking(
           await dragDropActivityService.getRanking(
@@ -187,7 +187,7 @@ export default function MultipleChoicePlayPage() {
         );
       }
     },
-    [isStudent, t],
+    [canParticipateInRanking, t],
   );
 
   useEffect(() => {
@@ -229,7 +229,7 @@ export default function MultipleChoicePlayPage() {
           ).values(),
         ];
         setOptions(shuffle(uniqueOptions));
-        if (isStudent) void loadRanking(loaded.slug);
+        if (canParticipateInRanking) void loadRanking(loaded.slug);
       } catch (loadError: unknown) {
         if (active)
           setError(
@@ -242,13 +242,13 @@ export default function MultipleChoicePlayPage() {
     return () => {
       active = false;
     };
-  }, [isStudent, loadRanking, router.isReady, slug, user, t]);
+  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t]);
 
   const finish = useCallback(
     async (finalAnswers: Record<string, string>) => {
       if (!activity || phase !== "playing" || submitting) return;
       setPhase("finished");
-      if (!isStudent) return;
+      if (!canParticipateInRanking) return;
       setSubmitting(true);
       setSubmitError("");
       try {
@@ -285,7 +285,7 @@ export default function MultipleChoicePlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, attemptToken, isStudent, phase, submitting, t],
+    [activity, attemptToken, canParticipateInRanking, phase, submitting, t],
   );
 
   function start(): void {
@@ -350,7 +350,7 @@ export default function MultipleChoicePlayPage() {
           {phase === "ready" && (
             <div
               className={
-                isStudent
+                canParticipateInRanking
                   ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]"
                   : ""
               }
@@ -383,15 +383,15 @@ export default function MultipleChoicePlayPage() {
                   style={{ color: "var(--primary-foreground)" }}
                 >
                   <Play size={18} aria-hidden="true" />
-                  {isStudent ? t("play.start") : t("play.test")}
+                  {canParticipateInRanking ? t("play.start") : t("play.test")}
                 </button>
-                {!isStudent && (
+                {!canParticipateInRanking && (
                   <p className="mt-3 text-xs text-muted">
                     {t("play.teacherTestNotice")}
                   </p>
                 )}
               </section>
-              {isStudent && (
+              {canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm">
                   <div className="flex items-center gap-2">
                     <Trophy
@@ -474,14 +474,14 @@ export default function MultipleChoicePlayPage() {
             <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
               <ConfettiCelebration
                 active={
-                  isStudent &&
+                  canParticipateInRanking &&
                   result !== null &&
                   result.attempt.totalItems > 0 &&
                   correctCount === result.attempt.totalItems
                 }
               />
               <h2 className="text-xl font-bold text-dark">
-                {isStudent ? t("play.result") : t("play.previewFinished")}
+                {canParticipateInRanking ? t("play.result") : t("play.previewFinished")}
               </h2>
               {submitting ? (
                 <p
