@@ -303,7 +303,7 @@ export default function SentenceOrderPlayPage() {
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Trophy size={28} /></div>
         <h2 className="mt-4 text-2xl font-bold text-dark">{t("activities.play.sentenceOrder.completed")}</h2>
         {canParticipateInRanking && result ? <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.score")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.score}/100</p></div>
+          <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.score")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.score}/1000</p></div>
           <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.correctAnswers")}</p><p className="mt-1 text-2xl font-bold text-dark">{result.attempt.correctCount}/{result.attempt.totalItems}</p></div>
           <div className="rounded-xl bg-background p-4"><p className="text-sm text-muted">{t("activities.play.sentenceOrder.sentences")}</p><p className="mt-1 text-2xl font-bold text-dark">{sentences.length}</p></div>
         </div> : <p className="mt-3 text-sm text-muted">{t("activities.play.sentenceOrder.testScore", { score: previewPoints })}</p>}
