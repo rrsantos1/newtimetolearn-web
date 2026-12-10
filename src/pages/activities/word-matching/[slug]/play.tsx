@@ -203,7 +203,7 @@ export default function WordMatchingPlayPage() {
       try {
         const loaded = user
           ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+          : await getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "word_matching")
           throw new Error(t("activities.play.wordMatching.typeError"));
