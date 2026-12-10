@@ -43,7 +43,7 @@ test.describe("public memory activity", () => {
     ).toBeVisible();
     await expect(page.getByText("Quantidade de pares")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Testar atividade" }),
+      page.getByRole("button", { name: "Iniciar atividade" }),
     ).toBeVisible();
   });
 
@@ -65,7 +65,7 @@ test.describe("public memory activity", () => {
     });
 
     await page.goto("/pt-BR/activities/memory/memory-e2e/play");
-    await page.getByRole("button", { name: "Testar atividade" }).click();
+    await page.getByRole("button", { name: "Iniciar atividade" }).click();
 
     const hiddenCards = page.getByRole("button", { name: "Revelar carta" });
     await expect(hiddenCards).toHaveCount(2);
