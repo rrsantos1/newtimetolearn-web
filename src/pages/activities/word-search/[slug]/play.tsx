@@ -106,7 +106,7 @@ export default function PlayWordSearchPage() {
   const [ranking, setRanking] = useState<WordSearchRankingEntry[]>([]);
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
-  const [attemptResult, setAttemptResult] = useState<WordSearchSelectionResult | null>(null);
+  const [attemptResult, setAttemptResult] = useState<(WordSearchSelectionResult & { attempt: NonNullable<WordSearchSelectionResult["attempt"]> }) | null>(null);
   const [sessionToken, setSessionToken] = useState("");
   const [sessionFoundWords, setSessionFoundWords] = useState<string[]>([]);
   const [startingGame, setStartingGame] = useState(false);
@@ -125,7 +125,7 @@ export default function PlayWordSearchPage() {
 
   const handleComplete = useCallback((result: WordSearchSelectionResult): void => {
     if (!result.attempt) return;
-    setAttemptResult(result);
+    setAttemptResult({ ...result, attempt: result.attempt });
     setSessionFoundWords(result.foundWords);
     setRanking(result.ranking ?? []);
     setPhase("finished");
