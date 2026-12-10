@@ -283,7 +283,7 @@ export default function PlayListeningPage() {
               <section className="rounded-2xl border border-cyan-200 bg-cyan-50/50 p-5 shadow-sm sm:p-8">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Headphones size={24} aria-hidden="true" /></div>
                 <h2 className="mt-4 text-xl font-bold text-dark">{t("play.listenInstructions")}</h2>
-                <p className="mt-2 text-sm leading-6 text-muted">{activity.version.content.instructions || t("play.readyDescription")}</p>
+                <p className="mt-2 text-base leading-7 text-muted">{activity.version.content.instructions || t("play.readyDescription")}</p>
                 <div className="mt-5 grid gap-3 rounded-xl bg-background p-4 sm:grid-cols-3">
                   <div><p className="text-sm text-muted">{t("activities.play.listening.passages")}</p><p className="mt-1 font-semibold text-dark">{passages.length}</p></div>
                   <div><p className="text-sm text-muted">{t("activities.play.listening.blanks")}</p><p className="mt-1 font-semibold text-dark">{totalBlanks}</p></div>
