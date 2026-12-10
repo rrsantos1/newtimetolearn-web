@@ -326,6 +326,7 @@ export default function MoleHitPlayPage() {
   function hitHole(index: number): void {
     if (phase !== "playing" || gameEndedRef.current) return;
     if (activeHole?.index === index && activeHole.resolved !== null) return;
+    if (isStudent && activeHole && activeHole.resolved !== null) return;
     if (isStudent) {
       if (!activeHole || !sessionTokenRef.current) return;
       void moleHitGameSessionService.hit(activity?.slug ?? slug, sessionTokenRef.current, activeHole.eventId, index, participant.participantId || undefined)
