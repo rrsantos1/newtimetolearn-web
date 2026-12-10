@@ -39,7 +39,7 @@ test.describe("public memory activity", () => {
     await expect(page.getByRole("heading", { name: "Memória E2E" }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Preparado para o desafio?" })).toBeVisible();
     await expect(page.getByText("Quantidade de pares")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Iniciar atividade" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Iniciar" })).toBeDisabled();
     await expect(page.getByLabel("Seu nome para o ranking")).toBeVisible();
   });
 
@@ -116,7 +116,7 @@ test.describe("public memory activity", () => {
 
     await page.goto("/pt-BR/activities/memory/memory-e2e/play");
     await page.getByLabel("Seu nome para o ranking").fill("Aluno Teste");
-    await page.getByRole("button", { name: "Iniciar atividade" }).click();
+    await page.getByRole("button", { name: "Iniciar" }).click();
 
     const hiddenCards = page.getByRole("button", { name: "Revelar carta" });
     await expect(hiddenCards).toHaveCount(2);
