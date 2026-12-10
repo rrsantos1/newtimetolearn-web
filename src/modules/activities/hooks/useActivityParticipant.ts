@@ -25,24 +25,32 @@ export function useActivityParticipant(authenticatedName?: string) {
 
   useEffect(() => {
     if (authenticatedName) return;
+    let active = true;
 
-    try {
-      const storedValue = window.localStorage.getItem(STORAGE_KEY);
-      const stored = storedValue ? JSON.parse(storedValue) as StoredParticipant : null;
-      if (stored?.participantId && stored.studentName) {
-        setParticipantId(stored.participantId);
-        setStudentName(stored.studentName);
-        return;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const storedValue = window.localStorage.getItem(STORAGE_KEY);
+        const stored = storedValue ? JSON.parse(storedValue) as StoredParticipant : null;
+        if (stored?.participantId && stored.studentName) {
+          setParticipantId(stored.participantId);
+          setStudentName(stored.studentName);
+          return;
+        }
+        const nextParticipantId = createParticipantId();
+        setParticipantId(nextParticipantId);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          participantId: nextParticipantId,
+          studentName: "",
+        } satisfies StoredParticipant));
+      } catch {
+        setParticipantId("");
       }
-      const nextParticipantId = createParticipantId();
-      setParticipantId(nextParticipantId);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        participantId: nextParticipantId,
-        studentName: "",
-      } satisfies StoredParticipant));
-    } catch {
-      setParticipantId("");
-    }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [authenticatedName]);
 
   const updateStudentName = useCallback((value: string) => {
