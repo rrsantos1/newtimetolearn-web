@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const STORAGE_KEY = "timetolearn:anonymous-activity-participant";
 
@@ -72,11 +72,14 @@ export function useActivityParticipant(authenticatedName?: string) {
     return { participantId, studentName: studentName.trim() };
   }, [authenticatedName, participantId, studentName]);
 
-  return {
-    participantId,
-    studentName: authenticatedName ?? studentName,
-    setStudentName: updateStudentName,
-    isNameValid: Boolean(authenticatedName) || studentName.trim().length >= 2,
-    payload,
-  };
+  return useMemo(
+    () => ({
+      participantId,
+      studentName: authenticatedName ?? studentName,
+      setStudentName: updateStudentName,
+      isNameValid: Boolean(authenticatedName) || studentName.trim().length >= 2,
+      payload,
+    }),
+    [authenticatedName, participantId, studentName, updateStudentName, payload],
+  );
 }
