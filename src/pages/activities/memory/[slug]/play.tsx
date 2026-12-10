@@ -179,12 +179,11 @@ export default function MemoryGamePage() {
     void (async () => {
       try {
         const loaded = user
-          ? (
-              api.get<ActivityResponse>(
+          ? (await api.get<ActivityResponse>(
                 `/activities/${encodeURIComponent(slug)}`,
               )
             ).data.data
-          : getPublicActivityExecutionService.execute<
+          : await getPublicActivityExecutionService.execute<
               ActivityResponse["data"]
             >(slug);
         if (!active) return;
