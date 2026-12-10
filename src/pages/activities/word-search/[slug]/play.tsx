@@ -8,10 +8,12 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { WordSearchGame } from "@/modules/activities/components/WordSearchGame";
+import { WordSearchSessionGame } from "@/modules/activities/components/WordSearchSessionGame";
+import { wordSearchGameSessionService, type WordSearchSelectionResult } from "@/modules/activities/services/wordSearch/wordSearchGameSessionService";
 import { getWordSearchActivityService } from "@/modules/activities/services/wordSearch/getWordSearchActivityService";
 import { getWordSearchRankingService, type WordSearchRankingEntry } from "@/modules/activities/services/wordSearch/getWordSearchRankingService";
 import type { EditableWordSearchActivity } from "@/modules/activities/types/activities.types";
-import { submitWordSearchAttemptService, type WordSearchAttemptResult } from "@/modules/activities/services/wordSearch/submitWordSearchAttemptService";
+
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -104,12 +106,10 @@ export default function PlayWordSearchPage() {
   const [ranking, setRanking] = useState<WordSearchRankingEntry[]>([]);
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
-  const [attemptResult, setAttemptResult] = useState<WordSearchAttemptResult | null>(null);
-  const [submittingAttempt, setSubmittingAttempt] = useState(false);
-  const [attemptError, setAttemptError] = useState("");
-  const [pendingAttempt, setPendingAttempt] = useState<{
-    wordsFound: string[];
-  } | null>(null);
+  const [attemptResult, setAttemptResult] = useState<WordSearchSelectionResult | null>(null);
+  const [sessionToken, setSessionToken] = useState("");
+  const [sessionFoundWords, setSessionFoundWords] = useState<string[]>([]);
+  const [startingGame, setStartingGame] = useState(false);
 
   const loadRanking = useCallback(async (slug: string): Promise<void> => {
     setRankingLoading(true);
@@ -123,42 +123,25 @@ export default function PlayWordSearchPage() {
     }
   }, [t]);
 
-  const handleComplete = useCallback(
-    async (wordsFound: string[]): Promise<void> => {
-      if (!activity) return;
+  const handleComplete = useCallback((result: WordSearchSelectionResult): void => {
+    if (!result.attempt) return;
+    setAttemptResult(result);
+    setSessionFoundWords(result.foundWords);
+    setRanking(result.ranking ?? []);
+    setPhase("finished");
+  }, []);
 
-      if (!isStudent) {
-        setPhase("finished");
-        return;
-      }
-
-      if (attemptResult || submittingAttempt) return;
-
-      setPendingAttempt({ wordsFound });
-      setSubmittingAttempt(true);
-      setAttemptError("");
-
-      try {
-        const result = await submitWordSearchAttemptService.execute(
-          activity.slug,
-          wordsFound,
-
-        );
-        setAttemptResult(result);
-        setRanking(result.ranking);
-        setPhase("finished");
-        setPendingAttempt(null);
-      } catch (submitError: unknown) {
-        setAttemptError(getErrorMessage(
-          submitError,
-          t("activities.play.retrySubmit"),
-        ));
-      } finally {
-        setSubmittingAttempt(false);
-      }
-    },
-    [activity, attemptResult, isStudent, submittingAttempt, t],
-  );
+  const handleSelection = useCallback(async (
+    start: { row: number; col: number },
+    end: { row: number; col: number },
+  ): Promise<WordSearchSelectionResult> => {
+    if (!activity || !sessionToken) throw new Error("A sessão do caça-palavras não foi iniciada.");
+    const result = await wordSearchGameSessionService.select(
+      activity.slug, sessionToken, start, end, participant.participantId || undefined,
+    );
+    setSessionFoundWords(result.foundWords);
+    return result;
+  }, [activity, sessionToken, participant.participantId]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -188,19 +171,20 @@ export default function PlayWordSearchPage() {
         const generatedPositions = generatedData?.wordPositions;
         const contentWords = result.version.content.words;
 
-        if (!isGrid(generatedGrid) || !isWordPositions(generatedPositions)) {
-          setError(t("activities.play.wordSearch.gridError"));
+        if (!Array.isArray(contentWords) || !contentWords.every((word) => typeof word === "string")) {
+          setError(t("activities.play.wordSearch.wordsError"));
           return;
         }
-        if (!Array.isArray(contentWords) ||
-          !contentWords.every((word) => typeof word === "string")) {
-          setError(t("activities.play.wordSearch.wordsError"));
+        if (!isStudent && (!isGrid(generatedGrid) || !isWordPositions(generatedPositions))) {
+          setError(t("activities.play.wordSearch.gridError"));
           return;
         }
 
         setActivity(result);
-        setGrid(generatedGrid);
-        setWordPositions(generatedPositions);
+        if (!isStudent && isGrid(generatedGrid) && isWordPositions(generatedPositions)) {
+          setGrid(generatedGrid);
+          setWordPositions(generatedPositions);
+        }
         setWords(contentWords);
         if (isStudent) {
           void loadRanking(result.slug);
@@ -216,12 +200,25 @@ export default function PlayWordSearchPage() {
     return () => { cancelled = true; };
   }, [router.isReady, router.query.slug, user, loadRanking, t]);
 
-  function startGame(): void {
+  async function startGame(): Promise<void> {
+    if (!activity || startingGame) return;
+    setStartingGame(true);
     setAttemptResult(null);
-    setAttemptError("");
-    setPendingAttempt(null);
-    setPhase("playing");
-    setGameKey((current) => current + 1);
+    setSessionFoundWords([]);
+    try {
+      if (isStudent) {
+        const session = await wordSearchGameSessionService.start(activity.slug, participant.payload());
+        setSessionToken(session.sessionToken);
+        setGrid(session.grid);
+        setWords(session.words);
+      }
+      setPhase("playing");
+      setGameKey((current) => current + 1);
+    } catch (startError: unknown) {
+      setError(getErrorMessage(startError, t("activities.play.wordSearch.loadError")));
+    } finally {
+      setStartingGame(false);
+    }
   }
 
   return (
@@ -254,14 +251,14 @@ export default function PlayWordSearchPage() {
                       {t("activities.play.wordSearchInstruction")}
                     </p>
                                         {(user?.roles.includes("TEACHER") || user?.roles.includes("ADMIN")) && (
-                      <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
+                      <button type="button" onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
                         <Play size={18} aria-hidden="true" /> {t("activities.play.testWordSearch")}
                       </button>
                     )}
                     {isStudent && (
                       <>
                         {!user && <AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} />}
-                        <button type="button" disabled={!participant.isNameValid} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
+                        <button type="button" disabled={!participant.isNameValid || startingGame} onClick={startGame} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" style={{ color: "var(--primary-foreground)" }}>
                           <Play size={18} aria-hidden="true" /> {t("activities.play.startWordSearch")}
                         </button>
                       </>
@@ -293,25 +290,13 @@ export default function PlayWordSearchPage() {
 
               {phase === "playing" && (
                 <>
-                  <WordSearchGame
-                    key={gameKey}
-                    grid={grid}
-                    words={words}
-                    wordPositions={wordPositions}
-                    
-                    canSubmitScore={isStudent}
-                    onComplete={handleComplete}
-                  />
-                  {(submittingAttempt || attemptError) && (
-                    <section aria-live="polite" className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-sm">
-                      {submittingAttempt && <p role="status" className="text-sm font-medium text-muted">{t("play.scoreRegistering")}</p>}
-                      {attemptError && (
-                        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-                          <p>{attemptError}</p>
-                          {pendingAttempt && <button type="button" onClick={() => void handleComplete(pendingAttempt.wordsFound)} disabled={submittingAttempt} className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-red-300 px-3 font-semibold hover:bg-red-100 disabled:opacity-60">{t("play.submitRetry")}</button>}
-                        </div>
-                      )}
-                    </section>
+                  {isStudent ? (
+                    <WordSearchSessionGame key={gameKey} grid={grid} words={words}
+                      foundWords={sessionFoundWords} onSelect={handleSelection} onComplete={handleComplete} />
+                  ) : (
+                    <WordSearchGame key={gameKey} grid={grid} words={words}
+                      wordPositions={wordPositions} canSubmitScore={false}
+                      onComplete={() => setPhase("finished")} />
                   )}
                 </>
               )}
