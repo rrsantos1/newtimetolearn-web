@@ -555,7 +555,7 @@ export default function WordMatchingPlayPage() {
               ) : result ? (
                 <>
                   <p className="mt-3 text-3xl font-bold text-dark">
-                    {result.attempt.score}/100 {t("play.scoreSuffix")}
+                    {result.attempt.score}/1000 {t("play.scoreSuffix")}
                   </p>
                   <p className="mt-2 text-sm text-muted">
                     {t("activities.play.wordMatching.correctCount", {
