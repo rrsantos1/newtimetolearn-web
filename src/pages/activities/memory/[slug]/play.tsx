@@ -140,7 +140,9 @@ export default function MemoryGamePage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
+        const loaded = user
+          ? (await (await import("@/lib/api")).default.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
+          : await (await import("@/modules/activities/services/getPublicActivityExecutionService")).getPublicActivityExecutionService.execute<ActivityResponse["data"]>(slug);
         if (!active) return;
         if (loaded.type !== "memory") throw new Error(t("activities.play.memory.typeError"));
         setActivity(loaded);
