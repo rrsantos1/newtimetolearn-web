@@ -17,7 +17,7 @@ import {
   type DragDropRankingEntry,
 } from "@/modules/activities/services/dragDropActivityService";
 import type { DragDropAnswer } from "@/modules/activities/services/dragDropActivityService";
-import api from "@/lib/api";
+
 import { useTranslation } from "@/hooks/useTranslation";
 
 type DragItem =
@@ -134,7 +134,7 @@ export default function WordMatchingPlayPage() {
   const router = useRouter();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
-  const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -164,7 +164,7 @@ export default function WordMatchingPlayPage() {
 
   const loadRanking = useCallback(
     async (activitySlug: string) => {
-      if (!isStudent) return;
+      if (!canParticipateInRanking) return;
       setRankingLoading(true);
       try {
         setRanking(
@@ -179,7 +179,7 @@ export default function WordMatchingPlayPage() {
         setRankingLoading(false);
       }
     },
-    [isStudent, t],
+    [canParticipateInRanking, t],
   );
 
   useEffect(() => {
@@ -187,17 +187,11 @@ export default function WordMatchingPlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = user
-          ? (
-              await api.get<ActivityResponse>(
-                `/activities/${encodeURIComponent(slug)}`,
-              )
-            ).data.data
-          : await (
-              await import("@/modules/activities/services/getPublicActivityExecutionService")
-            ).getPublicActivityExecutionService.execute<
-              ActivityResponse["data"]
-            >(slug);
+        const loaded = await (
+          await import("@/modules/activities/services/getPublicActivityExecutionService")
+        ).getPublicActivityExecutionService.execute<
+          ActivityResponse["data"]
+        >(slug);
         if (!active) return;
         if (loaded.type !== "word_matching")
           throw new Error(t("activities.play.wordMatching.typeError"));
@@ -214,7 +208,7 @@ export default function WordMatchingPlayPage() {
         setActivity(loaded);
         setSources(shuffle(normalized.map((pair) => pair.source)));
         setTargets(shuffle(normalized.map((pair) => pair.target)));
-        if (isStudent) void loadRanking(loaded.slug);
+        if (canParticipateInRanking) void loadRanking(loaded.slug);
       } catch (loadError: unknown) {
         if (active)
           setError(
@@ -230,14 +224,14 @@ export default function WordMatchingPlayPage() {
     return () => {
       active = false;
     };
-  }, [isStudent, loadRanking, router.isReady, slug, user, t]);
+  }, [canParticipateInRanking, loadRanking, router.isReady, slug, user, t]);
 
   const finishActivity = useCallback(
     async (finalAnswers: Record<string, string>) => {
       if (phase !== "playing" || !activity || submitting) return;
       setPhase("finished");
       setSubmitError("");
-      if (!isStudent) return;
+      if (!canParticipateInRanking) return;
       setSubmitting(true);
       try {
         const answersToSubmit: DragDropAnswer[] = Object.entries(
@@ -272,7 +266,7 @@ export default function WordMatchingPlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, attemptToken, isStudent, phase, submitting, t],
+    [activity, attemptToken, canParticipateInRanking, phase, submitting, t],
   );
 
   function assign(sourceId: string, targetId: string): void {
@@ -338,7 +332,7 @@ export default function WordMatchingPlayPage() {
           {phase === "ready" && (
             <div
               className={
-                isStudent
+                canParticipateInRanking
                   ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]"
                   : ""
               }
@@ -371,15 +365,15 @@ export default function WordMatchingPlayPage() {
                   style={{ color: "var(--primary-foreground)" }}
                 >
                   <Play size={18} aria-hidden="true" />
-                  {isStudent ? t("play.start") : t("play.test")}
+                  {canParticipateInRanking ? t("play.start") : t("play.test")}
                 </button>
-                {!isStudent && (
+                {!canParticipateInRanking && (
                   <p className="mt-3 text-xs text-muted">
                     {t("play.teacherTestNotice")}
                   </p>
                 )}
               </section>
-              {isStudent && (
+              {canParticipateInRanking && (
                 <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm">
                   <div className="flex items-center gap-2">
                     <Trophy
@@ -522,14 +516,14 @@ export default function WordMatchingPlayPage() {
             <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
               <ConfettiCelebration
                 active={
-                  isStudent &&
+                  canParticipateInRanking &&
                   result !== null &&
                   result.attempt.totalItems > 0 &&
                   result.attempt.correctCount === result.attempt.totalItems
                 }
               />
               <h2 className="text-xl font-bold text-dark">
-                {isStudent ? t("play.result") : t("play.previewFinished")}
+                {canParticipateInRanking ? t("play.result") : t("play.previewFinished")}
               </h2>
               {submitting ? (
                 <p
@@ -656,7 +650,7 @@ export default function WordMatchingPlayPage() {
                 style={{ color: "var(--primary-foreground)" }}
               >
                 <Play size={17} aria-hidden="true" />
-                {isStudent ? t("play.retry") : t("play.testAgain")}
+                {canParticipateInRanking ? t("play.retry") : t("play.testAgain")}
               </button>
             </section>
           )}
