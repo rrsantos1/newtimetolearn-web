@@ -200,6 +200,11 @@ export default function MoleHitPlayPage() {
           }
           if (session.event) {
             setActiveHole({ eventId: session.event.eventId, index: session.event.holeIndex, option: session.event.option, resolved: null });
+            if (visibleTimeoutRef.current !== null) window.clearTimeout(visibleTimeoutRef.current);
+            visibleTimeoutRef.current = window.setTimeout(
+              () => setActiveHole((current) => current?.eventId === session.event?.eventId ? null : current),
+              session.visibleMs,
+            );
           }
         })
         .catch((error: unknown) => setSubmitError(getErrorMessage(error, t("activities.play.moleHit.submitError"))));
@@ -241,14 +246,40 @@ export default function MoleHitPlayPage() {
         countdownValueRef.current = 0;
         setCountdown(0);
         gameEndedRef.current = false;
-        setPhase("playing");
+        if (!isStudent || !activity) {
+          setPhase("playing");
+          return;
+        }
+        setScoreSaving(true);
+        void moleHitGameSessionService.start(activity.slug, selectedDifficulty, participant.payload())
+          .then((session) => {
+            sessionTokenRef.current = session.sessionToken ?? "";
+            hitsRef.current = session.hits;
+            missesRef.current = session.misses;
+            setHits(session.hits);
+            setMisses(session.misses);
+            if (session.event) {
+              setActiveHole({ eventId: session.event.eventId, index: session.event.holeIndex, option: session.event.option, resolved: null });
+              if (visibleTimeoutRef.current !== null) window.clearTimeout(visibleTimeoutRef.current);
+              visibleTimeoutRef.current = window.setTimeout(
+                () => setActiveHole((current) => current?.eventId === session.event?.eventId ? null : current),
+                session.visibleMs,
+              );
+            }
+            setPhase("playing");
+          })
+          .catch((error: unknown) => {
+            setSubmitError(getErrorMessage(error, t("activities.play.moleHit.submitError")));
+            setPhase("ready");
+          })
+          .finally(() => setScoreSaving(false));
         return;
       }
       countdownValueRef.current -= 1;
       setCountdown(countdownValueRef.current);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [activity, isStudent, participant.payload, phase, selectedDifficulty, t]);
 
   useEffect(() => {
     if (phase !== "playing") return;
@@ -270,7 +301,7 @@ export default function MoleHitPlayPage() {
     };
   }, [isStudent, phase, settings.spawnMs, spawnMole]);
 
-  async function startGame(): Promise<void> {
+  function startGame(): void {
     hitsRef.current = 0;
     missesRef.current = 0;
     lastSpawnRef.current = null;
@@ -286,26 +317,6 @@ export default function MoleHitPlayPage() {
     setResult(null);
     setSubmitError("");
     gameEndedRef.current = false;
-    if (isStudent && activity) {
-      setScoreSaving(true);
-      try {
-        const session = await moleHitGameSessionService.start(activity.slug, selectedDifficulty, participant.payload());
-        sessionTokenRef.current = session.sessionToken ?? "";
-        setHits(session.hits);
-        setMisses(session.misses);
-        hitsRef.current = session.hits;
-        missesRef.current = session.misses;
-        if (session.event) {
-          setActiveHole({ eventId: session.event.eventId, index: session.event.holeIndex, option: session.event.option, resolved: null });
-        }
-      } catch (error: unknown) {
-        setSubmitError(getErrorMessage(error, t("activities.play.moleHit.submitError")));
-        setScoreSaving(false);
-        return;
-      } finally {
-        setScoreSaving(false);
-      }
-    }
     countdownValueRef.current = 3;
     setCountdown(3);
     setPhase("countdown");
