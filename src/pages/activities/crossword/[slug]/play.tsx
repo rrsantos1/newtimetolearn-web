@@ -205,10 +205,32 @@ export default function PlayCrosswordPage() {
     return () => { cancelled = true; };
   }, [router.isReady, router.query.slug, user, loadRanking, t]);
 
-  function startGame(): void {
+  async function startGame(): Promise<void> {
+    if (!activity) return;
     setAttemptResult(null);
     setAttemptError("");
     setPendingAttempt(null);
+    setSessionToken("");
+
+    if (isStudent) {
+      try {
+        const session = await submitCrosswordAttemptService.startSession(
+          activity.slug,
+          user ? {} : participant.payload(),
+        );
+        const sessionClues = normalizeCrosswordClues(session.clues);
+        if (!isCrosswordGrid(session.grid) || !sessionClues || sessionClues.length === 0) {
+          throw new Error(t("activities.play.crossword.contentError"));
+        }
+        setSessionToken(session.sessionToken);
+        setGrid(session.grid);
+        setClues(sessionClues);
+      } catch (startError: unknown) {
+        setAttemptError(getErrorMessage(startError, t("activities.play.crossword.loadError")));
+        return;
+      }
+    }
+
     setPhase("playing");
     setGameKey((current) => current + 1);
   }
@@ -243,6 +265,7 @@ export default function PlayCrosswordPage() {
                 <button type="button" disabled={!participant.isNameValid} onClick={() => void startGame()} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
                       <Play size={18} aria-hidden="true" />{isStudent ? t("play.start") : t("play.test")}
                     </button>
+                    {attemptError && <p role="alert" className="mt-3 text-sm text-red-700">{attemptError}</p>}
                     {!isStudent && <p className="mt-3 text-xs text-muted">{t("activities.play.teacherPreview")}</p>}
                   </section>
 
@@ -293,7 +316,7 @@ export default function PlayCrosswordPage() {
                         </p>
                       </div>
                       <div className="mt-6"><div className="flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true" /><h2 className="text-lg font-bold text-dark">{t("activities.play.recordUpdated")}</h2></div><RankingList ranking={ranking} /></div>
-                      <button type="button" onClick={startGame} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("play.playAgain")}</button>
+                      <button type="button" onClick={() => void startGame()} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}><Play size={17} aria-hidden="true" />{t("play.playAgain")}</button>
                     </>
                   ) : null}
                 </section>
