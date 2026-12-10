@@ -7,7 +7,6 @@ import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
-import { WordSearchGame } from "@/modules/activities/components/WordSearchGame";
 import { WordSearchSessionGame } from "@/modules/activities/components/WordSearchSessionGame";
 import { wordSearchGameSessionService, type WordSearchSelectionResult } from "@/modules/activities/services/wordSearch/wordSearchGameSessionService";
 import { getWordSearchActivityService } from "@/modules/activities/services/wordSearch/getWordSearchActivityService";
@@ -17,18 +16,6 @@ import type { EditableWordSearchActivity } from "@/modules/activities/types/acti
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
-
-interface GeneratedData {
-  grid?: unknown;
-  wordPositions?: unknown;
-}
-
-interface WordPosition {
-  word: string;
-  row: number;
-  col: number;
-  direction: string;
-}
 
 type GamePhase = "ready" | "playing" | "finished";
 
@@ -43,21 +30,6 @@ function getErrorMessage(
     return data?.error?.message ?? data?.message ?? fallback;
   }
   return fallback;
-}
-
-function isGrid(value: unknown): value is string[][] {
-  return Array.isArray(value) && value.length > 0 &&
-    value.every((row) => Array.isArray(row) &&
-      row.every((cell) => typeof cell === "string"));
-}
-
-function isWordPositions(value: unknown): value is WordPosition[] {
-  return Array.isArray(value) && value.every((item) =>
-    typeof item === "object" && item !== null &&
-    "word" in item && typeof item.word === "string" &&
-    "row" in item && typeof item.row === "number" &&
-    "col" in item && typeof item.col === "number" &&
-    "direction" in item && typeof item.direction === "string");
 }
 
 function RankingList({ ranking }: Readonly<{ ranking: WordSearchRankingEntry[] }>) {
@@ -94,10 +66,10 @@ export default function PlayWordSearchPage() {
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher/activities" : user.roles.includes("ADMIN") ? "/admin/activities" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const isStudent = user ? user.roles.includes("STUDENT") : true;
+  const isTeacherOrAdmin = Boolean(user?.roles.includes("TEACHER") || user?.roles.includes("ADMIN"));
 
   const [activity, setActivity] = useState<EditableWordSearchActivity | null>(null);
   const [grid, setGrid] = useState<string[][]>([]);
-  const [wordPositions, setWordPositions] = useState<WordPosition[]>([]);
   const [words, setWords] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -166,29 +138,15 @@ export default function PlayWordSearchPage() {
           return;
         }
 
-        const generatedData = result.version.generatedData as GeneratedData | null;
-        const generatedGrid = generatedData?.grid;
-        const generatedPositions = generatedData?.wordPositions;
         const contentWords = result.version.content.words;
 
         if (!Array.isArray(contentWords) || !contentWords.every((word) => typeof word === "string")) {
           setError(t("activities.play.wordSearch.wordsError"));
           return;
         }
-        if (!isStudent && (!isGrid(generatedGrid) || !isWordPositions(generatedPositions))) {
-          setError(t("activities.play.wordSearch.gridError"));
-          return;
-        }
-
         setActivity(result);
-        if (!isStudent && isGrid(generatedGrid) && isWordPositions(generatedPositions)) {
-          setGrid(generatedGrid);
-          setWordPositions(generatedPositions);
-        }
         setWords(contentWords);
-        if (isStudent) {
-          void loadRanking(result.slug);
-        }
+        void loadRanking(result.slug);
       } catch (loadError: unknown) {
         if (!cancelled) setError(getErrorMessage(loadError, t("activities.play.wordSearch.loadError")));
       } finally {
@@ -206,12 +164,13 @@ export default function PlayWordSearchPage() {
     setAttemptResult(null);
     setSessionFoundWords([]);
     try {
-      if (isStudent) {
-        const session = await wordSearchGameSessionService.start(activity.slug, participant.payload());
-        setSessionToken(session.sessionToken);
-        setGrid(session.grid);
-        setWords(session.words);
-      }
+      const session = await wordSearchGameSessionService.start(
+        activity.slug,
+        user ? {} : participant.payload(),
+      );
+      setSessionToken(session.sessionToken);
+      setGrid(session.grid);
+      setWords(session.words);
       setPhase("playing");
       setGameKey((current) => current + 1);
     } catch (startError: unknown) {
@@ -266,8 +225,7 @@ export default function PlayWordSearchPage() {
                     {!isStudent && !user?.roles.includes("TEACHER") && <p className="mt-5 text-sm text-muted">{t("activities.play.previewOnly")}</p>}
                   </section>
 
-                  {isStudent && (
-                    <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
+                  <section className="rounded-2xl border border-[#244a7c]/20 bg-[#244a7c]/4 p-6 shadow-sm sm:p-7">
                       <div className="flex items-center gap-2">
                         <Trophy size={21} className="text-primary" aria-hidden="true" />
                         <h2 className="text-lg font-bold text-dark">{t("play.rankingRecord")}</h2>
@@ -284,39 +242,15 @@ export default function PlayWordSearchPage() {
                         </div>
                       ) : <RankingList ranking={ranking} />}
                     </section>
-                  )}
                 </div>
               )}
 
               {phase === "playing" && (
-                <>
-                  {isStudent ? (
-                    <WordSearchSessionGame key={gameKey} grid={grid} words={words}
-                      foundWords={sessionFoundWords} onSelect={handleSelection} onComplete={handleComplete} />
-                  ) : (
-                    <WordSearchGame key={gameKey} grid={grid} words={words}
-                      wordPositions={wordPositions} canSubmitScore={false}
-                      onComplete={() => setPhase("finished")} />
-                  )}
-                </>
+                <WordSearchSessionGame key={gameKey} grid={grid} words={words}
+                  foundWords={sessionFoundWords} onSelect={handleSelection} onComplete={handleComplete} />
               )}
 
-              {phase === "finished" && !isStudent && (
-                <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-6 shadow-sm sm:p-8">
-                  <h2 className="text-xl font-bold text-dark">{t("activities.play.previewDone")}</h2>
-                  <p className="mt-2 text-sm leading-6 text-muted">
-                    {t("activities.play.previewDoneText")}
-                  </p>
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                    <button type="button" onClick={startGame} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary-hover" style={{ color: "var(--primary-foreground)" }}>
-                      <Play size={17} aria-hidden="true" /> Testar novamente
-                    </button>
-                    <Link href={backHref} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 py-3 text-sm font-semibold text-dark transition hover:bg-background">{backLabel}</Link>
-                  </div>
-                </section>
-              )}
-
-              {phase === "finished" && attemptResult && isStudent && (
+              {phase === "finished" && attemptResult && (
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-7">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
