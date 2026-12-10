@@ -99,9 +99,7 @@ export default function SentenceOrderPlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = user
-          ? (await api.get<ActivityResponse>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await getPublicActivityExecutionService.execute<ActivityData>(slug);
+        const loaded = await getPublicActivityExecutionService.execute<ActivityData>(slug);
         if (!active) return;
         if (loaded.type !== "sentence_order") throw new Error(t("activities.play.sentenceOrder.typeError"));
         setActivity(loaded);
