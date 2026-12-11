@@ -107,7 +107,7 @@ export default function MarketplaceProductPage() {
           </p>
         ) : product ? (
           <>
-            <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)]">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[.18em] text-accent">
                   {getMarketplaceCategoryLabel(product.category, t)}
