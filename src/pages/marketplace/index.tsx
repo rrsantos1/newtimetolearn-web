@@ -82,22 +82,22 @@ export default function MarketplacePage() {
               {t("marketplace.intro")}
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm font-semibold">
+          <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/marketplace/purchases"
-              className="text-primary hover:underline"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-primary bg-white px-5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               {t("marketplace.myPurchases")}
             </Link>
             <Link
               href="/teacher/marketplace/new"
-              className="text-primary hover:underline"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               {t("marketplace.sellMaterial")}
             </Link>
             <Link
               href={isAuthenticated ? "/dashboard" : "/"}
-              className="text-primary hover:underline"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-white px-5 py-2 text-sm font-semibold text-dark transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               {t("marketplace.backHome")}
             </Link>
