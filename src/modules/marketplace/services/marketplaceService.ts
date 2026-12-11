@@ -26,7 +26,7 @@ export const marketplaceService = {
       return response.data.data;
     }
     if (input.externalUrl && input.previewFile) {
-      const response = await api.post<{ success: true; data: { id: string; status: string } }>(endpoint, input.previewFile, {
+      const response = await api.post<{ success: true; data: { id: string; status: string; jobId?: string } }>(endpoint, input.previewFile, {
         headers: {
           "Content-Type": input.previewFile.type,
           "x-file-name": encodeURIComponent(input.previewFile.name),
