@@ -139,7 +139,8 @@ export default function AdminSettingsPage() {
         </p>
       )}
 
-      <section className="max-w-3xl rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <HardDrive size={22} aria-hidden="true" />
@@ -213,7 +214,7 @@ export default function AdminSettingsPage() {
         )}
       </section>
 
-      <section className="mt-6 max-w-3xl rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+            <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <Trash2 size={22} aria-hidden="true" />
@@ -295,6 +296,7 @@ export default function AdminSettingsPage() {
           </div>
         )}
       </section>
+      </div>
     </RoleBasedLayout>
   );
 }
