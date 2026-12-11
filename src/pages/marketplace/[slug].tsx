@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { Formik, Form, Field, ErrorMessage, type FormikHelpers } from "formik";
 import * as Yup from "yup";
 import { PublicHeader } from "@/components/layout/PublicHeader";
@@ -36,6 +37,7 @@ export default function MarketplaceProductPage() {
   const router = useRouter();
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
   const { t, locale } = useTranslation();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const checkoutSchema = Yup.object({
     email: Yup.string()
       .email(t("marketplace.emailInvalid"))
@@ -47,6 +49,7 @@ export default function MarketplaceProductPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [canPurchase, setCanPurchase] = useState(false);
   useEffect(() => {
     if (!slug) return;
     let active = true;
@@ -65,6 +68,34 @@ export default function MarketplaceProductPage() {
       active = false;
     };
   }, [slug, t]);
+  useEffect(() => {
+    if (!product || isAuthLoading) return;
+
+    let active = true;
+    setCanPurchase(false);
+
+    if (!user || !user.roles.includes("TEACHER")) {
+      setCanPurchase(true);
+      return () => {
+        active = false;
+      };
+    }
+
+    marketplaceService
+      .myProducts()
+      .then((products) => {
+        if (active) {
+          setCanPurchase(!products.some((item) => item.id === product.id));
+        }
+      })
+      .catch(() => {
+        if (active) setCanPurchase(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [product, user, isAuthLoading]);
   async function handleCheckout(
     values: { email: string },
     helpers: FormikHelpers<{ email: string }>,
@@ -245,6 +276,7 @@ export default function MarketplaceProductPage() {
                     ? t("marketplace.downloadAfterPayment")
                     : t("marketplace.copyAfterPayment")}
                 </p>
+                {canPurchase && <>
                 <Formik
                   initialValues={{ email: "" }}
                   validationSchema={checkoutSchema}
@@ -288,6 +320,7 @@ export default function MarketplaceProductPage() {
                     </Form>
                   )}
                 </Formik>
+                </>}
               </aside>
             </div>
           </>
