@@ -13,7 +13,7 @@ export const marketplaceService = {
   async createProduct(input: { title: string; description: string; category: string; priceCents: number; file?: File; externalUrl?: string; previewFile?: File }, publisher: "teacher" | "admin" = "teacher") {
     const endpoint = publisher === "admin" ? "/marketplace/admin/products" : "/marketplace/products";
     if (input.file) {
-      const response = await api.post<{ success: true; data: { id: string; status: string } }>(endpoint, input.file, {
+      const response = await api.post<{ success: true; data: { id: string; status: string; jobId?: string } }>(endpoint, input.file, {
         headers: {
           "Content-Type": input.file.type,
           "x-file-name": encodeURIComponent(input.file.name),
@@ -26,7 +26,7 @@ export const marketplaceService = {
       return response.data.data;
     }
     if (input.externalUrl && input.previewFile) {
-      const response = await api.post<{ success: true; data: { id: string; status: string } }>(endpoint, input.previewFile, {
+      const response = await api.post<{ success: true; data: { id: string; status: string; jobId?: string } }>(endpoint, input.previewFile, {
         headers: {
           "Content-Type": input.previewFile.type,
           "x-file-name": encodeURIComponent(input.previewFile.name),
@@ -40,6 +40,26 @@ export const marketplaceService = {
       return response.data.data;
     }
     throw new Error("MARKETPLACE_PREVIEW_PDF_REQUIRED");
+  },
+  async previewJob(jobId: string) {
+    const response = await api.get<{
+      success: true;
+      data: {
+        id: string;
+        status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+        productId: string | null;
+        errorCode: string | null;
+      };
+    }>(`/marketplace/me/preview-jobs/${encodeURIComponent(jobId)}`);
+    return response.data.data;
+  },
+  async waitForPreviewJob(jobId: string) {
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      const job = await this.previewJob(jobId);
+      if (job.status === "COMPLETED" || job.status === "FAILED") return job;
+      await new Promise<void>(resolve => window.setTimeout(resolve, 3000));
+    }
+    return this.previewJob(jobId);
   },
   async myProducts() {
     const response = await api.get<{ success: true; data: Array<MarketplaceProduct & { status: "PENDING_REVIEW" | "PUBLISHED" | "REJECTED"; created_at: string }> }>("/marketplace/me/products");

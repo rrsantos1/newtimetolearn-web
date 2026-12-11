@@ -32,7 +32,16 @@ export function MarketplaceProductFormPage({adminMode=false}:{adminMode?:boolean
   if(values.deliveryType==="EXTERNAL_URL"&&!values.externalUrl.trim()){helpers.setFieldError("externalUrl",t("marketplace.googleSlidesRequired"));helpers.setSubmitting(false);return;}
   if(values.deliveryType==="EXTERNAL_URL"&&!values.previewFile){helpers.setFieldError("previewFile",t("marketplace.previewSelectRequired"));helpers.setSubmitting(false);return;}
   try{
-   await marketplaceService.createProduct({file:values.deliveryType==="FILE"?values.file??undefined:undefined,externalUrl:values.deliveryType==="EXTERNAL_URL"?values.externalUrl:undefined,previewFile:values.deliveryType==="EXTERNAL_URL"?values.previewFile??undefined:undefined,title:values.title,description:values.description,category:values.category,priceCents:Math.round(Number(values.price)*100)},adminPublisher?"admin":"teacher");
+   const created=await marketplaceService.createProduct({file:values.deliveryType==="FILE"?values.file??undefined:undefined,externalUrl:values.deliveryType==="EXTERNAL_URL"?values.externalUrl:undefined,previewFile:values.deliveryType==="EXTERNAL_URL"?values.previewFile??undefined:undefined,title:values.title,description:values.description,category:values.category,priceCents:Math.round(Number(values.price)*100)},adminPublisher?"admin":"teacher");
+   if(created.status==="PROCESSING"&&typeof created.jobId==="string"){
+    helpers.setStatus(t("marketplace.processingPresentation"));
+    const job=await marketplaceService.waitForPreviewJob(created.jobId);
+    if(job.status==="FAILED")throw new Error("MARKETPLACE_PREVIEW_JOB_FAILED");
+    if(job.status!=="COMPLETED"){
+     helpers.resetForm({values:{title:"",description:"",category:"Apresentação",price:"",deliveryType:"FILE",file:null,externalUrl:"",previewFile:null},status:`${t("marketplace.processingPresentation")} (${created.jobId})`});
+     return;
+    }
+   }
    const successMessage=adminPublisher?t("marketplace.successAdmin"):t("marketplace.successTeacher");
    helpers.resetForm({values:{title:"",description:"",category:"Apresentação",price:"",deliveryType:"FILE",file:null,externalUrl:"",previewFile:null},status:successMessage});
   }
