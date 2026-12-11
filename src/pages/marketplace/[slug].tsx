@@ -131,72 +131,72 @@ export default function MarketplaceProductPage() {
                       ),
                     )}
                 </p>
-                                {product.preview_pages > 0 ? (
-                              <section className="mt-10" aria-labelledby="preview-title">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                  <div>
-                                    <h2
-                                      id="preview-title"
-                                      className="text-xl font-bold text-dark"
-                                    >
-                                      {product.delivery_type === "FILE"
-                                        ? t("marketplace.fullPreview")
-                                        : t("marketplace.presentationPreview")}
-                                    </h2>
-                                    <p className="mt-1 text-sm text-muted">
-                                      {t("marketplace.previewWatermark")}
-                                    </p>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setPage((current) => Math.max(1, current - 1))
-                                      }
-                                      disabled={page === 1}
-                                      className="min-h-10 rounded-lg border border-border bg-white px-3 text-sm font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                                    >
-                                      {t("marketplace.previous")}
-                                    </button>
-                                    <span className="min-w-20 text-center text-sm font-semibold text-dark">
-                                      {page} / {product.preview_pages}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setPage((current) =>
-                                          Math.min(product.preview_pages, current + 1),
-                                        )
-                                      }
-                                      disabled={page === product.preview_pages}
-                                      className="min-h-10 rounded-lg border border-border bg-white px-3 text-sm font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                                    >
-                                      {t("marketplace.next")}
-                                    </button>
-                                  </div>
-                                </div>
-                                <div className="relative mt-5 aspect-video overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-                                  <Image
-                                    src={marketplaceService.previewUrl(product.slug, page)}
-                                    alt={t("marketplace.previewPageAlt")
-                                      .replace("{page}", String(page))
-                                      .replace("{title}", product.title)}
-                                    fill
-                                    sizes="(max-width: 1024px) 100vw, 80vw"
-                                    unoptimized={marketplaceService.shouldBypassImageOptimization()}
-                                    className="object-contain"
-                                  />
-                                </div>
-                                <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
-                                  {product.previews.map((item) => (
-                                    <button
-                                      key={item.pageNumber}
-                                      type="button"
-                                      onClick={() => setPage(item.pageNumber)}
-                                      aria-label={t("marketplace.viewPage").replace(
-                                        "{page}",
-                                        String(item.pageNumber),
-                                      )}
+                {product.preview_pages > 0 ? (
+              <section className="mt-10" aria-labelledby="preview-title">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2
+                      id="preview-title"
+                      className="text-xl font-bold text-dark"
+                    >
+                      {product.delivery_type === "FILE"
+                        ? t("marketplace.fullPreview")
+                        : t("marketplace.presentationPreview")}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted">
+                      {t("marketplace.previewWatermark")}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPage((current) => Math.max(1, current - 1))
+                      }
+                      disabled={page === 1}
+                      className="min-h-10 rounded-lg border border-border bg-white px-3 text-sm font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    >
+                      {t("marketplace.previous")}
+                    </button>
+                    <span className="min-w-20 text-center text-sm font-semibold text-dark">
+                      {page} / {product.preview_pages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPage((current) =>
+                          Math.min(product.preview_pages, current + 1),
+                        )
+                      }
+                      disabled={page === product.preview_pages}
+                      className="min-h-10 rounded-lg border border-border bg-white px-3 text-sm font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    >
+                      {t("marketplace.next")}
+                    </button>
+                  </div>
+                </div>
+                <div className="relative mt-5 aspect-video overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                  <Image
+                    src={marketplaceService.previewUrl(product.slug, page)}
+                    alt={t("marketplace.previewPageAlt")
+                      .replace("{page}", String(page))
+                      .replace("{title}", product.title)}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 80vw"
+                    unoptimized={marketplaceService.shouldBypassImageOptimization()}
+                    className="object-contain"
+                  />
+                </div>
+                <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
+                  {product.previews.map((item) => (
+                    <button
+                      key={item.pageNumber}
+                      type="button"
+                      onClick={() => setPage(item.pageNumber)}
+                      aria-label={t("marketplace.viewPage").replace(
+                        "{page}",
+                        String(item.pageNumber),
+                      )}
                                       aria-pressed={page === item.pageNumber}
                                       className={`relative aspect-video overflow-hidden rounded-lg border-2 bg-white ${page === item.pageNumber ? "border-accent" : "border-border"}`}
                                     >
@@ -227,7 +227,7 @@ export default function MarketplaceProductPage() {
                             )}
                 
               </div>
-              <aside className="h-fit rounded-2xl border border-border bg-white p-6 shadow-sm lg:row-span-2">
+              <aside className="h-fit rounded-2xl border border-border bg-white p-6 shadow-sm">
                 <p className="text-sm text-muted">
                   {t("marketplace.materialValue")}
                 </p>
