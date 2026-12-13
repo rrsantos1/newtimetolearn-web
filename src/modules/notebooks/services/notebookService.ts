@@ -26,6 +26,14 @@ export async function createNotebookEntry(
   return response.data.data;
 }
 
+export async function updateNotebookDayDate(
+  relationshipId: string,
+  dayId: string,
+  dayDate: string,
+): Promise<void> {
+  await api.patch(`/notebooks/${relationshipId}/days/${dayId}`, { dayDate });
+}
+
 export async function updateNotebookEntry(
   relationshipId: string,
   entryId: string,
