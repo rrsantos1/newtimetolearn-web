@@ -40,6 +40,7 @@ import {
   getNotebook,
   listNotebookNotes,
   reorderNotebookEntries,
+  updateNotebookDayDate,
 } from "../services/notebookService";
 import type { NotebookDay, NotebookNote } from "../types/notebook.types";
 
@@ -292,6 +293,11 @@ export function NotebookWorkspace({
   const [dateEntry, setDateEntry] = useState<{
     entryId: string;
     date: string;
+  } | null>(null);
+  const [dateDay, setDateDay] = useState<{
+    dayId: string;
+    date: string;
+    focusEntryId: string | null;
   } | null>(null);
   const [resizingImageEntryId, setResizingImageEntryId] = useState<
     string | null
@@ -706,6 +712,24 @@ export function NotebookWorkspace({
     }
   }
 
+  async function handleSaveNotebookDayDate(): Promise<void> {
+    if (!dateDay || !dateDay.date) return;
+    setIsSavingEdit(true);
+    setError("");
+    try {
+      await updateNotebookDayDate(relationshipId, dateDay.dayId, dateDay.date);
+      const focusEntryId = dateDay.focusEntryId;
+      setDateDay(null);
+      const updatedDays = await loadContent();
+      if (focusEntryId) navigateToEntry(focusEntryId, updatedDays);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "";
+      setError(message || t("notebook.changeDateFailed"));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  }
+
   async function handleDeleteEntry(entryId: string): Promise<void> {
     if (!window.confirm(t("notebook.removeConfirm"))) return;
     setIsSavingEdit(true);
@@ -946,9 +970,29 @@ export function NotebookWorkspace({
                       <div className="space-y-3">
                         {sections.map(({ day, entries }) => (
                           <section key={day.id}>
-                            <h3 className="mb-2 border-b border-[#eadfc9] pb-1 text-xs font-bold text-red-700">
-                              {formatDay(day.dayDate, locale)}
-                            </h3>
+                            <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#eadfc9] pb-1">
+                              <h3 className="text-xs font-bold text-red-700">
+                                {formatDay(day.dayDate, locale)}
+                              </h3>
+                              {mode === "teacher" && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDateDay({
+                                      dayId: day.id,
+                                      date: day.dayDate.slice(0, 10),
+                                      focusEntryId: entries[0]?.id ?? null,
+                                    })
+                                  }
+                                  disabled={isSavingEdit}
+                                  aria-label={locale === "en" ? "Change notebook day date" : "Alterar data deste dia do caderno"}
+                                  title={locale === "en" ? "Change day date" : "Alterar data do dia"}
+                                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-[#76694f] hover:bg-[#f2ead8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40"
+                                >
+                                  <CalendarDays size={15} aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
                             <div className="space-y-2">
                               {entries.map((entry) => {
                           const isEditingText =
@@ -1852,6 +1896,77 @@ export function NotebookWorkspace({
               <button
                 type="submit"
                 disabled={isSavingEdit || !dateEntry.date}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Save size={15} aria-hidden="true" />{" "}
+                {isSavingEdit ? t("notebook.saving") : t("notebook.saveDate")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {mode === "teacher" && dateDay && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notebook-day-date-title"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSaveNotebookDayDate();
+            }}
+            className="w-full max-w-sm rounded-2xl border border-[#d8c9a9] bg-[#fffdf5] p-5 shadow-xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3
+                id="notebook-day-date-title"
+                className="text-lg font-semibold text-[#51452f]"
+              >
+                {locale === "en" ? "Change day date" : "Alterar data do dia"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDateDay(null)}
+                disabled={isSavingEdit}
+                aria-label={t("notebook.closeDialog")}
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-[#c8b994] text-[#51452f] disabled:opacity-40"
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-[#76694f]">
+              {locale === "en"
+                ? "All blocks from this day will keep together. If the selected date already has content, the days will be combined."
+                : "Todos os blocos deste dia serão mantidos juntos. Se a data escolhida já tiver conteúdo, os dias serão unidos."}
+            </p>
+            <label className="mt-4 block text-sm font-medium text-[#51452f]">
+              {locale === "en" ? "New date" : "Nova data"}
+              <input
+                type="date"
+                required
+                autoFocus
+                value={dateDay.date}
+                onChange={(event) =>
+                  setDateDay((current) =>
+                    current ? { ...current, date: event.target.value } : current,
+                  )
+                }
+                className="mt-2 min-h-11 w-full rounded-xl border border-[#c8b994] bg-white px-3 text-sm"
+              />
+            </label>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDateDay(null)}
+                disabled={isSavingEdit}
+                className="inline-flex min-h-10 items-center rounded-lg border border-[#c8b994] px-4 text-sm font-semibold text-[#51452f] disabled:opacity-40"
+              >
+                {t("notebook.cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={isSavingEdit || !dateDay.date}
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Save size={15} aria-hidden="true" />{" "}
