@@ -695,8 +695,9 @@ export function NotebookWorkspace({
         dateEntry.date,
       );
       setDateEntry(null);
-      setCurrentSpreadIndex(0);
-      await loadContent();
+      const updatedDays = await loadContent();
+      setSelectedEntryId(entry.id);
+      navigateToEntry(entry.id, updatedDays);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "";
       setError(message || t("notebook.changeDateFailed"));
@@ -1021,10 +1022,6 @@ export function NotebookWorkspace({
                                       await loadContent();
                                     }}
                                   />
-                                  <p className="mt-2 text-center text-xs text-[#76694f]">
-                                    {contentText(entry.content.fileName) ||
-                                      t("notebook.attachedImage")}
-                                  </p>
                                 </div>
                               ) : entry.kind === "FILE" &&
                                 contentText(
