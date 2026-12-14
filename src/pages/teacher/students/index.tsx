@@ -9,7 +9,6 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { StudentAccountForm } from "@/modules/teacher-students/components/StudentAccountForm";
 import {
   changeStudentPassword,
-  changeStudentPassword,
   cancelInvitation,
   endTeacherStudentRelationship,
   inviteStudent,
@@ -42,9 +41,6 @@ export default function TeacherStudentsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
   const [success, setSuccess] = useState("");
-  const [passwordTarget, setPasswordTarget] = useState<TeacherStudentRelationship | null>(null);
-  const [newStudentPassword, setNewStudentPassword] = useState("");
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<TeacherStudentRelationship | null>(null);
   const [newStudentPassword, setNewStudentPassword] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -115,26 +111,6 @@ export default function TeacherStudentsPage() {
   async function handleChangeStudentPassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!passwordTarget) return;
-
-    setNotice("");
-    setSuccess("");
-    setIsChangingPassword(true);
-    try {
-      await changeStudentPassword(passwordTarget.id, newStudentPassword);
-      setSuccess(t("teacherStudents.passwordChanged", { name: passwordTarget.student.name }));
-      setPasswordTarget(null);
-      setNewStudentPassword("");
-    } catch (error: unknown) {
-      setNotice(getErrorMessage(error, t("teacherStudents.passwordChangeError")));
-    } finally {
-      setIsChangingPassword(false);
-    }
-  }
-
-  async function handleChangeStudentPassword(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!passwordTarget) return;
-
     setNotice("");
     setSuccess("");
     setIsChangingPassword(true);
@@ -258,20 +234,6 @@ export default function TeacherStudentsPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              setPasswordTarget(relationship);
-                              setNewStudentPassword("");
-                              setNotice("");
-                              setSuccess("");
-                            }}
-                            aria-label={t("teacherStudents.changePasswordAria", { name: relationship.student.name })}
-                            title={t("teacherStudents.changePassword")}
-                            className="inline-flex size-11 items-center justify-center rounded-lg border border-border text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-                          >
-                            <KeyRound size={19} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
                             onClick={() => void handleEnd(relationship)}
                             aria-label={t("teacherStudents.endRelationshipAria", { name: relationship.student.name })}
                             title={t("teacherStudents.endRelationship")}
@@ -368,126 +330,26 @@ export default function TeacherStudentsPage() {
         </aside>
       </div>
       {passwordTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation">
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="change-student-password-title"
-            className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl sm:p-6"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 id="change-student-password-title" className="text-lg font-semibold text-dark">
-                  {t("teacherStudents.changePassword")}
-                </h2>
-                <p className="mt-1 text-sm text-muted">{passwordTarget.student.name}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPasswordTarget(null)}
-                aria-label={t("common.close")}
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-background"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <form className="mt-5 space-y-4" onSubmit={(event) => void handleChangeStudentPassword(event)}>
-              <div>
-                <label htmlFor="student-new-password" className="block text-sm font-medium text-dark">
-                  {t("teacherStudents.newPassword")}
-                </label>
-                <input
-                  id="student-new-password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={72}
-                  required
-                  value={newStudentPassword}
-                  onChange={(event) => setNewStudentPassword(event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-dark outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
-                />
-                <p className="mt-1 text-xs text-muted">{t("teacherStudents.studentPasswordHint")}</p>
-              </div>
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  disabled={isChangingPassword}
-                  onClick={() => setPasswordTarget(null)}
-                  className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-dark hover:bg-background disabled:opacity-60"
-                >
-                  {t("common.close")}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isChangingPassword || newStudentPassword.length < 8}
-                  className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ color: "var(--primary-foreground)" }}
-                >
-                  {isChangingPassword ? t("teacherStudents.changingPassword") : t("teacherStudents.savePassword")}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-      {passwordTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="change-student-password-title"
-            className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl sm:p-6"
-          >
+          <section role="dialog" aria-modal="true" aria-labelledby="change-student-password-title" className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="change-student-password-title" className="text-lg font-semibold text-dark">
-                  {t("teacherStudents.changePassword")}
-                </h2>
+                <h2 id="change-student-password-title" className="text-lg font-semibold text-dark">{t("teacherStudents.changePassword")}</h2>
                 <p className="mt-1 text-sm text-muted">{passwordTarget.student.name}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setPasswordTarget(null)}
-                aria-label={t("common.close")}
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-background"
-              >
+              <button type="button" onClick={() => setPasswordTarget(null)} aria-label={t("common.close")} className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-background">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
             <form className="mt-5 space-y-4" onSubmit={(event) => void handleChangeStudentPassword(event)}>
               <div>
-                <label htmlFor="student-new-password" className="block text-sm font-medium text-dark">
-                  {t("teacherStudents.newPassword")}
-                </label>
-                <input
-                  id="student-new-password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={72}
-                  required
-                  value={newStudentPassword}
-                  onChange={(event) => setNewStudentPassword(event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-dark outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
-                />
+                <label htmlFor="student-new-password" className="block text-sm font-medium text-dark">{t("teacherStudents.newPassword")}</label>
+                <input id="student-new-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={newStudentPassword} onChange={(event) => setNewStudentPassword(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-dark outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100" />
                 <p className="mt-1 text-xs text-muted">{t("teacherStudents.studentPasswordHint")}</p>
               </div>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  disabled={isChangingPassword}
-                  onClick={() => setPasswordTarget(null)}
-                  className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-dark hover:bg-background disabled:opacity-60"
-                >
-                  {t("common.close")}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isChangingPassword || newStudentPassword.length < 8}
-                  className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ color: "var(--primary-foreground)" }}
-                >
+                <button type="button" disabled={isChangingPassword} onClick={() => setPasswordTarget(null)} className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-dark hover:bg-background disabled:opacity-60">{t("common.close")}</button>
+                <button type="submit" disabled={isChangingPassword || newStudentPassword.length < 8} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60" style={{ color: "var(--primary-foreground)" }}>
                   {isChangingPassword ? t("teacherStudents.changingPassword") : t("teacherStudents.savePassword")}
                 </button>
               </div>
@@ -495,7 +357,7 @@ export default function TeacherStudentsPage() {
           </section>
         </div>
       )}
-      <FaqSection title={t("teacherStudents.faqTitle")} description={t("teacherStudents.faqDescription")} items={locale === "pt-BR" ? teacherStudentsFaq : teacherStudentsFaqEn} />
+      <FaqSection title={t("teacherStudents.faqTitle") description={t("teacherStudents.faqDescription")} items={locale === "pt-BR" ? teacherStudentsFaq : teacherStudentsFaqEn} />
     </RoleBasedLayout>
   );
 }
