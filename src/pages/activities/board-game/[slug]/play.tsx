@@ -156,7 +156,7 @@ export default function BoardGamePlayPage() {
       setSession(nextState);
       setDiceAnimating(true);
       setFeedback(getSpecialFeedback(nextState, previousRevealedIds));
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 1100));
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 2400));
       setDiceAnimating(false);
     } catch (rollError: unknown) {
       setError(getErrorMessage(rollError, "Não foi possível lançar o dado."));
