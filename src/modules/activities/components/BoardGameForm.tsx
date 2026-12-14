@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Field, FieldArray, Form, Formik, getIn } from "formik";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { AiActivitySuggestionsPanel } from "@/modules/activities/components/AiActivitySuggestionsPanel";
@@ -8,6 +8,8 @@ import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/cre
 interface BoardGameFormProps {
   onSubmit: (values: CreateBoardGameFormValues) => Promise<void>;
   submitError?: string;
+  initialValues?: CreateBoardGameFormValues;
+  submitLabel?: string;
 }
 
 function createId(): string {
@@ -31,9 +33,9 @@ function createQuestion(): CreateBoardGameFormValues["content"]["questions"][num
 const inputClass = "min-h-11 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-dark outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 const labelClass = "mb-1.5 block text-sm font-semibold text-dark";
 
-export function BoardGameForm({ onSubmit, submitError }: Readonly<BoardGameFormProps>) {
+export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedInitialValues, submitLabel }: Readonly<BoardGameFormProps>) {
   const [aiOpen, setAiOpen] = useState(false);
-  const initialValues: CreateBoardGameFormValues = {
+  const defaultInitialValues = useMemo<CreateBoardGameFormValues>(() => ({
     name: "",
     description: "",
     difficulty: "EASY",
@@ -45,11 +47,13 @@ export function BoardGameForm({ onSubmit, submitError }: Readonly<BoardGameFormP
         { id: createId(), type: "skip" },
       ],
     },
-  };
+  }), []);
+  const initialValues = suppliedInitialValues ?? defaultInitialValues;
 
   return (
     <Formik<CreateBoardGameFormValues>
       initialValues={initialValues}
+      enableReinitialize
       validationSchema={createBoardGameSchema}
       onSubmit={onSubmit}
     >
@@ -179,7 +183,7 @@ export function BoardGameForm({ onSubmit, submitError }: Readonly<BoardGameFormP
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="submit" disabled={isSubmitting}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-                {isSubmitting ? "Salvando..." : "Salvar rascunho"}
+                {isSubmitting ? "Salvando..." : submitLabel ?? "Salvar rascunho"}
               </button>
             </div>
           </Form>
