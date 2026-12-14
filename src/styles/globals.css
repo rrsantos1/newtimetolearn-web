@@ -97,19 +97,19 @@ a {
   color: #17263d;
 }
 
-
 .board-dice-scene {
-  width: 5rem;
-  height: 5rem;
-  perspective: 900px;
+  --dice-size: 5rem;
+  width: var(--dice-size);
+  height: var(--dice-size);
+  perspective: 1100px;
 }
 
 .board-dice-cube {
   position: relative;
-  width: 5rem;
-  height: 5rem;
+  width: var(--dice-size);
+  height: var(--dice-size);
   transform-style: preserve-3d;
-  animation: board-dice-roll 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: board-dice-roll 2400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   filter: drop-shadow(0 12px 12px rgb(15 23 42 / 28%));
 }
 
@@ -134,6 +134,22 @@ a {
   border-radius: 9999px;
   background: #244a7c;
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 35%);
+}
+
+@media (min-width: 1024px) {
+  .board-dice-scene {
+    --dice-size: 7rem;
+  }
+
+  .board-dice-face {
+    padding: 0.9rem;
+    border-radius: 1.1rem;
+  }
+
+  .board-dice-pip {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
 }
 
 @keyframes board-dice-roll {
