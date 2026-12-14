@@ -76,6 +76,7 @@ export default function BoardGamePlayPage() {
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [animationComplete, setAnimationComplete] = useState(false);
   const [error, setError] = useState("");
 
   const currentPlayer = session?.players[session.currentPlayerIndex] ?? null;
@@ -109,6 +110,8 @@ export default function BoardGamePlayPage() {
     };
   }, [router.isReady, slug, user]);
 
+  const markAnimationComplete = useCallback(() => setAnimationComplete(true), []);
+
   const startGame = useCallback(async (selectedPlayers: BoardGamePlayerSelection[]) => {
     if (!activity || busy) return;
     setBusy(true);
@@ -124,6 +127,7 @@ export default function BoardGamePlayPage() {
       );
       setSessionToken(started.sessionToken);
       const { sessionToken: _sessionToken, ...state } = started;
+      setAnimationComplete(false);
       setSession(state);
     } catch (startError: unknown) {
       setError(getErrorMessage(startError, "Não foi possível iniciar a partida."));
@@ -140,6 +144,7 @@ export default function BoardGamePlayPage() {
     try {
       const previousRevealedIds = session.revealedSpaceIds;
       const nextState = await boardGameSessionService.roll(activity.slug, sessionToken);
+      setAnimationComplete(false);
       setSession(nextState);
       setFeedback(getSpecialFeedback(nextState, previousRevealedIds));
     } catch (rollError: unknown) {
@@ -159,6 +164,7 @@ export default function BoardGamePlayPage() {
         sessionToken,
         selectedOptionId,
       );
+      setAnimationComplete(false);
       setSession(result);
       setFeedback(
         result.answerFeedback.isCorrect
@@ -205,7 +211,10 @@ export default function BoardGamePlayPage() {
       <div className="mx-auto w-full max-w-5xl space-y-2">
         {feedback && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
         {error && <p role="alert" className="text-center text-xs font-semibold text-red-600">{error}</p>}
-        {session.phase === "AWAITING_ANSWER" && currentQuestion && (
+        {session.phase === "AWAITING_ANSWER" && !animationComplete && (
+          <p role="status" className="text-center text-sm font-semibold text-muted">Movendo a peça até a casa...</p>
+        )}
+        {session.phase === "AWAITING_ANSWER" && animationComplete && currentQuestion && (
           <div className="space-y-2">
             <p className="text-center text-sm font-bold text-dark sm:text-base">{currentQuestion.statement}</p>
             <div className="grid grid-cols-2 gap-2">
@@ -233,7 +242,7 @@ export default function BoardGamePlayPage() {
             </button>
           </div>
         )}
-        {session.phase === "AWAITING_ROLL" && (
+        {session.phase === "AWAITING_ROLL" && animationComplete && (
           <button
             type="button"
             onClick={() => void rollDice()}
@@ -244,7 +253,7 @@ export default function BoardGamePlayPage() {
             Lançar dado
           </button>
         )}
-        {session.phase === "COMPLETED" && winner && (
+        {session.phase === "COMPLETED" && animationComplete && winner && (
           <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-emerald-700">
             <Trophy size={19} aria-hidden="true" />
             {winner.name} venceu a partida!
@@ -259,6 +268,7 @@ export default function BoardGamePlayPage() {
           <BoardGameBoard
             spaces={session.spaces}
             revealedSpaceIds={session.revealedSpaceIds}
+            onAnimationComplete={markAnimationComplete}
             players={session.players.map((player) => ({
               id: player.id,
               name: player.name,
