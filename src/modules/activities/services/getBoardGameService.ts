@@ -6,7 +6,7 @@ export interface EditableBoardGameActivity {
   slug: string;
   type: "board_game";
   status: string;
-  isOwner: boolean;
+  isOwner: boolean;\n  coverMediaAssetId: string | null;\n  coverImageUrl: string | null;\n  coverAltText: string | null;
   version: {
     versionNumber: number;
     name: string;
