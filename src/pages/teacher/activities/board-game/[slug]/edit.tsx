@@ -53,7 +53,8 @@ export default function EditBoardGamePage() {
         setInitialValues({
           name: result.version.name,
           description: result.version.description ?? "",
-          difficulty: result.version.difficulty,\n          coverMediaAssetId: result.coverMediaAssetId,
+          difficulty: result.version.difficulty,
+          coverMediaAssetId: result.coverMediaAssetId,
           coverImageUrl: result.coverImageUrl,
           coverAltText: result.coverAltText,
           content: {
