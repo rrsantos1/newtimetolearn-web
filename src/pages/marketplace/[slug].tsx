@@ -50,9 +50,9 @@ export default function MarketplaceProductPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [purchaseEligibility, setPurchaseEligibility] = useState<{
-    productId: string | null;
-    status: "loading" | "allowed" | "not-allowed";
-  }>({ productId: null, status: "loading" });
+    productId: string;
+    allowed: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (!slug) return;
@@ -74,34 +74,31 @@ export default function MarketplaceProductPage() {
   }, [slug, t]);
 
   useEffect(() => {
-    if (!product || isAuthLoading) return;
+    if (
+      !product ||
+      isAuthLoading ||
+      !user ||
+      !user.roles.includes("TEACHER")
+    ) {
+      return;
+    }
 
     let active = true;
     const productId = product.id;
 
-    if (!user || !user.roles.includes("TEACHER")) {
-      setPurchaseEligibility({ productId, status: "allowed" });
-      return () => {
-        active = false;
-      };
-    }
-
-    setPurchaseEligibility({ productId, status: "loading" });
     marketplaceService
       .myProducts()
       .then((products) => {
         if (active) {
           setPurchaseEligibility({
             productId,
-            status: products.some((item) => item.id === productId)
-              ? "not-allowed"
-              : "allowed",
+            allowed: !products.some((item) => item.id === productId),
           });
         }
       })
       .catch(() => {
         if (active) {
-          setPurchaseEligibility({ productId, status: "not-allowed" });
+          setPurchaseEligibility({ productId, allowed: false });
         }
       });
 
@@ -110,10 +107,13 @@ export default function MarketplaceProductPage() {
     };
   }, [product, user, isAuthLoading]);
 
+  const isTeacher = user?.roles.includes("TEACHER") ?? false;
   const canPurchase =
     Boolean(product) &&
-    purchaseEligibility.productId === product?.id &&
-    purchaseEligibility.status === "allowed";
+    !isAuthLoading &&
+    (!isTeacher ||
+      (purchaseEligibility?.productId === product?.id &&
+        purchaseEligibility.allowed));
 
   async function handleCheckout(
     values: { email: string },
