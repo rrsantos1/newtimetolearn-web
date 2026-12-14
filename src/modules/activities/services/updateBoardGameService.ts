@@ -16,7 +16,7 @@ export const updateBoardGameService = {
       {
         name: input.name.trim(),
         description: input.description?.trim() ?? null,
-        difficulty: input.difficulty,
+        difficulty: input.difficulty,\n        coverMediaAssetId: input.coverMediaAssetId ?? null,
         content: {
           questions: input.content.questions.map((question) => ({
             ...question,
