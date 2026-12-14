@@ -13,6 +13,7 @@ interface BoardGameBoardProps {
   spaces: BoardGamePublicSpace[];
   players: BoardGamePlayerToken[];
   revealedSpaceIds?: readonly string[];
+  onAnimationComplete?: () => void;
 }
 
 const COLUMN_COUNT = 5;
@@ -24,8 +25,14 @@ function getGridCoordinates(position: number): { row: number; column: number } {
   return { row, column };
 }
 
-export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Readonly<BoardGameBoardProps>) {
-  const revealedSpaceIdSet = new Set(revealedSpaceIds);
+export function BoardGameBoard({
+  spaces,
+  players,
+  revealedSpaceIds = [],
+  onAnimationComplete,
+}: Readonly<BoardGameBoardProps>) {
+  const [visibleRevealedSpaceIds, setVisibleRevealedSpaceIds] = useState<readonly string[]>(["start"]);
+  const revealedSpaceIdSet = new Set(visibleRevealedSpaceIds);
   const [displayedPositions, setDisplayedPositions] = useState<Record<string, number>>(
     () => Object.fromEntries(players.map((player) => [player.id, player.position])),
   );
@@ -34,6 +41,7 @@ export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Reado
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const activePlayerIds = new Set(players.map((player) => player.id));
+    let maxAnimationDelay = 0;
 
     players.forEach((player) => {
       const currentPosition = displayedPositionsRef.current[player.id] ?? player.position;
@@ -41,6 +49,7 @@ export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Reado
       if (distance === 0) return;
 
       const direction = player.position > currentPosition ? 1 : -1;
+      maxAnimationDelay = Math.max(maxAnimationDelay, distance * 240 + 520);
       for (let step = 1; step <= distance; step += 1) {
         const nextPosition = currentPosition + direction * step;
         const timer = setTimeout(() => {
@@ -61,8 +70,14 @@ export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Reado
     });
     displayedPositionsRef.current = nextPositions;
 
+    const revealTimer = setTimeout(() => {
+      setVisibleRevealedSpaceIds(revealedSpaceIds);
+      onAnimationComplete?.();
+    }, maxAnimationDelay);
+    timers.push(revealTimer);
+
     return () => timers.forEach(clearTimeout);
-  }, [players]);
+  }, [onAnimationComplete, players, revealedSpaceIds]);
 
   const rowCount = Math.max(1, Math.ceil(spaces.length / COLUMN_COUNT));
   const cells = Array.from({ length: rowCount * COLUMN_COUNT }, (_, index) => {
