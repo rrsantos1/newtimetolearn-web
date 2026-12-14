@@ -28,7 +28,7 @@ const CHARACTERS = [
 interface DraftPlayer {
   id: string;
   name: string;
-  characterId: string;
+  characterId: BoardGameCharacterId;
 }
 
 const INITIAL_PLAYERS: DraftPlayer[] = [
