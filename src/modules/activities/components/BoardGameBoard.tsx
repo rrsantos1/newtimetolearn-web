@@ -101,7 +101,7 @@ export function BoardGameBoard({
 
           const content = space.content;
           const isEndpoint = content?.type === "start" || content?.type === "finish";
-          const isRevealed = isEndpoint || space.revealed || revealedSpaceIdSet.has(space.id);
+          const isRevealed = isEndpoint || revealedSpaceIdSet.has(space.id);
           const revealedLabel = content?.type === "question"
             ? content.statement
             : content?.type === "advance"
