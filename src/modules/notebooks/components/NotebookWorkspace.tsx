@@ -619,9 +619,20 @@ export function NotebookWorkspace({
     setFocusedEntryId(entryId);
   }
 
-  async function handleSaveText(entryId: string | null): Promise<void> {
+  async function handleSaveText(entryId: string | null): Promise<boolean> {
     const document = entryId ? editingDocument : newDocument;
-    if (!document) return;
+    if (!document || isSavingEdit) return false;
+
+    if (!hasDocumentText(document)) {
+      setEditingEntryId(null);
+      setEditingDocument(null);
+      setNewDocument(null);
+      setIsCreatingText(false);
+      setIsCreatingNewDay(false);
+      setCreatingTextPageIndex(null);
+      return true;
+    }
+
     setIsSavingEdit(true);
     setError("");
     try {
@@ -643,11 +654,20 @@ export function NotebookWorkspace({
       setIsCreatingNewDay(false);
       setCreatingTextPageIndex(null);
       if (entryId) await loadContent();
+      return true;
     } catch {
       setError(t("notebook.saveTextFailed"));
+      return false;
     } finally {
       setIsSavingEdit(false);
     }
+  }
+
+  async function closeTextEditorAndSave(): Promise<boolean> {
+    if (isSavingEdit) return false;
+    if (editingEntryId) return handleSaveText(editingEntryId);
+    if (isCreatingText) return handleSaveText(null);
+    return true;
   }
 
   async function handleSaveLink(): Promise<void> {
@@ -1279,7 +1299,8 @@ export function NotebookWorkspace({
                 <>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
+                      if (!(await closeTextEditorAndSave())) return;
                       const todayDate = getLocalDateValue();
                       const todayPageIndexes = allPageItems
                         .map((item, index) =>
@@ -1318,7 +1339,10 @@ export function NotebookWorkspace({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowAttachmentModal(true)}
+                    onClick={async () => {
+                      if (!(await closeTextEditorAndSave())) return;
+                      setShowAttachmentModal(true);
+                    }}
                     aria-label={t("notebook.attachmentTitle")}
                     title={t("notebook.attachmentTitle")}
                     className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm hover:bg-[#f5efdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b6b2e]"
@@ -1327,9 +1351,10 @@ export function NotebookWorkspace({
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      setEditingLink({ id: null, title: "", url: "" })
-                    }
+                    onClick={async () => {
+                      if (!(await closeTextEditorAndSave())) return;
+                      setEditingLink({ id: null, title: "", url: "" });
+                    }}
                     aria-label={t("notebook.addLink")}
                     title={t("notebook.addLink")}
                     className="inline-flex size-10 items-center justify-center rounded-xl border border-[#c8b994] bg-[#fffdf5] text-[#51452f] shadow-sm hover:bg-[#f5efdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b6b2e]"
