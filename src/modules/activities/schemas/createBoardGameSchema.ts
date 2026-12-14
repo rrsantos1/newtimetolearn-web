@@ -18,7 +18,7 @@ const questionSchema = Yup.object({
 
 export const createBoardGameSchema = Yup.object({
   name: Yup.string().trim().required("Informe o nome do jogo.").max(120),
-  description: Yup.string().trim().max(2000).default(""),
+  description: Yup.string().trim().required("Informe a descrição do jogo.").max(2000),\n  coverMediaAssetId: Yup.string().nullable().default(null),
   difficulty: Yup.string().oneOf(["EASY", "MEDIUM", "HARD"]).required(),
   content: Yup.object({
     questions: Yup.array().of(questionSchema).required().min(1, "Adicione ao menos uma pergunta.").max(100),
