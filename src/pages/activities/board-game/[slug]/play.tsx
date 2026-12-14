@@ -40,9 +40,10 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 function getBackHref(roles: string[] | undefined): string {
   if (!roles) return "/";
-  if (roles.includes("ADMIN")) return "/admin";
   if (roles.includes("TEACHER")) return "/teacher";
-  return "/student/activities";
+  if (roles.includes("STUDENT")) return "/student";
+  if (roles.includes("ADMIN")) return "/admin";
+  return "/";
 }
 
 function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: string[]): string {
@@ -74,6 +75,7 @@ export default function BoardGamePlayPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [animationComplete, setAnimationComplete] = useState(false);
+  const [diceAnimating, setDiceAnimating] = useState(false);
   const [error, setError] = useState("");
 
   const currentPlayer = session?.players[session.currentPlayerIndex] ?? null;
@@ -152,7 +154,10 @@ export default function BoardGamePlayPage() {
       const nextState = await boardGameSessionService.roll(activity.slug, sessionToken);
       setAnimationComplete(false);
       setSession(nextState);
+      setDiceAnimating(true);
       setFeedback(getSpecialFeedback(nextState, previousRevealedIds));
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 1100));
+      setDiceAnimating(false);
     } catch (rollError: unknown) {
       setError(getErrorMessage(rollError, "Não foi possível lançar o dado."));
     } finally {
@@ -213,14 +218,15 @@ export default function BoardGamePlayPage() {
   );
 
   if (session && activity) {
+    const canInteract = animationComplete && !diceAnimating;
     const footer = (
       <div className="mx-auto w-full max-w-5xl space-y-2">
-        {feedback && animationComplete && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
+        {feedback && canInteract && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
         {error && <p role="alert" className="text-center text-xs font-semibold text-red-600">{error}</p>}
-        {session.phase === "AWAITING_ANSWER" && !animationComplete && (
+        {session.phase === "AWAITING_ANSWER" && !canInteract && (
           <p role="status" className="text-center text-sm font-semibold text-muted">Movendo a peça até a casa...</p>
         )}
-        {session.phase === "AWAITING_ANSWER" && animationComplete && currentQuestion && (
+        {session.phase === "AWAITING_ANSWER" && canInteract && currentQuestion && (
           <div className="space-y-2">
             <p className="text-center text-sm font-bold text-dark sm:text-base">{currentQuestion.statement}</p>
             <div className="grid grid-cols-2 gap-2">
@@ -248,7 +254,7 @@ export default function BoardGamePlayPage() {
             </button>
           </div>
         )}
-        {session.phase === "AWAITING_ROLL" && animationComplete && (
+        {session.phase === "AWAITING_ROLL" && canInteract && (
           <button
             type="button"
             onClick={() => void rollDice()}
@@ -277,6 +283,8 @@ export default function BoardGamePlayPage() {
             movementPath={session.movementPath}
             onAnimationComplete={markAnimationComplete}
             players={boardPlayers}
+            isDiceRolling={diceAnimating}
+            diceValue={session.diceValue}
           />
         </div>
       </BoardGameViewport>
