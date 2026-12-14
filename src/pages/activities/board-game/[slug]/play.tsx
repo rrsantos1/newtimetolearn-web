@@ -5,7 +5,6 @@ import axios from "axios";
 import { ArrowLeft, CheckCircle2, Dice6, LoaderCircle, Trophy } from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
-import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import { BoardGamePlayerSetup, type BoardGamePlayerSelection } from "@/modules/activities/components/BoardGamePlayerSetup";
 import { BoardGameBoard } from "@/modules/activities/components/BoardGameBoard";
 import { BoardGameViewport } from "@/modules/activities/components/BoardGameViewport";
@@ -24,9 +23,6 @@ interface BoardGameActivityResponse {
     name: string;
     description: string | null;
     versionNumber: number;
-    content: {
-      questions: Array<{ id: string; statement: string; options: Array<{ id: string; text: string }> }>;
-    };
   };
 }
 
@@ -95,9 +91,9 @@ export default function BoardGamePlayPage() {
     let active = true;
     void (async () => {
       try {
-        const loaded = user
-          ? (await api.get<{ success: true; data: BoardGameActivityResponse }>(`/activities/${encodeURIComponent(slug)}`)).data.data
-          : await getPublicActivityExecutionService.execute<BoardGameActivityResponse>(slug);
+        const loaded = (await api.get<{ success: true; data: BoardGameActivityResponse }>(
+          `/activities/${encodeURIComponent(slug)}/board-game/info`,
+        )).data.data;
         if (!active) return;
         if (loaded.type !== "board_game") throw new Error("Esta atividade não é um jogo de tabuleiro.");
         setActivity(loaded);
@@ -110,7 +106,7 @@ export default function BoardGamePlayPage() {
     return () => {
       active = false;
     };
-  }, [router.isReady, slug, user]);
+  }, [router.isReady, slug]);
 
   const markAnimationComplete = useCallback(() => setAnimationComplete(true), []);
 
