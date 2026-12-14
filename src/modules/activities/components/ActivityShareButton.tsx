@@ -22,6 +22,7 @@ const executionRoutes: Partial<Record<ActivityType, string>> = {
   multiple_choice: "multiple-choice",
   mole_hit: "mole-hit",
   hangman: "hangman",
+  board_game: "board-game",
   roulette: "roulette",
 };
 
