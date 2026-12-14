@@ -99,6 +99,7 @@ export default function EditBoardGamePage() {
       setSuccessMessage("Alterações salvas como rascunho.");
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error));
+      throw error;
     }
   }
 
