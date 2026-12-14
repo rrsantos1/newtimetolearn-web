@@ -1,12 +1,12 @@
 import * as Yup from "yup";
 
 const optionSchema = Yup.object({
-  id: Yup.string().required().max(50),
+  id: Yup.string().trim().required().max(50),
   text: Yup.string().trim().required("Preencha a alternativa.").max(500),
 });
 
 const questionSchema = Yup.object({
-  id: Yup.string().required().max(50),
+  id: Yup.string().trim().required().max(50),
   statement: Yup.string().trim().required("Informe a pergunta.").max(2000),
   options: Yup.array().of(optionSchema).required().min(2).max(4),
   correctOptionId: Yup.string().required("Selecione a resposta correta."),
@@ -29,7 +29,7 @@ const questionSchema = Yup.object({
 export const createBoardGameSchema = Yup.object({
   name: Yup.string().trim().required("Informe o nome do jogo.").max(120),
   description: Yup.string().trim().max(2000).default(""),
-  coverMediaAssetId: Yup.string().nullable().default(null),
+  coverMediaAssetId: Yup.string().uuid("Selecione uma capa válida.").nullable().default(null),
   coverImageUrl: Yup.string().nullable().default(null),
   coverAltText: Yup.string().nullable().default(null),
   difficulty: Yup.string().oneOf(["EASY", "MEDIUM", "HARD"]).required(),
@@ -45,7 +45,7 @@ export const createBoardGameSchema = Yup.object({
       }),
     specialSpaces: Yup.array().of(
       Yup.object({
-        id: Yup.string().required(),
+        id: Yup.string().trim().required().max(50),
         type: Yup.string().oneOf(["advance", "restart", "skip"]).required(),
         steps: Yup.number().integer().min(1).max(5).when("type", {
           is: "advance",
