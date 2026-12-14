@@ -98,7 +98,7 @@ export function BoardGameForm({ onSubmit, submitError }: Readonly<BoardGameFormP
               </div>
               <div className="mt-5 space-y-5">
                 <FieldArray name="content.questions">
-                  {({ remove, push }) => values.content.questions.map((question, questionIndex) => (
+                  {({ remove }) => values.content.questions.map((question, questionIndex) => (
                     <article key={question.id} className="rounded-xl border border-border p-4 sm:p-5">
                       <div className="flex items-center justify-between gap-3">
                         <h3 className="font-semibold text-dark">Pergunta {questionIndex + 1}</h3>
@@ -131,7 +131,7 @@ export function BoardGameForm({ onSubmit, submitError }: Readonly<BoardGameFormP
                           </div>
                         ))}
                         {question.options.length < 4 && (
-                          <button type="button" onClick={() => push({ id: createId(), text: "" })}
+                          <button type="button" onClick={() => void setFieldValue("content.questions." + questionIndex + ".options", [...question.options, { id: createId(), text: "" }])}
                             className="inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
                             <Plus size={15} aria-hidden="true" /> Adicionar alternativa
                           </button>
