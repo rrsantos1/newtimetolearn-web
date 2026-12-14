@@ -48,11 +48,10 @@ function getBackHref(roles: string[] | undefined): string {
 function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: string[]): string {
   const newlyRevealedIds = state.revealedSpaceIds.filter((id) => !previousRevealedIds.includes(id));
   const newlyRevealedSpace = state.spaces.find((space) => space.id === newlyRevealedIds[0]);
-  switch (newlyRevealedSpace?.content?.type) {
-    case "advance": {
-      const revealedContent = newlyRevealedSpace.content;
+  const revealedContent = newlyRevealedSpace?.content;
+  switch (revealedContent?.type) {
+    case "advance":
       return `Casa especial: avance de ${revealedContent.steps} casa(s).`;
-    }
     case "restart":
       return "Casa especial: volte ao início!";
     case "skip":
