@@ -190,7 +190,7 @@ async function mockActivityAndSession(page: Page, activityCase: ActivityCase): P
   await page.addInitScript((id: string) => {
     window.localStorage.setItem("timetolearn:anonymous-activity-participant", JSON.stringify({
       participantId: id,
-      studentName: "",
+      studentName: "Aluno E2E",
     }));
   }, participantId);
 
