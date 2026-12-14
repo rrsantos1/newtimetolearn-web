@@ -84,7 +84,7 @@ function getBasePath(slug: string): string {
 
 export const boardGameSessionService = {
   async start(slug: string, players: BoardGamePlayerInput[]): Promise<BoardGameSessionStart> {
-    const response = await api.post<ApiResponse<BoardGameSessionStart>>(
+    const response = await api.post<ApiResponse<BoardGameSessionState & { sessionToken: string }>>(
       getBasePath(slug),
       { players },
     );
