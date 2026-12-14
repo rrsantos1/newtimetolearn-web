@@ -40,6 +40,13 @@ export interface BoardGamePublicSpace {
   content?: BoardGameRevealedContent;
 }
 
+export interface BoardGameMovementStep {
+  playerId: string;
+  position: number;
+  revealSpaceId?: string;
+  pauseAfter?: boolean;
+}
+
 export interface BoardGameSessionState {
   sessionId: string;
   expiresAt: string;
@@ -51,6 +58,7 @@ export interface BoardGameSessionState {
   spaces: BoardGamePublicSpace[];
   winnerPlayerId: string | null;
   skippedPlayerIds: string[];
+  movementPath?: BoardGameMovementStep[];
 }
 
 export interface BoardGameSessionStart {
