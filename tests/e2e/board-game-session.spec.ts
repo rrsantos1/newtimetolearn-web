@@ -155,7 +155,7 @@ async function mockBoardGameApi(page: Page): Promise<void> {
         body: JSON.stringify({
           success: true,
           data: {
-            ...createSessionState(0, 1, "AWAITING_ROLL", true),
+            ...createSessionState(0, 1, "AWAITING_ROLL", false),
             movementPath: [{ playerId: playerOneId, position: 0 }],
             answerFeedback: {
               isCorrect: false,
@@ -197,5 +197,8 @@ test("keeps house content hidden until arrival and returns the token to its orig
 
   await expect(page.getByText(/Resposta incorreta\. Você voltou à casa de origem\./)).toBeVisible({ timeout: 5000 });
   await expect(page.getByLabel("Jogador 1, casa 1")).toBeVisible();
+  await expect(page.getByLabel("Casa 2, conteúdo oculto")).toBeVisible();
   await expect(page.getByLabel("Casa 3, conteúdo oculto")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Tabuleiro do jogo" }).getByText("Qual animal mia?")).toHaveCount(0);
+  await expect(page.getByText("A resposta correta é gato.")).toHaveCount(0);
 });
