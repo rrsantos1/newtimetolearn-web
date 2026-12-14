@@ -1,0 +1,185 @@
+import { Field, FieldArray, Form, Formik, getIn } from "formik";
+import { Plus, Trash2 } from "lucide-react";
+import { createBoardGameSchema } from "@/modules/activities/schemas/createBoardGameSchema";
+import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+
+interface BoardGameFormProps {
+  onSubmit: (values: CreateBoardGameFormValues) => Promise<void>;
+  submitError?: string;
+}
+
+function createId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+function createQuestion(): CreateBoardGameFormValues["content"]["questions"][number] {
+  const firstOptionId = createId();
+  return {
+    id: createId(),
+    statement: "",
+    options: [
+      { id: firstOptionId, text: "" },
+      { id: createId(), text: "" },
+    ],
+    correctOptionId: firstOptionId,
+    explanation: "",
+  };
+}
+
+const inputClass = "min-h-11 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-dark outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
+const labelClass = "mb-1.5 block text-sm font-semibold text-dark";
+
+export function BoardGameForm({ onSubmit, submitError }: Readonly<BoardGameFormProps>) {
+  const initialValues: CreateBoardGameFormValues = {
+    name: "",
+    description: "",
+    difficulty: "EASY",
+    content: {
+      questions: [createQuestion()],
+      specialSpaces: [
+        { id: createId(), type: "advance", steps: 2 },
+        { id: createId(), type: "restart" },
+        { id: createId(), type: "skip" },
+      ],
+    },
+  };
+
+  return (
+    <Formik<CreateBoardGameFormValues>
+      initialValues={initialValues}
+      validationSchema={createBoardGameSchema}
+      onSubmit={onSubmit}
+    >
+      {({ values, errors, touched, submitCount, isSubmitting, setFieldValue }) => {
+        const hasError = (path: string) => Boolean(getIn(errors, path)) && (Boolean(getIn(touched, path)) || submitCount > 0);
+        const errorText = (path: string): string | undefined => {
+          const value: unknown = getIn(errors, path);
+          return typeof value === "string" && hasError(path) ? value : undefined;
+        };
+        return (
+          <Form className="space-y-6" noValidate>
+            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              <h2 className="text-lg font-semibold text-dark">Dados do jogo</h2>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={labelClass} htmlFor="name">Nome do jogo</label>
+                  <Field id="name" name="name" maxLength={120} className={inputClass} aria-invalid={hasError("name")} />
+                  {errorText("name") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("name")}</p>}
+                </div>
+                <div>
+                  <label className={labelClass} htmlFor="difficulty">Dificuldade</label>
+                  <Field as="select" id="difficulty" name="difficulty" className={inputClass}>
+                    <option value="EASY">Fácil</option>
+                    <option value="MEDIUM">Média</option>
+                    <option value="HARD">Difícil</option>
+                  </Field>
+                </div>
+              </div>
+              <div className="mt-4">
+                <label className={labelClass} htmlFor="description">Descrição (opcional)</label>
+                <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} />
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-dark">Perguntas</h2>
+                  <p className="mt-1 text-sm text-muted">Cada pergunta deve ter de 2 a 4 alternativas.</p>
+                </div>
+                <FieldArray name="content.questions">
+                  {({ push }) => (
+                    <button type="button" onClick={() => push(createQuestion())} disabled={values.content.questions.length >= 100}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-dark px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                      <Plus size={16} aria-hidden="true" /> Adicionar pergunta
+                    </button>
+                  )}
+                </FieldArray>
+              </div>
+              <div className="mt-5 space-y-5">
+                <FieldArray name="content.questions">
+                  {({ remove, push }) => values.content.questions.map((question, questionIndex) => (
+                    <article key={question.id} className="rounded-xl border border-border p-4 sm:p-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="font-semibold text-dark">Pergunta {questionIndex + 1}</h3>
+                        <button type="button" onClick={() => remove(questionIndex)} disabled={values.content.questions.length <= 1}
+                          aria-label={`Remover pergunta ${questionIndex + 1}`}
+                          className="inline-flex size-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                          <Trash2 size={17} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <label className={`${labelClass} mt-4`} htmlFor={`question-${questionIndex}`}>Enunciado</label>
+                      <Field as="textarea" id={`question-${questionIndex}`} name={`content.questions.${questionIndex}.statement`} rows={2} maxLength={2000} className={inputClass} aria-invalid={hasError(`content.questions.${questionIndex}.statement`)} />
+                      {errorText(`content.questions.${questionIndex}.statement`) && <p role="alert" className="mt-1 text-xs text-red-600">{errorText(`content.questions.${questionIndex}.statement`)}</p>}
+                      <div className="mt-4 space-y-3">
+                        <p className={labelClass}>Alternativas — selecione a correta</p>
+                        {question.options.map((option, optionIndex) => (
+                          <div key={option.id} className="flex items-center gap-2">
+                            <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id}
+                              onChange={() => void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, option.id)}
+                              aria-label={`Marcar alternativa ${optionIndex + 1} como correta`} className="size-4 accent-primary" />
+                            <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
+                              aria-label={`Texto da alternativa ${optionIndex + 1}`} className={inputClass} />
+                            <button type="button" onClick={() => {
+                              const nextOptions = question.options.filter((item) => item.id !== option.id);
+                              void setFieldValue(`content.questions.${questionIndex}.options`, nextOptions);
+                              if (question.correctOptionId === option.id) void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, nextOptions[0]?.id ?? "");
+                            }} disabled={question.options.length <= 2} aria-label={`Remover alternativa ${optionIndex + 1}`}
+                              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-red-600 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                              <Trash2 size={15} aria-hidden="true" />
+                            </button>
+                          </div>
+                        ))}
+                        {question.options.length < 4 && (
+                          <button type="button" onClick={() => push({ id: createId(), text: "" })}
+                            className="inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                            <Plus size={15} aria-hidden="true" /> Adicionar alternativa
+                          </button>
+                        )}
+                        {errorText(`content.questions.${questionIndex}.correctOptionId`) && <p role="alert" className="text-xs text-red-600">{errorText(`content.questions.${questionIndex}.correctOptionId`)}</p>}
+                      </div>
+                      <div className="mt-4">
+                        <label className={labelClass} htmlFor={`explanation-${questionIndex}`}>Explicação (opcional)</label>
+                        <Field as="textarea" id={`explanation-${questionIndex}`} name={`content.questions.${questionIndex}.explanation`} rows={2} maxLength={2000} className={inputClass} />
+                      </div>
+                    </article>
+                  ))}
+                </FieldArray>
+              </div>
+              {typeof getIn(errors, "content.questions") === "string" && submitCount > 0 && <p role="alert" className="mt-3 text-sm text-red-600">{getIn(errors, "content.questions")}</p>}
+            </section>
+
+            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              <h2 className="text-lg font-semibold text-dark">Casas especiais</h2>
+              <p className="mt-1 text-sm text-muted">O tabuleiro terá uma casa de cada tipo, posicionadas aleatoriamente.</p>
+              <div className="mt-4 grid gap-4 md:grid-cols-3">
+                <div>
+                  <label className={labelClass} htmlFor="advance-steps">➡️ Avance — quantidade de casas</label>
+                  <Field as="select" id="advance-steps" name="content.specialSpaces.0.steps" className={inputClass}>
+                    {[1, 2, 3, 4, 5].map((step) => <option key={step} value={step}>{step}</option>)}
+                  </Field>
+                </div>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-sm font-semibold text-dark">🔙 Reinício</p>
+                  <p className="mt-1 text-xs text-muted">Retorna o jogador ao início.</p>
+                </div>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-sm font-semibold text-dark">⏭️ Passe</p>
+                  <p className="mt-1 text-xs text-muted">Pula a próxima vez do jogador.</p>
+                </div>
+              </div>
+            </section>
+
+            {submitError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button type="submit" disabled={isSubmitting}
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                {isSubmitting ? "Salvando..." : "Salvar rascunho"}
+              </button>
+            </div>
+          </Form>
+        );
+      }}
+    </Formik>
+  );
+}
