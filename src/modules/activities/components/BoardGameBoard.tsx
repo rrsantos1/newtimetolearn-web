@@ -15,9 +15,31 @@ interface BoardGameBoardProps {
   revealedSpaceIds?: readonly string[];
   movementPath?: readonly BoardGameMovementStep[];
   onAnimationComplete?: () => void;
+  isDiceRolling?: boolean;
+  diceValue?: number | null;
 }
 
 const COLUMN_COUNT = 5;
+const EMPTY_REVEALED_SPACE_IDS: readonly string[] = [];
+const DICE_PIPS: Record<number, readonly number[]> = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
+
+function DiceFace({ value, transform }: Readonly<{ value: number; transform: string }>) {
+  const pips = DICE_PIPS[value] ?? DICE_PIPS[1];
+  return (
+    <div className="board-dice-face" style={{ transform }}>
+      {Array.from({ length: 9 }, (_, index) => (
+        <span key={index} className={pips.includes(index) ? "board-dice-pip" : undefined} />
+      ))}
+    </div>
+  );
+}
 
 function getGridCoordinates(position: number): { row: number; column: number } {
   const row = Math.floor(position / COLUMN_COUNT);
@@ -32,9 +54,19 @@ export function BoardGameBoard({
   revealedSpaceIds = [],
   movementPath,
   onAnimationComplete,
+  isDiceRolling = false,
+  diceValue,
 }: Readonly<BoardGameBoardProps>) {
+  const serverRevealedSpaceIds = revealedSpaceIds ?? EMPTY_REVEALED_SPACE_IDS;
   const [visibleRevealedSpaceIds, setVisibleRevealedSpaceIds] = useState<readonly string[]>(["start"]);
   const revealedSpaceIdSet = new Set(visibleRevealedSpaceIds);
+
+  useEffect(() => {
+    setVisibleRevealedSpaceIds((current) => {
+      const next = current.filter((id) => serverRevealedSpaceIds.includes(id));
+      return next.length === current.length ? current : next;
+    });
+  }, [serverRevealedSpaceIds]);
   const [displayedPositions, setDisplayedPositions] = useState<Record<string, number>>(
     () => Object.fromEntries(players.map((player) => [player.id, player.position])),
   );
@@ -100,13 +132,13 @@ export function BoardGameBoard({
     displayedPositionsRef.current = nextPositions;
 
     const revealTimer = setTimeout(() => {
-      setVisibleRevealedSpaceIds(revealedSpaceIds);
+      setVisibleRevealedSpaceIds(serverRevealedSpaceIds);
       onAnimationComplete?.();
     }, maxAnimationDelay);
     timers.push(revealTimer);
 
     return () => timers.forEach(clearTimeout);
-  }, [movementPath, onAnimationComplete, players, revealedSpaceIds]);
+  }, [movementPath, onAnimationComplete, players, serverRevealedSpaceIds]);
 
   const rowCount = Math.max(1, Math.ceil(spaces.length / COLUMN_COUNT));
   const cells = Array.from({ length: rowCount * COLUMN_COUNT }, (_, index) => {
@@ -120,7 +152,7 @@ export function BoardGameBoard({
     <div className="relative h-full min-h-0 w-full min-w-0">
       <section
         aria-label="Tabuleiro do jogo"
-        className="grid h-full min-h-0 w-full min-w-0 grid-cols-5 gap-1.5 overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:gap-2 sm:p-2"
+        className="grid h-full min-h-0 w-full min-w-0 grid-cols-5 gap-3 overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:gap-4 sm:p-2"
         style={{ gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))` }}
       >
         {cells.map(({ key, row, column, space }) => {
@@ -161,19 +193,34 @@ export function BoardGameBoard({
                     ? "border-amber-300 bg-amber-100"
                     : isRevealed
                       ? "border-indigo-200 bg-indigo-50"
-                      : "border-white bg-white"
+                      : "border-sky-300 bg-sky-100"
               }`}
             >
               <span className="absolute left-1 top-1 text-[clamp(0.55rem,1vw,0.8rem)] font-bold leading-none text-slate-500 sm:left-2 sm:top-2">
                 {space.position + 1}
               </span>
-              <span className={`line-clamp-3 px-1 pt-3 text-[clamp(0.58rem,1.05vw,0.85rem)] font-extrabold leading-tight ${isRevealed ? "text-slate-800" : "text-indigo-500"}`}>
+              <span className={`line-clamp-3 px-1 pt-3 text-[clamp(0.58rem,1.05vw,0.85rem)] font-extrabold leading-tight ${isRevealed ? "text-slate-800" : "text-sky-700"}`}>
                 {isRevealed ? revealedLabel : "❔"}
               </span>
             </div>
           );
         })}
       </section>
+
+      {isDiceRolling && diceValue !== null && diceValue !== undefined && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden" aria-hidden="true">
+          <div key={diceValue} className="board-dice-scene">
+            <div className="board-dice-cube">
+              <DiceFace value={diceValue} transform="translateZ(2.5rem)" />
+              <DiceFace value={7 - diceValue} transform="rotateY(180deg) translateZ(2.5rem)" />
+              <DiceFace value={2} transform="rotateY(90deg) translateZ(2.5rem)" />
+              <DiceFace value={5} transform="rotateY(-90deg) translateZ(2.5rem)" />
+              <DiceFace value={3} transform="rotateX(90deg) translateZ(2.5rem)" />
+              <DiceFace value={4} transform="rotateX(-90deg) translateZ(2.5rem)" />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div aria-label="Peças dos jogadores" className="pointer-events-none absolute inset-1.5 sm:inset-2">
         {players.map((player) => {
