@@ -210,7 +210,7 @@ export function BoardGameBoard({
       {isDiceRolling && diceValue !== null && diceValue !== undefined && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden" aria-hidden="true">
           <div key={diceValue} className="board-dice-scene">
-            <div className="board-dice-cube">
+            <div className="board-dice-cube" data-testid="board-dice-cube">
               <DiceFace value={diceValue} transform="translateZ(2.5rem)" />
               <DiceFace value={7 - diceValue} transform="rotateY(180deg) translateZ(2.5rem)" />
               <DiceFace value={2} transform="rotateY(90deg) translateZ(2.5rem)" />
