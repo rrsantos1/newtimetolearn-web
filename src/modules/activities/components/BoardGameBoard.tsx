@@ -48,6 +48,12 @@ function getGridCoordinates(position: number): { row: number; column: number } {
   return { row, column };
 }
 
+function getPositionWithGap(percentage: number, gapOffset: number): string {
+  if (gapOffset === 0) return `${percentage}%`;
+  const gapTerms = Array.from({ length: Math.abs(gapOffset) }, () => "var(--board-gap)").join(" + ");
+  return `calc(${percentage}% ${gapOffset > 0 ? "+" : "-"} ${gapTerms})`;
+}
+
 export function BoardGameBoard({
   spaces,
   players,
@@ -152,7 +158,7 @@ export function BoardGameBoard({
     <div className="relative h-full min-h-0 w-full min-w-0">
       <section
         aria-label="Tabuleiro do jogo"
-        className="grid h-full min-h-0 w-full min-w-0 grid-cols-5 gap-3 overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:gap-4 sm:p-2"
+        className="grid h-full min-h-0 w-full min-w-0 grid-cols-5 gap-[clamp(12px,1vw,16px)] overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:p-2"
         style={{ gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))` }}
       >
         {cells.map(({ key, row, column, space }) => {
@@ -222,15 +228,15 @@ export function BoardGameBoard({
         </div>
       )}
 
-      <div aria-label="Peças dos jogadores" className="pointer-events-none absolute inset-1.5 sm:inset-2">
+      <div aria-label="Peças dos jogadores" className="pointer-events-none absolute inset-1.5 sm:inset-2" style={{ "--board-gap": "clamp(12px, 1vw, 16px)" } as CSSProperties}>
         {players.map((player) => {
           const animatedPosition = displayedPositions[player.id] ?? player.position;
           const { row, column } = getGridCoordinates(animatedPosition);
           const left = ((column + 0.5) / COLUMN_COUNT) * 100;
           const top = ((row + 0.5) / rowCount) * 100;
           const tokenStyle: CSSProperties = {
-            left: `${left}%`,
-            top: `${top}%`,
+            left: getPositionWithGap(left, column - (COLUMN_COUNT - 1) / 2),
+            top: getPositionWithGap(top, row - (rowCount - 1) / 2),
             backgroundColor: player.color,
             transition: "left 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1)",
           };
