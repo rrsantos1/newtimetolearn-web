@@ -180,7 +180,7 @@ export default function BoardGamePlayPage() {
       setFeedback(
         result.answerFeedback.isCorrect
           ? `Resposta correta! ${result.answerFeedback.explanation}`
-          : `Resposta incorreta. Você voltou à casa de origem. ${result.answerFeedback.explanation}`,
+          : "Resposta incorreta. Você voltou à casa de origem.",
       );
       setSelectedOptionId("");
     } catch (answerError: unknown) {
@@ -265,7 +265,7 @@ export default function BoardGamePlayPage() {
             Lançar dado
           </button>
         )}
-        {session.phase === "COMPLETED" && animationComplete && winner && (
+        {session.phase === "COMPLETED" && canInteract && winner && (
           <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-emerald-700">
             <Trophy size={19} aria-hidden="true" />
             {winner.name} venceu a partida!
