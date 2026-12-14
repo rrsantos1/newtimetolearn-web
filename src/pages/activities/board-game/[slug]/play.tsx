@@ -77,6 +77,16 @@ export default function BoardGamePlayPage() {
   const [error, setError] = useState("");
 
   const currentPlayer = session?.players[session.currentPlayerIndex] ?? null;
+  const boardPlayers = useMemo(
+    () => session?.players.map((player) => ({
+      id: player.id,
+      name: player.name,
+      icon: player.avatar,
+      color: player.color,
+      position: player.position,
+    })) ?? [],
+    [session?.players],
+  );
   const currentSpace = useMemo(
     () => session?.spaces.find((space) => space.position === currentPlayer?.position) ?? null,
     [session, currentPlayer],
@@ -265,13 +275,7 @@ export default function BoardGamePlayPage() {
             spaces={session.spaces}
             revealedSpaceIds={session.revealedSpaceIds}
             onAnimationComplete={markAnimationComplete}
-            players={session.players.map((player) => ({
-              id: player.id,
-              name: player.name,
-              icon: player.avatar,
-              color: player.color,
-              position: player.position,
-            }))}
+            players={boardPlayers}
           />
         </div>
       </BoardGameViewport>
