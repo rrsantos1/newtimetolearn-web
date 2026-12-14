@@ -209,9 +209,12 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                               onChange={() => void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, option.id)}
                               aria-invalid={hasError(`content.questions.${questionIndex}.correctOptionId`)}
                               aria-label={`Marcar alternativa ${optionIndex + 1} como correta`} className="size-4 accent-primary" />
-                            <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
-                              aria-invalid={hasError(`content.questions.${questionIndex}.options.${optionIndex}.text`)}
-                              aria-label={`Texto da alternativa ${optionIndex + 1}`} className={inputClass} />
+                            <div className="min-w-0 flex-1">
+                              <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
+                                aria-invalid={hasError(`content.questions.${questionIndex}.options.${optionIndex}.text`)}
+                                aria-label={`Texto da alternativa ${optionIndex + 1}`} className={inputClass} />
+                              {errorText(`content.questions.${questionIndex}.options.${optionIndex}.text`) && <p role="alert" className="mt-1 text-xs text-red-600">{errorText(`content.questions.${questionIndex}.options.${optionIndex}.text`)}</p>}
+                            </div>
                             <button type="button" onClick={() => {
                               const nextOptions = question.options.filter((item) => item.id !== option.id);
                               void setFieldValue(`content.questions.${questionIndex}.options`, nextOptions);
@@ -250,6 +253,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                   <Field as="select" id="advance-steps" name="content.specialSpaces.0.steps" className={inputClass} aria-invalid={hasError("content.specialSpaces.0.steps")}>
                     {[1, 2, 3, 4, 5].map((step) => <option key={step} value={step}>{step}</option>)}
                   </Field>
+                  {errorText("content.specialSpaces.0.steps") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("content.specialSpaces.0.steps")}</p>}
                 </div>
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-sm font-semibold text-dark">🔙 Reinício</p>
