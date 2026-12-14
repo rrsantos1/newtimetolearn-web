@@ -7,7 +7,7 @@ export interface BoardGameQuestion {
   id: string;
   statement: string;
   options: BoardGameOption[];
-  correctOptionId: string;
+  correctOptionId?: string;
   explanation?: string;
 }
 
