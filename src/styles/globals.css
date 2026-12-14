@@ -99,6 +99,7 @@ a {
 
 .board-dice-scene {
   --dice-size: 5rem;
+  --dice-depth: 2.5rem;
   width: var(--dice-size);
   height: var(--dice-size);
   perspective: 1100px;
@@ -139,6 +140,7 @@ a {
 @media (min-width: 1024px) {
   .board-dice-scene {
     --dice-size: 7rem;
+    --dice-depth: 3.5rem;
   }
 
   .board-dice-face {
