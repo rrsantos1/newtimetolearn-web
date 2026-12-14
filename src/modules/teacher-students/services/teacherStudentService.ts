@@ -96,18 +96,3 @@ export async function changeStudentPassword(
     { newPassword },
   );
 }
-
-export interface ChangeStudentPasswordResponse {
-  success: true;
-  data: { message: string };
-}
-
-export async function changeStudentPassword(
-  relationshipId: string,
-  newPassword: string,
-): Promise<void> {
-  await api.patch<ChangeStudentPasswordResponse>(
-    `/teacher-students/teacher/relationships/${relationshipId}/password`,
-    { newPassword },
-  );
-}
