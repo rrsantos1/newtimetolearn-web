@@ -65,14 +65,9 @@ export function BoardGameBoard({
 }: Readonly<BoardGameBoardProps>) {
   const serverRevealedSpaceIds = revealedSpaceIds ?? EMPTY_REVEALED_SPACE_IDS;
   const [visibleRevealedSpaceIds, setVisibleRevealedSpaceIds] = useState<readonly string[]>(["start"]);
-  const revealedSpaceIdSet = new Set(visibleRevealedSpaceIds);
-
-  useEffect(() => {
-    setVisibleRevealedSpaceIds((current) => {
-      const next = current.filter((id) => serverRevealedSpaceIds.includes(id));
-      return next.length === current.length ? current : next;
-    });
-  }, [serverRevealedSpaceIds]);
+  const revealedSpaceIdSet = new Set(
+    visibleRevealedSpaceIds.filter((id) => serverRevealedSpaceIds.includes(id)),
+  );
   const [displayedPositions, setDisplayedPositions] = useState<Record<string, number>>(
     () => Object.fromEntries(players.map((player) => [player.id, player.position])),
   );
