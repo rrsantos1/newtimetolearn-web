@@ -1,9 +1,30 @@
-import { useMemo, useState } from "react";
-import { Field, FieldArray, Form, Formik, getIn } from "formik";
+import { useEffect, useMemo, useState } from "react";
+import { Field, FieldArray, Form, Formik, getIn, useFormikContext } from "formik";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { AiActivitySuggestionsPanel } from "@/modules/activities/components/AiActivitySuggestionsPanel";
+import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
 import { createBoardGameSchema } from "@/modules/activities/schemas/createBoardGameSchema";
 import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+
+function ScrollToFirstError() {
+  const { errors, submitCount, isValidating } = useFormikContext<CreateBoardGameFormValues>();
+  const [handledSubmitCount, setHandledSubmitCount] = useState(0);
+
+  useEffect(() => {
+    if (submitCount <= handledSubmitCount || isValidating || Object.keys(errors).length === 0) return;
+
+    const timeoutId = window.setTimeout(() => {
+      const invalidField = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+      invalidField?.scrollIntoView({ behavior: "smooth", block: "center" });
+      invalidField?.focus({ preventScroll: true });
+      setHandledSubmitCount(submitCount);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [errors, handledSubmitCount, isValidating, submitCount]);
+
+  return null;
+}
 
 interface BoardGameFormProps {
   onSubmit: (values: CreateBoardGameFormValues) => Promise<void>;
@@ -38,6 +59,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
   const defaultInitialValues = useMemo<CreateBoardGameFormValues>(() => ({
     name: "",
     description: "",
+    coverMediaAssetId: null,
     difficulty: "EASY",
     content: {
       questions: [createQuestion()],
@@ -65,6 +87,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
         };
         return (
           <Form className="space-y-6" noValidate>
+            <ScrollToFirstError />
             <AiActivitySuggestionsPanel activityType="board_game" open={aiOpen} onClose={() => setAiOpen(false)} />
             <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
               <h2 className="text-lg font-semibold text-dark">Dados do jogo</h2>
@@ -84,10 +107,13 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                 </div>
               </div>
               <div className="mt-4">
-                <label className={labelClass} htmlFor="description">Descrição (opcional)</label>
-                <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} />
+                <label className={labelClass} htmlFor="description">Descrição <span className="text-red-600">*</span></label>
+                <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} aria-required="true" aria-invalid={hasError("description")} />
+                {errorText("description") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("description")}</p>}
               </div>
             </section>
+
+            <ActivityCoverField />
 
             <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
