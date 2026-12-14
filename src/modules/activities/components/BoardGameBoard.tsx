@@ -72,12 +72,13 @@ export function BoardGameBoard({
         }, elapsed);
         timers.push(movementTimer);
 
-        if (step.revealSpaceId) {
+        const revealedSpaceId = step.revealSpaceId;
+        if (revealedSpaceId) {
           const revealTimer = setTimeout(() => {
             setVisibleRevealedSpaceIds((current) => (
-              current.includes(step.revealSpaceId ?? "")
+              current.includes(revealedSpaceId)
                 ? current
-                : [...current, step.revealSpaceId ?? ""]
+                : [...current, revealedSpaceId]
             ));
           }, elapsed + transitionDurationMs);
           timers.push(revealTimer);
