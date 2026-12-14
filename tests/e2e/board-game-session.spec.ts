@@ -185,6 +185,7 @@ test("keeps house content hidden until arrival and returns the token to its orig
   await expect(page.getByText("Qual animal mia?")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Lançar dado" }).click();
+  await expect(page.getByTestId("board-dice-cube")).toBeVisible();
 
   await expect(
     page.getByRole("region", { name: "Tabuleiro do jogo" }).getByText("Qual animal mia?"),
