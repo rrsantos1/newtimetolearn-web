@@ -128,7 +128,8 @@ function canEditActivity(activity: ListedActivity): boolean {
       activity.type !== "multiple_choice" &&
       activity.type !== "mole_hit" &&
       activity.type !== "hangman" &&
-      activity.type !== "roulette") ||
+      activity.type !== "roulette" &&
+      activity.type !== "board_game") ||
     !activity.latestVersion
   ) {
     return false;
@@ -171,6 +172,8 @@ function getEditHref(activity: ListedActivity): string {
     return "/teacher/activities/hangman/" + slug + "/edit";
   if (activity.type === "roulette")
     return "/teacher/activities/roulette/" + slug + "/edit";
+  if (activity.type === "board_game")
+    return "/teacher/activities/board-game/" + slug + "/edit";
   return "/teacher/activities/word-search/" + slug + "/edit";
 }
 
