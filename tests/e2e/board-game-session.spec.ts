@@ -172,6 +172,9 @@ async function mockBoardGameApi(page: Page): Promise<void> {
 }
 
 test("keeps house content hidden until arrival and returns the token to its origin after a wrong answer", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("timetolearn_cookie_notice_v1", "acknowledged");
+  });
   await mockBoardGameApi(page);
 
   await page.goto(`/pt-BR/activities/board-game/${slug}/play`);
