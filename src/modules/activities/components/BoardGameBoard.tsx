@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { BoardGameSpace } from "@/modules/activities/types/boardGame.types";
+import type { BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
 
 export interface BoardGamePlayerToken {
   id: string;
@@ -10,7 +10,7 @@ export interface BoardGamePlayerToken {
 }
 
 interface BoardGameBoardProps {
-  spaces: BoardGameSpace[];
+  spaces: BoardGamePublicSpace[];
   players: BoardGamePlayerToken[];
   revealedSpaceIds?: readonly string[];
 }
@@ -84,19 +84,22 @@ export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Reado
             return <div key={key} aria-hidden="true" className="min-h-0 min-w-0 rounded-xl bg-transparent" />;
           }
 
-          const isEndpoint = space.type === "start" || space.type === "finish";
-          const isRevealed = isEndpoint || revealedSpaceIdSet.has(space.id);
-          const revealedLabel = space.type === "question"
-            ? space.question.statement
-            : space.type === "advance"
-              ? `➡️ Avance ${space.steps ?? 1} casa(s)`
-              : space.type === "restart"
+          const content = space.content;
+          const isEndpoint = content?.type === "start" || content?.type === "finish";
+          const isRevealed = isEndpoint || space.revealed || revealedSpaceIdSet.has(space.id);
+          const revealedLabel = content?.type === "question"
+            ? content.statement
+            : content?.type === "advance"
+              ? `➡️ Avance ${content.steps} casa(s)`
+              : content?.type === "restart"
                 ? "🔙 Volte ao início"
-                : space.type === "skip"
+                : content?.type === "skip"
                   ? "⏭️ Perca a próxima vez"
-                  : space.type === "start"
+                  : content?.type === "start"
                     ? "INÍCIO"
-                    : "FIM";
+                    : content?.type === "finish"
+                      ? "FIM"
+                      : "Casa revelada";
           const cellStyle: CSSProperties = {
             gridRow: row + 1,
             gridColumn: column + 1,
@@ -108,9 +111,9 @@ export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Reado
               style={cellStyle}
               aria-label={`Casa ${space.position + 1}${isRevealed ? `, ${revealedLabel}` : ", conteúdo oculto"}`}
               className={`relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border p-1 text-center shadow-sm transition-colors duration-500 sm:rounded-2xl sm:p-2 ${
-                space.type === "start"
+                content?.type === "start"
                   ? "border-emerald-300 bg-emerald-100"
-                  : space.type === "finish"
+                  : content?.type === "finish"
                     ? "border-amber-300 bg-amber-100"
                     : isRevealed
                       ? "border-indigo-200 bg-indigo-50"
