@@ -109,8 +109,8 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                 </div>
               </div>
               <div className="mt-4">
-                <label className={labelClass} htmlFor="description">Descrição <span className="text-red-600">*</span></label>
-                <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} aria-required="true" aria-invalid={hasError("description")} />
+                <label className={labelClass} htmlFor="description">Descrição (opcional)</label>
+                <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} aria-invalid={hasError("description")} />
                 {errorText("description") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("description")}</p>}
               </div>
             </section>
