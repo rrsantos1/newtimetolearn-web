@@ -53,8 +53,9 @@ export interface BoardGameSessionState {
   skippedPlayerIds: string[];
 }
 
-export interface BoardGameSessionStart extends BoardGameSessionState {
+export interface BoardGameSessionStart {
   sessionToken: string;
+  state: BoardGameSessionState;
 }
 
 export interface BoardGameAnswerResult extends BoardGameSessionState {
@@ -79,7 +80,8 @@ export const boardGameSessionService = {
       getBasePath(slug),
       { players },
     );
-    return response.data.data;
+    const { sessionToken, ...state } = response.data.data;
+    return { sessionToken, state };
   },
 
   async getState(slug: string, token: string): Promise<BoardGameSessionState> {
