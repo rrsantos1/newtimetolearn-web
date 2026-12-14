@@ -140,6 +140,9 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
           const value: unknown = getIn(errors, path);
           return typeof value === "string" && hasError(path) ? value : undefined;
         };
+        const specialSpaceIndex = (type: "advance" | "restart" | "skip") =>
+          values.content.specialSpaces.findIndex((space) => space.type === type);
+        const advanceSpace = values.content.specialSpaces.find((space) => space.type === "advance");
         return (
           <Form className="space-y-6" noValidate>
             <ScrollToFirstError />
@@ -246,21 +249,63 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
 
             <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
               <h2 className="text-lg font-semibold text-dark">Casas especiais</h2>
-              <p className="mt-1 text-sm text-muted">O tabuleiro terá uma casa de cada tipo, posicionadas aleatoriamente.</p>
+              <p className="mt-1 text-sm text-muted">Todas vêm ativadas por padrão. Desmarque as que não deseja incluir; as casas selecionadas serão posicionadas aleatoriamente.</p>
               <div className="mt-4 grid gap-4 md:grid-cols-3">
-                <div>
-                  <label className={labelClass} htmlFor="advance-steps">➡️ Avance — quantidade de casas</label>
-                  <Field as="select" id="advance-steps" name="content.specialSpaces.0.steps" className={inputClass} aria-invalid={hasError("content.specialSpaces.0.steps")}>
-                    {[1, 2, 3, 4, 5].map((step) => <option key={step} value={step}>{step}</option>)}
-                  </Field>
-                  {errorText("content.specialSpaces.0.steps") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("content.specialSpaces.0.steps")}</p>}
+                <div className="rounded-xl bg-background p-3">
+                  <label className="flex min-h-8 items-center gap-2 text-sm font-semibold text-dark">
+                    <input type="checkbox" checked={specialSpaceIndex("advance") >= 0}
+                      onChange={(event) => {
+                        const index = specialSpaceIndex("advance");
+                        if (event.target.checked && index < 0) {
+                          void setFieldValue("content.specialSpaces", [...values.content.specialSpaces, { id: createId(), type: "advance", steps: 2 }]);
+                        } else if (!event.target.checked && index >= 0) {
+                          void setFieldValue("content.specialSpaces", values.content.specialSpaces.filter((space) => space.type !== "advance"));
+                        }
+                      }} className="size-4 accent-primary" />
+                    ➡️ Avance
+                  </label>
+                  <p className="mt-1 text-xs text-muted">Avança uma quantidade de casas.</p>
+                  {advanceSpace?.type === "advance" && (
+                    <>
+                      <label className={labelClass} htmlFor="advance-steps">Quantidade de casas</label>
+                      <select id="advance-steps" value={advanceSpace.steps}
+                        onChange={(event) => {
+                          const index = specialSpaceIndex("advance");
+                          if (index >= 0) void setFieldValue(`content.specialSpaces.${index}.steps`, Number(event.target.value));
+                        }} className={inputClass}>
+                        {[1, 2, 3, 4, 5].map((step) => <option key={step} value={step}>{step}</option>)}
+                      </select>
+                    </>
+                  )}
                 </div>
                 <div className="rounded-xl bg-background p-3">
-                  <p className="text-sm font-semibold text-dark">🔙 Reinício</p>
+                  <label className="flex min-h-8 items-center gap-2 text-sm font-semibold text-dark">
+                    <input type="checkbox" checked={specialSpaceIndex("restart") >= 0}
+                      onChange={(event) => {
+                        const index = specialSpaceIndex("restart");
+                        if (event.target.checked && index < 0) {
+                          void setFieldValue("content.specialSpaces", [...values.content.specialSpaces, { id: createId(), type: "restart" }]);
+                        } else if (!event.target.checked && index >= 0) {
+                          void setFieldValue("content.specialSpaces", values.content.specialSpaces.filter((space) => space.type !== "restart"));
+                        }
+                      }} className="size-4 accent-primary" />
+                    🔙 Reinício
+                  </label>
                   <p className="mt-1 text-xs text-muted">Retorna o jogador ao início.</p>
                 </div>
                 <div className="rounded-xl bg-background p-3">
-                  <p className="text-sm font-semibold text-dark">⏭️ Passe</p>
+                  <label className="flex min-h-8 items-center gap-2 text-sm font-semibold text-dark">
+                    <input type="checkbox" checked={specialSpaceIndex("skip") >= 0}
+                      onChange={(event) => {
+                        const index = specialSpaceIndex("skip");
+                        if (event.target.checked && index < 0) {
+                          void setFieldValue("content.specialSpaces", [...values.content.specialSpaces, { id: createId(), type: "skip" }]);
+                        } else if (!event.target.checked && index >= 0) {
+                          void setFieldValue("content.specialSpaces", values.content.specialSpaces.filter((space) => space.type !== "skip"));
+                        }
+                      }} className="size-4 accent-primary" />
+                    ⏭️ Passe
+                  </label>
                   <p className="mt-1 text-xs text-muted">Pula a próxima vez do jogador.</p>
                 </div>
               </div>
