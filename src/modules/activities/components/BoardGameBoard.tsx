@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
+import type { BoardGameMovementStep, BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
 
 export interface BoardGamePlayerToken {
   id: string;
@@ -13,6 +13,7 @@ interface BoardGameBoardProps {
   spaces: BoardGamePublicSpace[];
   players: BoardGamePlayerToken[];
   revealedSpaceIds?: readonly string[];
+  movementPath?: readonly BoardGameMovementStep[];
   onAnimationComplete?: () => void;
 }
 
@@ -29,6 +30,7 @@ export function BoardGameBoard({
   spaces,
   players,
   revealedSpaceIds = [],
+  movementPath,
   onAnimationComplete,
 }: Readonly<BoardGameBoardProps>) {
   const [visibleRevealedSpaceIds, setVisibleRevealedSpaceIds] = useState<readonly string[]>(["start"]);
@@ -41,27 +43,53 @@ export function BoardGameBoard({
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const activePlayerIds = new Set(players.map((player) => player.id));
+    const stepIntervalMs = 280;
+    const transitionDurationMs = 240;
+    const specialPauseMs = 700;
     let maxAnimationDelay = 0;
 
     players.forEach((player) => {
       const currentPosition = displayedPositionsRef.current[player.id] ?? player.position;
       const distance = Math.abs(player.position - currentPosition);
-      if (distance === 0) return;
+      const suppliedPath = movementPath?.filter((step) => step.playerId === player.id) ?? [];
+      const steps: BoardGameMovementStep[] = suppliedPath.length > 0
+        ? suppliedPath
+        : Array.from({ length: distance }, (_, index) => ({
+            playerId: player.id,
+            position: currentPosition + (player.position > currentPosition ? 1 : -1) * (index + 1),
+          }));
 
-      const direction = player.position > currentPosition ? 1 : -1;
-      maxAnimationDelay = Math.max(maxAnimationDelay, distance * 240 + 520);
-      for (let step = 1; step <= distance; step += 1) {
-        const nextPosition = currentPosition + direction * step;
-        const timer = setTimeout(() => {
+      let elapsed = 0;
+      steps.forEach((step) => {
+        elapsed += stepIntervalMs;
+        const movementTimer = setTimeout(() => {
           const nextPositions = {
             ...displayedPositionsRef.current,
-            [player.id]: nextPosition,
+            [player.id]: step.position,
           };
           displayedPositionsRef.current = nextPositions;
           setDisplayedPositions(nextPositions);
-        }, step * 240);
-        timers.push(timer);
-      }
+        }, elapsed);
+        timers.push(movementTimer);
+
+        if (step.revealSpaceId) {
+          const revealTimer = setTimeout(() => {
+            setVisibleRevealedSpaceIds((current) => (
+              current.includes(step.revealSpaceId ?? "")
+                ? current
+                : [...current, step.revealSpaceId ?? ""]
+            ));
+          }, elapsed + transitionDurationMs);
+          timers.push(revealTimer);
+        }
+
+        if (step.pauseAfter) elapsed += specialPauseMs;
+      });
+
+      maxAnimationDelay = Math.max(
+        maxAnimationDelay,
+        elapsed + (steps.length > 0 ? transitionDurationMs : 0),
+      );
     });
 
     const nextPositions = { ...displayedPositionsRef.current };
@@ -77,7 +105,7 @@ export function BoardGameBoard({
     timers.push(revealTimer);
 
     return () => timers.forEach(clearTimeout);
-  }, [onAnimationComplete, players, revealedSpaceIds]);
+  }, [movementPath, onAnimationComplete, players, revealedSpaceIds]);
 
   const rowCount = Math.max(1, Math.ceil(spaces.length / COLUMN_COUNT));
   const cells = Array.from({ length: rowCount * COLUMN_COUNT }, (_, index) => {
@@ -156,7 +184,7 @@ export function BoardGameBoard({
             left: `${left}%`,
             top: `${top}%`,
             backgroundColor: player.color,
-            transition: "left 520ms cubic-bezier(0.22, 1, 0.36, 1), top 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+            transition: "left 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1)",
           };
 
           return (
