@@ -274,6 +274,7 @@ export default function BoardGamePlayPage() {
           <BoardGameBoard
             spaces={session.spaces}
             revealedSpaceIds={session.revealedSpaceIds}
+            movementPath={session.movementPath}
             onAnimationComplete={markAnimationComplete}
             players={boardPlayers}
           />
