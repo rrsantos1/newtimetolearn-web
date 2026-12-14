@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import { Field, FieldArray, Form, Formik, getIn, useFormikContext } from "formik";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { AiActivitySuggestionsPanel } from "@/modules/activities/components/AiActivitySuggestionsPanel";
@@ -24,6 +25,39 @@ function ScrollToFirstError() {
   }, [errors, handledSubmitCount, isValidating, submitCount]);
 
   return null;
+}
+
+interface BoardGameApiIssue {
+  field: string;
+  message: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function getApiValidationIssues(error: unknown): BoardGameApiIssue[] {
+  if (!axios.isAxiosError(error)) return [];
+  const responseData: unknown = error.response?.data;
+  if (!isRecord(responseData) || !isRecord(responseData.error)) return [];
+  const details: unknown = responseData.error.details;
+  if (!Array.isArray(details)) return [];
+
+  return details.flatMap((detail): BoardGameApiIssue[] => {
+    if (!isRecord(detail) || typeof detail.field !== "string" || typeof detail.message !== "string") return [];
+    return [{ field: detail.field, message: detail.message }];
+  });
+}
+
+function getFormikFieldPath(field: string): string | null {
+  if (field === "content.specialSpaces" || field.startsWith("content.specialSpaces.")) {
+    return "content.specialSpaces.0.steps";
+  }
+  const optionsCollection = field.match(/^(content\.questions\.\d+\.options)$/);
+  if (optionsCollection) return `${field}.0.text`;
+  if (/^content\.questions\.\d+\.options\.\d+$/.test(field)) return `${field}.text`;
+  if (field === "content.questions") return "content.questions.0.statement";
+  return field;
 }
 
 interface BoardGameFormProps {
@@ -79,9 +113,28 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
       initialValues={initialValues}
       enableReinitialize
       validationSchema={createBoardGameSchema}
-      onSubmit={onSubmit}
+      onSubmit={async (values, helpers) => {
+        helpers.setStatus(undefined);
+        try {
+          await onSubmit(values);
+        } catch (error: unknown) {
+          const issues = getApiValidationIssues(error);
+          if (issues.length > 0) {
+            issues.forEach((issue) => {
+              const fieldPath = getFormikFieldPath(issue.field);
+              if (fieldPath) {
+                helpers.setFieldError(fieldPath, issue.message);
+                void helpers.setFieldTouched(fieldPath, true, false);
+              }
+            });
+            helpers.setStatus("Revise os campos destacados. A API informou detalhes adicionais da validação.");
+          } else {
+            helpers.setStatus("Não foi possível salvar. Verifique os dados e tente novamente.");
+          }
+        }
+      }}
     >
-      {({ values, errors, touched, submitCount, isSubmitting, setFieldValue }) => {
+      {({ values, errors, touched, status, submitCount, isSubmitting, setFieldValue }) => {
         const hasError = (path: string) => Boolean(getIn(errors, path)) && (Boolean(getIn(touched, path)) || submitCount > 0);
         const errorText = (path: string): string | undefined => {
           const value: unknown = getIn(errors, path);
@@ -154,8 +207,10 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                           <div key={option.id} className="flex items-center gap-2">
                             <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id}
                               onChange={() => void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, option.id)}
+                              aria-invalid={hasError(`content.questions.${questionIndex}.correctOptionId")}
                               aria-label={`Marcar alternativa ${optionIndex + 1} como correta`} className="size-4 accent-primary" />
                             <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
+                              aria-invalid={hasError(`content.questions.${questionIndex}.options.${optionIndex}.text`)}
                               aria-label={`Texto da alternativa ${optionIndex + 1}`} className={inputClass} />
                             <button type="button" onClick={() => {
                               const nextOptions = question.options.filter((item) => item.id !== option.id);
@@ -192,7 +247,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
               <div className="mt-4 grid gap-4 md:grid-cols-3">
                 <div>
                   <label className={labelClass} htmlFor="advance-steps">➡️ Avance — quantidade de casas</label>
-                  <Field as="select" id="advance-steps" name="content.specialSpaces.0.steps" className={inputClass}>
+                  <Field as="select" id="advance-steps" name="content.specialSpaces.0.steps" className={inputClass} aria-invalid={hasError("content.specialSpaces.0.steps")}>
                     {[1, 2, 3, 4, 5].map((step) => <option key={step} value={step}>{step}</option>)}
                   </Field>
                 </div>
@@ -208,6 +263,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             </section>
 
             {submitError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
+            {typeof status === "string" && <p role="alert" tabIndex={-1} aria-invalid="true" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{status}</p>}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="submit" disabled={isSubmitting}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
