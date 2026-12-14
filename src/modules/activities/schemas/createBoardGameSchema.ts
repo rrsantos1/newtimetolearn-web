@@ -53,7 +53,7 @@ export const createBoardGameSchema = Yup.object({
           otherwise: (schema) => schema.optional(),
         }),
       }),
-    ).required().length(3)
+    ).required().max(3)
       .test("unique-special-space-ids", "Os identificadores das casas especiais devem ser únicos.", function (spaces) {
         const ids = (spaces ?? []).map((space) => space.id);
         const duplicateIndex = ids.findIndex((id, index) => ids.indexOf(id) !== index);
@@ -62,13 +62,7 @@ export const createBoardGameSchema = Yup.object({
           message: "Os identificadores das casas especiais devem ser únicos.",
         });
       })
-      .test("one-of-each-special-space", "Inclua uma casa de cada tipo: avançar, reiniciar e passar a vez.", function (spaces) {
-        const types = new Set((spaces ?? []).map((space) => space.type));
-        return types.size === 3 || this.createError({
-          path: `${this.path}.0.steps`,
-          message: "Inclua uma casa de cada tipo: avançar, reiniciar e passar a vez.",
-        });
-      }),
+,
   }).required(),
 });
 
