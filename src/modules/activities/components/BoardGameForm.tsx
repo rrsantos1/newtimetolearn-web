@@ -60,6 +60,8 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
     name: "",
     description: "",
     coverMediaAssetId: null,
+    coverImageUrl: null,
+    coverAltText: null,
     difficulty: "EASY",
     content: {
       questions: [createQuestion()],
