@@ -207,7 +207,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                           <div key={option.id} className="flex items-center gap-2">
                             <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id}
                               onChange={() => void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, option.id)}
-                              aria-invalid={hasError(`content.questions.${questionIndex}.correctOptionId")}
+                              aria-invalid={hasError(`content.questions.${questionIndex}.correctOptionId`)}
                               aria-label={`Marcar alternativa ${optionIndex + 1} como correta`} className="size-4 accent-primary" />
                             <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
                               aria-invalid={hasError(`content.questions.${questionIndex}.options.${optionIndex}.text`)}
