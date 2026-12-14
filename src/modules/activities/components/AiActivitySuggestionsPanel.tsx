@@ -174,14 +174,29 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
       const rawContent = values.content;
       const content = typeof rawContent === "object" && rawContent !== null ? rawContent as { questions?: unknown } : {};
       const currentQuestions = Array.isArray(content.questions) ? content.questions : [];
+      const hasOnlyBlankInitialQuestion = currentQuestions.length === 1
+        && typeof currentQuestions[0] === "object"
+        && currentQuestions[0] !== null
+        && "statement" in currentQuestions[0]
+        && typeof currentQuestions[0].statement === "string"
+        && currentQuestions[0].statement.trim().length === 0
+        && "options" in currentQuestions[0]
+        && Array.isArray(currentQuestions[0].options)
+        && currentQuestions[0].options.every((option: unknown) =>
+          typeof option === "object"
+          && option !== null
+          && "text" in option
+          && typeof option.text === "string"
+          && option.text.trim().length === 0);
+      const existingQuestions = hasOnlyBlankInitialQuestion ? [] : currentQuestions;
       const additions = selected.flatMap((index) => {
         const question = suggestions.questions[index];
         if (!question) return [];
         const options = question.options.map((option) => ({ id: createId(), text: option.text }));
         const correctIndex = question.options.findIndex((option) => option.isCorrect);
         return [{ id: createId(), statement: question.question, options, correctOptionId: options[Math.max(correctIndex, 0)]?.id ?? options[0]?.id ?? "", explanation: question.explanation ?? "" }];
-      }).slice(0, Math.max(0, 100 - currentQuestions.length));
-      await setFieldValue("content.questions", [...currentQuestions, ...additions]);
+      }).slice(0, Math.max(0, 100 - existingQuestions.length));
+      await setFieldValue("content.questions", [...existingQuestions, ...additions]);
       setNotice(t("activity.ai.addedQuestionsCount").replace("{count}", String(additions.length)));
     } else {
       const rawContent = values.content;
@@ -207,6 +222,7 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
 
     setSuggestions(null);
     setSelected([]);
+    onClose();
   }
 
   const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "board_game" ? 30 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : 10;
