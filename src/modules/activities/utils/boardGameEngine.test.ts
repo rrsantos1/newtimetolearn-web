@@ -4,7 +4,7 @@ import {
   buildBoardGameSpaces,
   resolveBoardGameMove,
 } from "./boardGameEngine";
-import type { BoardGameQuestion, BoardGameSpecialSpace } from "./boardGame.types";
+import type { BoardGameQuestion, BoardGameSpecialSpace } from "../types/boardGame.types";
 
 const questions: BoardGameQuestion[] = Array.from({ length: 20 }, (_, index) => ({
   id: `question-${index + 1}`,
