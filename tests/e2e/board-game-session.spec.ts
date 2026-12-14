@@ -192,7 +192,7 @@ test("keeps house content hidden until arrival and returns the token to its orig
   await expect(page.getByRole("contentinfo").getByText("Qual animal mia?")).toBeVisible();
   await expect(page.getByLabel("Casa 3, conteúdo oculto")).toBeVisible();
 
-  await page.getByRole("button", { name: /B\. Cachorro/ }).click();
+  await page.locator("footer").getByRole("button").filter({ hasText: "Cachorro" }).click();
   await page.getByRole("button", { name: "Confirmar resposta" }).click();
 
   await expect(page.getByText(/Resposta incorreta\. Você voltou à casa de origem\./)).toBeVisible({ timeout: 5000 });
