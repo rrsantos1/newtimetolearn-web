@@ -112,7 +112,8 @@ export default function MarketplaceProductPage() {
     Boolean(product) &&
     !isAuthLoading &&
     (!isTeacher ||
-      (purchaseEligibility?.productId === product?.id &&
+      (purchaseEligibility !== null &&
+        purchaseEligibility.productId === product?.id &&
         purchaseEligibility.allowed));
 
   async function handleCheckout(
