@@ -33,7 +33,7 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
   const { t } = useTranslation();
   const { values, setFieldValue } = useFormikContext<FormValues>();
   const [topic, setTopic] = useState("");
-  const [quantity, setQuantity] = useState(activityType === "quiz" ? 5 : activityType === "memory" ? 6 : activityType === "roulette" ? 8 : 10);
+  const [quantity, setQuantity] = useState(activityType === "quiz" ? 5 : activityType === "memory" ? 6 : activityType === "roulette" ? 8 : activityType === "board_game" ? 12 : 10);
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [gradeLevel, setGradeLevel] = useState("");
   const [optionCount, setOptionCount] = useState(4);
@@ -209,8 +209,8 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
     setSelected([]);
   }
 
-  const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" || activityType === "board_game" ? 20 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : 10;
-  const minQuantity = activityType === "quiz" || activityType === "sentence_completion" || activityType === "board_game" ? 1 : activityType === "roulette" ? 2 : 3;
+  const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "board_game" ? 30 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : 10;
+  const minQuantity = activityType === "board_game" ? 12 : activityType === "quiz" || activityType === "sentence_completion" ? 1 : activityType === "roulette" ? 2 : 3;
   const title = activityType === "word_search" ? t("activity.ai.generateIdeas")
     : activityType === "crossword" ? t("activity.ai.suggestCrossword") : activityType === "memory" ? t("activity.ai.suggestMemory") : activityType === "word_matching" ? t("activity.ai.suggestMatches") : activityType === "sentence_completion" ? t("activity.ai.suggestSentences") : activityType === "roulette" ? t("activity.ai.suggestTopics") : t("activity.ai.createQuestions");
 
