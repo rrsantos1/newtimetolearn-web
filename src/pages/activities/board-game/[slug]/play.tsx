@@ -215,7 +215,7 @@ export default function BoardGamePlayPage() {
   if (session && activity) {
     const footer = (
       <div className="mx-auto w-full max-w-5xl space-y-2">
-        {feedback && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
+        {feedback && animationComplete && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
         {error && <p role="alert" className="text-center text-xs font-semibold text-red-600">{error}</p>}
         {session.phase === "AWAITING_ANSWER" && !animationComplete && (
           <p role="status" className="text-center text-sm font-semibold text-muted">Movendo a peça até a casa...</p>
