@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { BoardGameSpace } from "@/modules/activities/types/boardGame.types";
 
 export interface BoardGamePlayerToken {
@@ -24,6 +24,45 @@ function getGridCoordinates(position: number): { row: number; column: number } {
 }
 
 export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps>) {
+  const [displayedPositions, setDisplayedPositions] = useState<Record<string, number>>(
+    () => Object.fromEntries(players.map((player) => [player.id, player.position])),
+  );
+  const displayedPositionsRef = useRef(displayedPositions);
+
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const activePlayerIds = new Set(players.map((player) => player.id));
+
+    players.forEach((player) => {
+      const currentPosition = displayedPositionsRef.current[player.id] ?? player.position;
+      const distance = Math.abs(player.position - currentPosition);
+      if (distance === 0) return;
+
+      const direction = player.position > currentPosition ? 1 : -1;
+      for (let step = 1; step <= distance; step += 1) {
+        const nextPosition = currentPosition + direction * step;
+        const timer = setTimeout(() => {
+          const nextPositions = {
+            ...displayedPositionsRef.current,
+            [player.id]: nextPosition,
+          };
+          displayedPositionsRef.current = nextPositions;
+          setDisplayedPositions(nextPositions);
+        }, step * 240);
+        timers.push(timer);
+      }
+    });
+
+    const nextPositions = { ...displayedPositionsRef.current };
+    Object.keys(nextPositions).forEach((playerId) => {
+      if (!activePlayerIds.has(playerId)) delete nextPositions[playerId];
+    });
+    displayedPositionsRef.current = nextPositions;
+    setDisplayedPositions(nextPositions);
+
+    return () => timers.forEach(clearTimeout);
+  }, [players]);
+
   const rowCount = Math.max(1, Math.ceil(spaces.length / COLUMN_COUNT));
   const cells = Array.from({ length: rowCount * COLUMN_COUNT }, (_, index) => {
     const { row, column } = getGridCoordinates(index);
@@ -78,7 +117,7 @@ export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps
 
       <div aria-label="Peças dos jogadores" className="pointer-events-none absolute inset-1.5 sm:inset-2">
         {players.map((player) => {
-          const { row, column } = getGridCoordinates(player.position);
+          const animatedPosition = displayedPositions[player.id] ?? player.position;\n          const { row, column } = getGridCoordinates(animatedPosition);
           const left = ((column + 0.5) / COLUMN_COUNT) * 100;
           const top = ((row + 0.5) / rowCount) * 100;
           const tokenStyle: CSSProperties = {
@@ -92,7 +131,7 @@ export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps
             <span
               key={player.id}
               title={player.name}
-              aria-label={`${player.name}, casa ${player.position + 1}`}
+              aria-label={`${player.name}, casa ${animatedPosition + 1}`}
               className="absolute z-10 flex size-[clamp(1.3rem,3.2vw,2.6rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-[clamp(0.72rem,1.8vw,1.4rem)] shadow-lg will-change-[left,top]"
               style={tokenStyle}
             >
