@@ -49,7 +49,11 @@ export default function MarketplaceProductPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [canPurchase, setCanPurchase] = useState(false);
+  const [purchaseEligibility, setPurchaseEligibility] = useState<{
+    productId: string | null;
+    status: "loading" | "allowed" | "not-allowed";
+  }>({ productId: null, status: "loading" });
+
   useEffect(() => {
     if (!slug) return;
     let active = true;
@@ -68,34 +72,49 @@ export default function MarketplaceProductPage() {
       active = false;
     };
   }, [slug, t]);
+
   useEffect(() => {
     if (!product || isAuthLoading) return;
 
     let active = true;
-    setCanPurchase(false);
+    const productId = product.id;
 
     if (!user || !user.roles.includes("TEACHER")) {
-      setCanPurchase(true);
+      setPurchaseEligibility({ productId, status: "allowed" });
       return () => {
         active = false;
       };
     }
 
+    setPurchaseEligibility({ productId, status: "loading" });
     marketplaceService
       .myProducts()
       .then((products) => {
         if (active) {
-          setCanPurchase(!products.some((item) => item.id === product.id));
+          setPurchaseEligibility({
+            productId,
+            status: products.some((item) => item.id === productId)
+              ? "not-allowed"
+              : "allowed",
+          });
         }
       })
       .catch(() => {
-        if (active) setCanPurchase(false);
+        if (active) {
+          setPurchaseEligibility({ productId, status: "not-allowed" });
+        }
       });
 
     return () => {
       active = false;
     };
   }, [product, user, isAuthLoading]);
+
+  const canPurchase =
+    Boolean(product) &&
+    purchaseEligibility.productId === product?.id &&
+    purchaseEligibility.status === "allowed";
+
   async function handleCheckout(
     values: { email: string },
     helpers: FormikHelpers<{ email: string }>,
@@ -111,6 +130,7 @@ export default function MarketplaceProductPage() {
       helpers.setSubmitting(false);
     }
   }
+
   return (
     <main className="min-h-screen bg-background">
       <Head>
@@ -276,51 +296,51 @@ export default function MarketplaceProductPage() {
                     ? t("marketplace.downloadAfterPayment")
                     : t("marketplace.copyAfterPayment")}
                 </p>
-                {canPurchase && <>
-                <Formik
-                  initialValues={{ email: "" }}
-                  validationSchema={checkoutSchema}
-                  onSubmit={handleCheckout}
-                >
-                  {({ isSubmitting, status }) => (
-                    <Form className="mt-5 space-y-3">
-                      <label
-                        htmlFor="buyer-email"
-                        className="block text-sm font-semibold text-dark"
-                      >
-                        {t("marketplace.buyerEmail")}
-                      </label>
-                      <Field
-                        id="buyer-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="seu@email.com"
-                        className="min-h-11 w-full rounded-lg border border-border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                      />
-                      <ErrorMessage
-                        name="email"
-                        component="p"
-                        className="text-xs text-red-600"
-                      />
-                      {status && (
-                        <p role="alert" className="text-xs text-red-600">
-                          {status}
-                        </p>
-                      )}
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="min-h-12 w-full rounded-xl bg-accent px-4 text-sm font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                      >
-                        {isSubmitting
-                          ? t("marketplace.preparingPayment")
-                          : t("marketplace.buyMaterial")}
-                      </button>
-                    </Form>
-                  )}
-                </Formik>
-                </>}
+                {canPurchase && (
+                  <Formik
+                    initialValues={{ email: "" }}
+                    validationSchema={checkoutSchema}
+                    onSubmit={handleCheckout}
+                  >
+                    {({ isSubmitting, status }) => (
+                      <Form className="mt-5 space-y-3">
+                        <label
+                          htmlFor="buyer-email"
+                          className="block text-sm font-semibold text-dark"
+                        >
+                          {t("marketplace.buyerEmail")}
+                        </label>
+                        <Field
+                          id="buyer-email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="seu@email.com"
+                          className="min-h-11 w-full rounded-lg border border-border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        />
+                        <ErrorMessage
+                          name="email"
+                          component="p"
+                          className="text-xs text-red-600"
+                        />
+                        {status && (
+                          <p role="alert" className="text-xs text-red-600">
+                            {status}
+                          </p>
+                        )}
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="min-h-12 w-full rounded-xl bg-accent px-4 text-sm font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          {isSubmitting
+                            ? t("marketplace.preparingPayment")
+                            : t("marketplace.buyMaterial")}
+                        </button>
+                      </Form>
+                    )}
+                  </Formik>
+                )}
               </aside>
             </div>
           </>
