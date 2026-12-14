@@ -319,6 +319,7 @@ export function NotebookWorkspace({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [showAttachmentModal, setShowAttachmentModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const replayingToolbarClickRef = useRef(false);
   const [isUploadingAttachment, setIsUploadingAttachment] = useState(false);
   const [focusedEntryId, setFocusedEntryId] = useState<string | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -668,6 +669,30 @@ export function NotebookWorkspace({
     if (editingEntryId) return handleSaveText(editingEntryId);
     if (isCreatingText) return handleSaveText(null);
     return true;
+  }
+
+  async function handleToolbarClickCapture(
+    event: React.MouseEvent<HTMLDivElement>,
+  ): Promise<void> {
+    if (replayingToolbarClickRef.current) {
+      replayingToolbarClickRef.current = false;
+      return;
+    }
+
+    if (!editingEntryId && !isCreatingText) return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const button = target.closest("button");
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (!(await closeTextEditorAndSave())) return;
+
+    if (button.isConnected) {
+      replayingToolbarClickRef.current = true;
+      button.click();
+    }
   }
 
   async function handleSaveLink(): Promise<void> {
@@ -1294,6 +1319,7 @@ export function NotebookWorkspace({
             <div
               className="sticky top-4 flex shrink-0 flex-col gap-2 pt-2"
               aria-label={t("notebook.tools")}
+              onClickCapture={(event) => void handleToolbarClickCapture(event)}
             >
               {mode === "teacher" && (
                 <>
