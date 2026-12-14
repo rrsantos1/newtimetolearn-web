@@ -749,6 +749,7 @@ export default function TeacherActivitiesPage() {
                           activity.type === "multiple_choice" ||
                           activity.type === "mole_hit" ||
                           activity.type === "hangman" ||
+                          activity.type === "board_game" ||
                           activity.type === "roulette") && (
                           <button
                             type="button"
