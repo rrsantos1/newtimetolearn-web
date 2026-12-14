@@ -53,8 +53,10 @@ function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: s
   const newlyRevealedIds = state.revealedSpaceIds.filter((id) => !previousRevealedIds.includes(id));
   const newlyRevealedSpace = state.spaces.find((space) => space.id === newlyRevealedIds[0]);
   switch (newlyRevealedSpace?.content?.type) {
-    case "advance":
-      return `Casa especial: avance de ${newlyRevealedSpace.content.steps} casa(s).`;
+    case "advance": {
+      const revealedContent = newlyRevealedSpace.content;
+      return `Casa especial: avance de ${revealedContent.steps} casa(s).`;
+    }
     case "restart":
       return "Casa especial: volte ao início!";
     case "skip":
@@ -122,13 +124,12 @@ export default function BoardGamePlayPage() {
         activity.slug,
         selectedPlayers.map((player) => ({
           name: player.name,
-          characterId: player.characterId as BoardGameSessionStart["players"][number]["characterId"],
+          characterId: player.characterId,
         })),
       );
       setSessionToken(started.sessionToken);
-      const { sessionToken: _sessionToken, ...state } = started;
       setAnimationComplete(false);
-      setSession(state);
+      setSession(started.state);
     } catch (startError: unknown) {
       setError(getErrorMessage(startError, "Não foi possível iniciar a partida."));
     } finally {
