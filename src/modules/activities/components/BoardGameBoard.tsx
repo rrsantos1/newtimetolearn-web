@@ -12,6 +12,7 @@ export interface BoardGamePlayerToken {
 interface BoardGameBoardProps {
   spaces: BoardGameSpace[];
   players: BoardGamePlayerToken[];
+  revealedSpaceIds?: readonly string[];
 }
 
 const COLUMN_COUNT = 5;
@@ -23,7 +24,8 @@ function getGridCoordinates(position: number): { row: number; column: number } {
   return { row, column };
 }
 
-export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps>) {
+export function BoardGameBoard({ spaces, players, revealedSpaceIds = [] }: Readonly<BoardGameBoardProps>) {
+  const revealedSpaceIdSet = new Set(revealedSpaceIds);
   const [displayedPositions, setDisplayedPositions] = useState<Record<string, number>>(
     () => Object.fromEntries(players.map((player) => [player.id, player.position])),
   );
@@ -83,6 +85,18 @@ export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps
           }
 
           const isEndpoint = space.type === "start" || space.type === "finish";
+          const isRevealed = isEndpoint || revealedSpaceIdSet.has(space.id);
+          const revealedLabel = space.type === "question"
+            ? space.question.statement
+            : space.type === "advance"
+              ? `➡️ Avance ${space.steps ?? 1} casa(s)`
+              : space.type === "restart"
+                ? "🔙 Volte ao início"
+                : space.type === "skip"
+                  ? "⏭️ Perca a próxima vez"
+                  : space.type === "start"
+                    ? "INÍCIO"
+                    : "FIM";
           const cellStyle: CSSProperties = {
             gridRow: row + 1,
             gridColumn: column + 1,
@@ -92,23 +106,23 @@ export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps
             <div
               key={space.id}
               style={cellStyle}
-              aria-label={`Casa ${space.position + 1}${space.type === "start" ? ", início" : space.type === "finish" ? ", chegada" : ""}`}
-              className={`relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border p-1 text-center shadow-sm sm:rounded-2xl sm:p-2 ${
+              aria-label={`Casa ${space.position + 1}${isRevealed ? `, ${revealedLabel}` : ", conteúdo oculto"}`}
+              className={`relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border p-1 text-center shadow-sm transition-colors duration-500 sm:rounded-2xl sm:p-2 ${
                 space.type === "start"
                   ? "border-emerald-300 bg-emerald-100"
                   : space.type === "finish"
                     ? "border-amber-300 bg-amber-100"
-                    : "border-white bg-white"
+                    : isRevealed
+                      ? "border-indigo-200 bg-indigo-50"
+                      : "border-white bg-white"
               }`}
             >
               <span className="absolute left-1 top-1 text-[clamp(0.55rem,1vw,0.8rem)] font-bold leading-none text-slate-500 sm:left-2 sm:top-2">
                 {space.position + 1}
               </span>
-              {isEndpoint && (
-                <span className="text-[clamp(0.6rem,1.15vw,0.95rem)] font-extrabold leading-tight text-slate-800">
-                  {space.type === "start" ? "INÍCIO" : "FIM"}
-                </span>
-              )}
+              <span className={`line-clamp-3 px-1 pt-3 text-[clamp(0.58rem,1.05vw,0.85rem)] font-extrabold leading-tight ${isRevealed ? "text-slate-800" : "text-indigo-500"}`}>
+                {isRevealed ? revealedLabel : "❔"}
+              </span>
             </div>
           );
         })}
