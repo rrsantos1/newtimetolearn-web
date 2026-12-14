@@ -116,7 +116,8 @@ export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps
 
       <div aria-label="Peças dos jogadores" className="pointer-events-none absolute inset-1.5 sm:inset-2">
         {players.map((player) => {
-          const animatedPosition = displayedPositions[player.id] ?? player.position;\n          const { row, column } = getGridCoordinates(animatedPosition);
+          const animatedPosition = displayedPositions[player.id] ?? player.position;
+          const { row, column } = getGridCoordinates(animatedPosition);
           const left = ((column + 0.5) / COLUMN_COUNT) * 100;
           const top = ((row + 0.5) / rowCount) * 100;
           const tokenStyle: CSSProperties = {
