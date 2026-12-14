@@ -54,6 +54,8 @@ export default function EditBoardGamePage() {
           name: result.version.name,
           description: result.version.description ?? "",
           difficulty: result.version.difficulty,\n          coverMediaAssetId: result.coverMediaAssetId,
+          coverImageUrl: result.coverImageUrl,
+          coverAltText: result.coverAltText,
           content: {
             questions: result.version.content.questions.map((question) => ({
               ...question,
