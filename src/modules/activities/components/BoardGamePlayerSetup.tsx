@@ -134,7 +134,10 @@ export function BoardGamePlayerSetup({
                   <select
                     id={`player-character-${player.id}`}
                     value={player.characterId}
-                    onChange={(event) => updatePlayer(player.id, { characterId: event.target.value })}
+                    onChange={(event) => {
+                      const selectedCharacter = CHARACTERS.find((character) => character.id === event.target.value);
+                      if (selectedCharacter) updatePlayer(player.id, { characterId: selectedCharacter.id });
+                    }}
                     className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-dark outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   >
                     {CHARACTERS.map((character) => {
