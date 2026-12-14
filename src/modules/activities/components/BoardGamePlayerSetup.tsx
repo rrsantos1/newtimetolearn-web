@@ -1,9 +1,10 @@
 import { useState } from "react";
+import type { BoardGameCharacterId } from "@/modules/activities/services/boardGameSessionService";
 
 export interface BoardGamePlayerSelection {
   id: string;
   name: string;
-  characterId: string;
+  characterId: BoardGameCharacterId;
   icon: string;
   color: string;
 }
@@ -22,7 +23,7 @@ const CHARACTERS = [
   { id: "rocket", name: "Foguete", icon: "🚀", color: "#00897B" },
   { id: "crown", name: "Coroa", icon: "👑", color: "#F9A825" },
   { id: "dinosaur", name: "Dinossauro", icon: "🦖", color: "#558B2F" },
-] as const;
+ ] as const satisfies ReadonlyArray<{ id: BoardGameCharacterId; name: string; icon: string; color: string }>;
 
 interface DraftPlayer {
   id: string;
