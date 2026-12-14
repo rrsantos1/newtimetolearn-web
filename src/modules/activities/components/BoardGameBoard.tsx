@@ -58,7 +58,6 @@ export function BoardGameBoard({ spaces, players }: Readonly<BoardGameBoardProps
       if (!activePlayerIds.has(playerId)) delete nextPositions[playerId];
     });
     displayedPositionsRef.current = nextPositions;
-    setDisplayedPositions(nextPositions);
 
     return () => timers.forEach(clearTimeout);
   }, [players]);
