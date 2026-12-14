@@ -212,12 +212,12 @@ export function BoardGameBoard({
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden" aria-hidden="true">
           <div key={diceValue} className="board-dice-scene">
             <div className="board-dice-cube" data-testid="board-dice-cube">
-              <DiceFace value={diceValue} transform="translateZ(2.5rem)" />
-              <DiceFace value={7 - diceValue} transform="rotateY(180deg) translateZ(2.5rem)" />
-              <DiceFace value={2} transform="rotateY(90deg) translateZ(2.5rem)" />
-              <DiceFace value={5} transform="rotateY(-90deg) translateZ(2.5rem)" />
-              <DiceFace value={3} transform="rotateX(90deg) translateZ(2.5rem)" />
-              <DiceFace value={4} transform="rotateX(-90deg) translateZ(2.5rem)" />
+              <DiceFace value={diceValue} transform="translateZ(var(--dice-depth))" />
+              <DiceFace value={7 - diceValue} transform="rotateY(180deg) translateZ(var(--dice-depth))" />
+              <DiceFace value={2} transform="rotateY(90deg) translateZ(var(--dice-depth))" />
+              <DiceFace value={5} transform="rotateY(-90deg) translateZ(var(--dice-depth))" />
+              <DiceFace value={3} transform="rotateX(90deg) translateZ(var(--dice-depth))" />
+              <DiceFace value={4} transform="rotateX(-90deg) translateZ(var(--dice-depth))" />
             </div>
           </div>
         </div>
