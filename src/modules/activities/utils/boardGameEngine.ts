@@ -4,7 +4,7 @@ import type {
   BoardGameSpace,
   BoardGameSpecialResult,
   BoardGameSpecialSpace,
-} from "./boardGame.types";
+} from "../types/boardGame.types";
 
 export function buildBoardGameSpaces(
   questions: BoardGameQuestion[],
@@ -42,7 +42,7 @@ export function buildBoardGameSpaces(
     ];
   }
 
-  const spaces: BoardGameSpace[] = [
+  return [
     { id: "start", type: "start", position: 0 },
     ...playableSpaces.map((space, index): BoardGameSpace => ({
       ...space,
@@ -54,8 +54,6 @@ export function buildBoardGameSpaces(
       position: playableSpaces.length + 1,
     },
   ];
-
-  return spaces;
 }
 
 export function resolveBoardGameMove(
