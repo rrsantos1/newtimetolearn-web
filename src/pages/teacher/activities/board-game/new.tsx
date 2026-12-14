@@ -28,6 +28,7 @@ export default function NewBoardGamePage() {
       setSuccess(true);
     } catch (error: unknown) {
       setSubmitError(getErrorMessage(error));
+      throw error;
     }
   }
 
