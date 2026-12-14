@@ -1,0 +1,313 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import Link from "next/link";
+import axios from "axios";
+import { ArrowLeft, CheckCircle2, Dice6, LoaderCircle, Trophy } from "lucide-react";
+import api from "@/lib/api";
+import { useAuth } from "@/modules/auth/contexts/AuthContext";
+import { BoardGamePlayerSetup, type BoardGamePlayerSelection } from "@/modules/activities/components/BoardGamePlayerSetup";
+import { BoardGameBoard } from "@/modules/activities/components/BoardGameBoard";
+import { BoardGameViewport } from "@/modules/activities/components/BoardGameViewport";
+import {
+  boardGameSessionService,
+  type BoardGameAnswerResult,
+  type BoardGameSessionState,
+  type BoardGameSessionStart,
+} from "@/modules/activities/services/boardGameSessionService";
+import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
+
+interface BoardGameActivityResponse {
+  slug: string;
+  type: string;
+  version: {
+    name: string;
+    description: string | null;
+    versionNumber: number;
+  };
+}
+
+interface ApiErrorResponse {
+  error?: { message?: string };
+  message?: string;
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError<ApiErrorResponse>(error)) {
+    return error.response?.data?.error?.message ?? error.response?.data?.message ?? fallback;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
+function getBackHref(roles: string[] | undefined): string {
+  if (!roles) return "/";
+  if (roles.includes("ADMIN")) return "/admin";
+  if (roles.includes("TEACHER")) return "/teacher";
+  return "/student/activities";
+}
+
+function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: string[]): string {
+  const newlyRevealedIds = state.revealedSpaceIds.filter((id) => !previousRevealedIds.includes(id));
+  const newlyRevealedSpace = state.spaces.find((space) => space.id === newlyRevealedIds[0]);
+  const revealedContent = newlyRevealedSpace?.content;
+  switch (revealedContent?.type) {
+    case "advance":
+      return `Casa especial: avance de ${revealedContent.steps} casa(s).`;
+    case "restart":
+      return "Casa especial: volte ao início!";
+    case "skip":
+      return "Casa especial: você perderá sua próxima vez.";
+    default:
+      if (state.skippedPlayerIds.length > 0) return "Um jogador perdeu a vez.";
+      return "";
+  }
+}
+
+export default function BoardGamePlayPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const slug = typeof router.query.slug === "string" ? router.query.slug : "";
+  const [activity, setActivity] = useState<BoardGameActivityResponse | null>(null);
+  const [session, setSession] = useState<BoardGameSessionState | null>(null);
+  const [sessionToken, setSessionToken] = useState("");
+  const [selectedOptionId, setSelectedOptionId] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [animationComplete, setAnimationComplete] = useState(false);
+  const [error, setError] = useState("");
+
+  const currentPlayer = session?.players[session.currentPlayerIndex] ?? null;
+  const boardPlayers = useMemo(
+    () => session?.players.map((player) => ({
+      id: player.id,
+      name: player.name,
+      icon: player.avatar,
+      color: player.color,
+      position: player.position,
+    })) ?? [],
+    [session?.players],
+  );
+  const currentSpace = useMemo(
+    () => session?.spaces.find((space) => space.position === currentPlayer?.position) ?? null,
+    [session, currentPlayer],
+  );
+  const currentQuestion = currentSpace?.content?.type === "question" ? currentSpace.content : null;
+  const winner = session?.players.find((player) => player.id === session.winnerPlayerId) ?? null;
+  const backHref = getBackHref(user?.roles);
+
+  useEffect(() => {
+    if (!router.isReady || !slug) return;
+    let active = true;
+    void (async () => {
+      try {
+        const loaded = (await api.get<{ success: true; data: BoardGameActivityResponse }>(
+          `/activities/${encodeURIComponent(slug)}/board-game/info`,
+        )).data.data;
+        if (!active) return;
+        if (loaded.type !== "board_game") throw new Error("Esta atividade não é um jogo de tabuleiro.");
+        setActivity(loaded);
+      } catch (loadError: unknown) {
+        if (active) setError(getErrorMessage(loadError, "Não foi possível carregar o jogo de tabuleiro."));
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [router.isReady, slug]);
+
+  const markAnimationComplete = useCallback(() => setAnimationComplete(true), []);
+
+  const startGame = useCallback(async (selectedPlayers: BoardGamePlayerSelection[]) => {
+    if (!activity || busy) return;
+    setBusy(true);
+    setError("");
+    setFeedback("");
+    try {
+      const started: BoardGameSessionStart = await boardGameSessionService.start(
+        activity.slug,
+        selectedPlayers.map((player) => ({
+          name: player.name,
+          characterId: player.characterId,
+        })),
+      );
+      setSessionToken(started.sessionToken);
+      setAnimationComplete(false);
+      setSession(started.state);
+    } catch (startError: unknown) {
+      setError(getErrorMessage(startError, "Não foi possível iniciar a partida."));
+    } finally {
+      setBusy(false);
+    }
+  }, [activity, busy]);
+
+  const rollDice = useCallback(async () => {
+    if (!activity || !sessionToken || busy || session?.phase !== "AWAITING_ROLL") return;
+    setBusy(true);
+    setError("");
+    setSelectedOptionId("");
+    try {
+      const previousRevealedIds = session.revealedSpaceIds;
+      const nextState = await boardGameSessionService.roll(activity.slug, sessionToken);
+      setAnimationComplete(false);
+      setSession(nextState);
+      setFeedback(getSpecialFeedback(nextState, previousRevealedIds));
+    } catch (rollError: unknown) {
+      setError(getErrorMessage(rollError, "Não foi possível lançar o dado."));
+    } finally {
+      setBusy(false);
+    }
+  }, [activity, busy, session, sessionToken]);
+
+  const submitAnswer = useCallback(async () => {
+    if (!activity || !sessionToken || !selectedOptionId || busy || session?.phase !== "AWAITING_ANSWER") return;
+    setBusy(true);
+    setError("");
+    try {
+      const result: BoardGameAnswerResult = await boardGameSessionService.answer(
+        activity.slug,
+        sessionToken,
+        selectedOptionId,
+      );
+      setAnimationComplete(false);
+      setSession(result);
+      setFeedback(
+        result.answerFeedback.isCorrect
+          ? `Resposta correta! ${result.answerFeedback.explanation}`
+          : `Resposta incorreta. Você voltou à casa de origem. ${result.answerFeedback.explanation}`,
+      );
+      setSelectedOptionId("");
+    } catch (answerError: unknown) {
+      setError(getErrorMessage(answerError, "Não foi possível registrar a resposta."));
+    } finally {
+      setBusy(false);
+    }
+  }, [activity, busy, selectedOptionId, session, sessionToken]);
+
+  const header = (
+    <div className="flex w-full min-w-0 items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <button
+          type="button"
+          onClick={() => void router.push(backHref)}
+          aria-label="Sair da partida"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+        </button>
+        <div className="min-w-0">
+          <h1 className="truncate text-sm font-bold text-dark sm:text-base">{activity?.version.name ?? "Jogo de tabuleiro"}</h1>
+          <p className="truncate text-xs text-muted">
+            {currentPlayer ? `Vez de ${currentPlayer.name}` : "Partida em andamento"}
+          </p>
+        </div>
+      </div>
+      {session?.diceValue !== null && session?.diceValue !== undefined && (
+        <div className="flex shrink-0 items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm font-bold text-primary">
+          <Dice6 size={18} aria-hidden="true" />
+          Dado: {session.diceValue}
+        </div>
+      )}
+    </div>
+  );
+
+  if (session && activity) {
+    const footer = (
+      <div className="mx-auto w-full max-w-5xl space-y-2">
+        {feedback && animationComplete && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
+        {error && <p role="alert" className="text-center text-xs font-semibold text-red-600">{error}</p>}
+        {session.phase === "AWAITING_ANSWER" && !animationComplete && (
+          <p role="status" className="text-center text-sm font-semibold text-muted">Movendo a peça até a casa...</p>
+        )}
+        {session.phase === "AWAITING_ANSWER" && animationComplete && currentQuestion && (
+          <div className="space-y-2">
+            <p className="text-center text-sm font-bold text-dark sm:text-base">{currentQuestion.statement}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {currentQuestion.options.map((option, index) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSelectedOptionId(option.id)}
+                  aria-pressed={selectedOptionId === option.id}
+                  className={`min-h-10 rounded-xl border px-3 py-2 text-left text-xs font-semibold sm:text-sm ${selectedOptionId === option.id ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-dark"}`}
+                >
+                  <span className="mr-2 text-muted">{String.fromCharCode(65 + index)}.</span>
+                  {option.text}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => void submitAnswer()}
+              disabled={!selectedOptionId || busy}
+              className="mx-auto flex min-h-10 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              {busy ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={17} aria-hidden="true" />}
+              Confirmar resposta
+            </button>
+          </div>
+        )}
+        {session.phase === "AWAITING_ROLL" && animationComplete && (
+          <button
+            type="button"
+            onClick={() => void rollDice()}
+            disabled={busy}
+            className="mx-auto flex min-h-11 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            {busy ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Dice6 size={18} aria-hidden="true" />}
+            Lançar dado
+          </button>
+        )}
+        {session.phase === "COMPLETED" && animationComplete && winner && (
+          <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-emerald-700">
+            <Trophy size={19} aria-hidden="true" />
+            {winner.name} venceu a partida!
+          </div>
+        )}
+      </div>
+    );
+
+    return (
+      <BoardGameViewport header={header} footer={footer}>
+        <div className="h-full min-h-0 w-full">
+          <BoardGameBoard
+            spaces={session.spaces}
+            revealedSpaceIds={session.revealedSpaceIds}
+            movementPath={session.movementPath}
+            onAnimationComplete={markAnimationComplete}
+            players={boardPlayers}
+          />
+        </div>
+      </BoardGameViewport>
+    );
+  }
+
+  return (
+    <PublicActivityLayout
+      title={activity?.version.name ?? "Jogo de tabuleiro"}
+      description={activity?.version.description ?? "Prepare os jogadores e percorra o tabuleiro respondendo às perguntas."}
+    >
+      {loading ? (
+        <div role="status" className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">Carregando atividade...</div>
+      ) : error ? (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
+      ) : activity ? (
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <h2 className="text-lg font-bold text-dark">Como jogar</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Escolha de 2 a 6 jogadores. Cada participante terá um personagem exclusivo. Na sua vez, lance o dado e avance pelo tabuleiro; o conteúdo de cada casa só será revelado quando alguém parar nela.
+            </p>
+          </div>
+          <BoardGamePlayerSetup onStart={(players) => void startGame(players)} isStarting={busy} />
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          <Link href={backHref} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-dark">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Voltar
+          </Link>
+        </div>
+      ) : null}
+    </PublicActivityLayout>
+  );
+}

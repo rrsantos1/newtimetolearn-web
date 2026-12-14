@@ -128,7 +128,8 @@ function canEditActivity(activity: ListedActivity): boolean {
       activity.type !== "multiple_choice" &&
       activity.type !== "mole_hit" &&
       activity.type !== "hangman" &&
-      activity.type !== "roulette") ||
+      activity.type !== "roulette" &&
+      activity.type !== "board_game") ||
     !activity.latestVersion
   ) {
     return false;
@@ -171,6 +172,8 @@ function getEditHref(activity: ListedActivity): string {
     return "/teacher/activities/hangman/" + slug + "/edit";
   if (activity.type === "roulette")
     return "/teacher/activities/roulette/" + slug + "/edit";
+  if (activity.type === "board_game")
+    return "/teacher/activities/board-game/" + slug + "/edit";
   return "/teacher/activities/word-search/" + slug + "/edit";
 }
 
@@ -675,7 +678,8 @@ export default function TeacherActivitiesPage() {
                         activity.type === "sentence_completion" ||
                         activity.type === "multiple_choice" ||
                         activity.type === "mole_hit" ||
-                        activity.type === "hangman") && (
+                        activity.type === "hangman" ||
+                        activity.type === "board_game") && (
                         <Link
                           href={`/teacher/activities/${encodeURIComponent(activity.slug)}/attempts`}
                           title={t("activities.history")}
@@ -697,6 +701,7 @@ export default function TeacherActivitiesPage() {
                         activity.type === "multiple_choice" ||
                         activity.type === "mole_hit" ||
                         activity.type === "hangman" ||
+                        activity.type === "board_game" ||
                         activity.type === "roulette") && (
                         <Link
                           href={
@@ -720,9 +725,11 @@ export default function TeacherActivitiesPage() {
                                               ? `/activities/mole-hit/${encodeURIComponent(activity.slug)}/play`
                                               : activity.type === "hangman"
                                               ? `/activities/hangman/${encodeURIComponent(activity.slug)}/play`
-                                              : activity.type === "roulette"
-                                                ? `/activities/roulette/${encodeURIComponent(activity.slug)}/play`
-                                                : `/activities/word-search/${encodeURIComponent(activity.slug)}/play`
+                                              : activity.type === "board_game"
+                                                ? `/activities/board-game/${encodeURIComponent(activity.slug)}/play`
+                                                : activity.type === "roulette"
+                                                  ? `/activities/roulette/${encodeURIComponent(activity.slug)}/play`
+                                                  : `/activities/word-search/${encodeURIComponent(activity.slug)}/play`
                           }
                           title={t("activities.run")}
                           aria-label={`Executar ${getActivityName(activity, t)}`}
@@ -749,6 +756,7 @@ export default function TeacherActivitiesPage() {
                           activity.type === "multiple_choice" ||
                           activity.type === "mole_hit" ||
                           activity.type === "hangman" ||
+                          activity.type === "board_game" ||
                           activity.type === "roulette") && (
                           <button
                             type="button"

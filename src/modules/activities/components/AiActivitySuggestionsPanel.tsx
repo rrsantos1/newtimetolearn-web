@@ -4,12 +4,12 @@ import { useFormikContext } from "formik";
 import { Sparkles, X } from "lucide-react";
 import api from "@/lib/api";
 
-type ActivityType = "word_search" | "crossword" | "quiz" | "memory" | "word_matching" | "sentence_completion" | "roulette";
+type ActivityType = "word_search" | "crossword" | "quiz" | "memory" | "word_matching" | "sentence_completion" | "roulette" | "board_game";
 type Difficulty = "easy" | "medium" | "hard";
 type Suggestion =
   | { activityType: "word_search"; words: string[] }
   | { activityType: "crossword"; entries: { answer: string; clue: string }[] }
-  | { activityType: "quiz"; questions: { question: string; options: { text: string; isCorrect: boolean }[]; explanation?: string }[] }
+  | { activityType: "quiz" | "board_game"; questions: { question: string; options: { text: string; isCorrect: boolean }[]; explanation?: string }[] }
   | { activityType: "memory"; pairs: { firstText: string; secondText: string }[] }
   | { activityType: "word_matching"; pairs: { sourceText: string; targetText: string }[] }
   | { activityType: "sentence_completion"; sentences: { beforeText: string; answer: string; afterText: string }[]; distractors: string[] }
@@ -57,7 +57,7 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
         quantity,
         difficulty,
         gradeLevel: gradeLevel.trim() || undefined,
-        ...(activityType === "quiz" ? { optionCount } : {}),
+        ...((activityType === "quiz" || activityType === "board_game") ? { optionCount: activityType === "board_game" ? Math.min(4, Math.max(2, optionCount)) : optionCount } : {}),
         ...(activityType === "memory" ? { pairFormat: "mixed" } : {}),
       }, { timeout: 60_000 });
       setSuggestions(response.data.data);
@@ -170,6 +170,19 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
       await setFieldValue("content.words", [...existingWords, ...additionsWords, ...distractors].slice(0, 200));
       await setFieldValue("content.sentences", [...existingSentences, ...additions.map((item) => item.sentence)].slice(0, 100));
       setNotice(t("activity.ai.addedSentencesCount").replace("{count}", String(additions.length)));
+    } else if (suggestions.activityType === "board_game") {
+      const rawContent = values.content;
+      const content = typeof rawContent === "object" && rawContent !== null ? rawContent as { questions?: unknown } : {};
+      const currentQuestions = Array.isArray(content.questions) ? content.questions : [];
+      const additions = selected.flatMap((index) => {
+        const question = suggestions.questions[index];
+        if (!question) return [];
+        const options = question.options.map((option) => ({ id: createId(), text: option.text }));
+        const correctIndex = question.options.findIndex((option) => option.isCorrect);
+        return [{ id: createId(), statement: question.question, options, correctOptionId: options[Math.max(correctIndex, 0)]?.id ?? options[0]?.id ?? "", explanation: question.explanation ?? "" }];
+      }).slice(0, Math.max(0, 100 - currentQuestions.length));
+      await setFieldValue("content.questions", [...currentQuestions, ...additions]);
+      setNotice(t("activity.ai.addedQuestionsCount").replace("{count}", String(additions.length)));
     } else {
       const rawContent = values.content;
       const content = typeof rawContent === "object" && rawContent !== null ? rawContent as { questions?: unknown } : {};
@@ -196,8 +209,8 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
     setSelected([]);
   }
 
-  const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : 10;
-  const minQuantity = activityType === "quiz" || activityType === "sentence_completion" ? 1 : activityType === "roulette" ? 2 : 3;
+  const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" || activityType === "board_game" ? 20 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : 10;
+  const minQuantity = activityType === "quiz" || activityType === "sentence_completion" || activityType === "board_game" ? 1 : activityType === "roulette" ? 2 : 3;
   const title = activityType === "word_search" ? t("activity.ai.generateIdeas")
     : activityType === "crossword" ? t("activity.ai.suggestCrossword") : activityType === "memory" ? t("activity.ai.suggestMemory") : activityType === "word_matching" ? t("activity.ai.suggestMatches") : activityType === "sentence_completion" ? t("activity.ai.suggestSentences") : activityType === "roulette" ? t("activity.ai.suggestTopics") : t("activity.ai.createQuestions");
 

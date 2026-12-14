@@ -159,7 +159,24 @@ const cases: ActivityCase[] = [
         { id: "wm-3", source: { type: "text", value: "Pássaro" }, target: { type: "text", value: "Bird" } },
       ],
     }),
-    session: { sessionToken: "word-matching-session-token-e2e", expiresAt, versionNumber: 1, totalItems: 3 },
+    session: {
+      sessionToken: "word-matching-session-token-e2e",
+      expiresAt,
+      versionNumber: 1,
+      totalItems: 3,
+      executionItems: {
+        sources: [
+          { key: "text:gato", id: "source-gato" },
+          { key: "text:cão", id: "source-cao" },
+          { key: "text:pássaro", id: "source-passaro" },
+        ],
+        targets: [
+          { key: "text:cat", id: "target-cat" },
+          { key: "text:dog", id: "target-dog" },
+          { key: "text:bird", id: "target-bird" },
+        ],
+      },
+    },
     expectedPlayingText: "Gato",
   },
   {
@@ -190,7 +207,7 @@ async function mockActivityAndSession(page: Page, activityCase: ActivityCase): P
   await page.addInitScript((id: string) => {
     window.localStorage.setItem("timetolearn:anonymous-activity-participant", JSON.stringify({
       participantId: id,
-      studentName: "",
+      studentName: "Aluno E2E",
     }));
   }, participantId);
 
