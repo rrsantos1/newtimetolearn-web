@@ -142,7 +142,8 @@ export const activityCatalog: readonly ActivityCatalogItem[] = [
     type: "board_game",
     label: "Jogo de tabuleiro",
     description: "Avance pelo tabuleiro resolvendo desafios.",
-    available: false,
+    createHref: "/teacher/activities/board-game/new",
+    available: true,
   },
   {
     type: "roulette",
