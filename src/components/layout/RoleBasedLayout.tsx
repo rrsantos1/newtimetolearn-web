@@ -60,12 +60,13 @@ export function RoleBasedLayout({
     };
   }, [area, isTeacher, user?.id]);
 
-  const shouldShowAds =
+  const shouldShowTeacherAds =
     area === "teacher" &&
     isTeacher &&
     !isAdmin &&
     loadedEntitlements?.teacherId === user?.id &&
     loadedEntitlements?.entitlements.removesAds === false;
+  const shouldShowStudentAds = area === "student" && (user?.roles.includes("STUDENT") ?? false) && !isAdmin;
 
   return (
     <RoleGuard allowedRoles={allowedRoles}>
@@ -114,9 +115,11 @@ export function RoleBasedLayout({
             )}
           </div>}
 
-          {shouldShowAds && <TeacherAdSlot placement="teacher-top" />}
+          {shouldShowTeacherAds && <TeacherAdSlot placement="teacher-top" />}
+          {shouldShowStudentAds && !immersive && <TeacherAdSlot placement="student-top" />}
           {children}
-          {shouldShowAds && <TeacherAdSlot placement="teacher-bottom" />}
+          {shouldShowTeacherAds && <TeacherAdSlot placement="teacher-bottom" />}
+          {shouldShowStudentAds && !immersive && <TeacherAdSlot placement="student-bottom" />}
         </main>
       </div>
     </RoleGuard>
