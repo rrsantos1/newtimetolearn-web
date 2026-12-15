@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
+import Script from "next/script";
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { AuthProvider } from "@/modules/auth/contexts/AuthContext";
@@ -14,6 +15,15 @@ export default function App({ Component, pageProps }: AppProps) {
 
   return (
     <AuthProvider>
+      {process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID && (
+        <Script
+          id="google-adsense"
+          async
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID}`}
+        />
+      )}
       <Component {...pageProps} />
       <CookieNotice />
     </AuthProvider>
