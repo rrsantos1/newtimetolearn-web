@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BoardGameCharacterId } from "@/modules/activities/services/boardGameSessionService";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export interface BoardGamePlayerSelection {
   id: string;
@@ -15,14 +16,14 @@ interface BoardGamePlayerSetupProps {
 }
 
 const CHARACTERS = [
-  { id: "top-hat", name: "Cartola", icon: "🎩", color: "#263238" },
-  { id: "car", name: "Carro", icon: "🚗", color: "#D32F2F" },
-  { id: "ship", name: "Navio", icon: "🚢", color: "#1565C0" },
-  { id: "dog", name: "Cachorro", icon: "🐕", color: "#8D6E63" },
-  { id: "cat", name: "Gato", icon: "🐈", color: "#7E57C2" },
-  { id: "rocket", name: "Foguete", icon: "🚀", color: "#00897B" },
-  { id: "crown", name: "Coroa", icon: "👑", color: "#F9A825" },
-  { id: "dinosaur", name: "Dinossauro", icon: "🦖", color: "#558B2F" },
+  { id: "top-hat", name: t("boardGame.character.topHat"), icon: "🎩", color: "#263238" },
+  { id: "car", name: t("boardGame.character.car"), icon: "🚗", color: "#D32F2F" },
+  { id: "ship", name: t("boardGame.character.ship"), icon: "🚢", color: "#1565C0" },
+  { id: "dog", name: t("boardGame.character.dog"), icon: "🐕", color: "#8D6E63" },
+  { id: "cat", name: t("boardGame.character.cat"), icon: "🐈", color: "#7E57C2" },
+  { id: "rocket", name: t("boardGame.character.rocket"), icon: "🚀", color: "#00897B" },
+  { id: "crown", name: t("boardGame.character.crown"), icon: "👑", color: "#F9A825" },
+  { id: "dinosaur", name: t("boardGame.character.dinosaur"), icon: "🦖", color: "#558B2F" },
  ] as const satisfies ReadonlyArray<{ id: BoardGameCharacterId; name: string; icon: string; color: string }>;
 
 interface DraftPlayer {
@@ -40,6 +41,8 @@ export function BoardGamePlayerSetup({
   onStart,
   isStarting = false,
 }: Readonly<BoardGamePlayerSetupProps>) {
+  const { t } = useTranslation();
+  const characters = CHARACTERS.map((character) => ({ ...character, name: t(`boardGame.character.${character.id === "top-hat" ? "topHat" : character.id}` as never) }));
   const [players, setPlayers] = useState<DraftPlayer[]>(INITIAL_PLAYERS);
   const [error, setError] = useState("");
 
@@ -52,7 +55,7 @@ export function BoardGamePlayerSetup({
 
   function addPlayer(): void {
     if (players.length >= 6) return;
-    const available = CHARACTERS.find((character) =>
+    const available = characters.find((character) =>
       !players.some((player) => player.characterId === character.id),
     );
     if (!available) return;
@@ -77,16 +80,16 @@ export function BoardGamePlayerSetup({
       name: player.name.trim(),
     }));
     if (normalizedPlayers.some((player) => player.name.length === 0)) {
-      setError("Informe o nome de todos os jogadores.");
+      setError(t("boardGame.setup.nameRequired"));
       return;
     }
     if (new Set(normalizedPlayers.map((player) => player.characterId)).size !== normalizedPlayers.length) {
-      setError("Cada jogador precisa escolher um personagem diferente.");
+      setError(t("boardGame.setup.uniqueCharacters"));
       return;
     }
     const selectedPlayers = normalizedPlayers.map((player) => {
-      const character = CHARACTERS.find((item) => item.id === player.characterId);
-      if (!character) throw new Error("Personagem inválido.");
+      const character = characters.find((item) => item.id === player.characterId);
+      if (!character) throw new Error(t("boardGame.setup.invalidCharacter"));
       return {
         ...player,
         icon: character.icon,
@@ -103,7 +106,7 @@ export function BoardGamePlayerSetup({
           Escolha os jogadores e personagens
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Cada jogador escolhe seu nome e uma peça para percorrer o tabuleiro. Os personagens não podem se repetir.
+          {t("boardGame.setup.description")}
         </p>
       </div>
 
@@ -112,7 +115,7 @@ export function BoardGamePlayerSetup({
           const selectedCharacter = CHARACTERS.find((item) => item.id === player.characterId);
           return (
             <fieldset key={player.id} className="rounded-2xl border border-border p-4">
-              <legend className="px-2 text-sm font-semibold text-dark">Jogador {index + 1}</legend>
+              <legend className="px-2 text-sm font-semibold text-dark">{t("boardGame.setup.player", { number: index + 1 })}</legend>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-end">
                 <div>
                   <label htmlFor={`player-name-${player.id}`} className="mb-1.5 block text-sm font-medium text-dark">
@@ -154,7 +157,7 @@ export function BoardGamePlayerSetup({
                 </div>
                 <div className="flex items-center gap-3">
                   <span
-                    aria-label={selectedCharacter?.name ?? "Personagem selecionado"}
+                    aria-label={selectedCharacter?.name ?? t("boardGame.setup.selectedCharacter")}
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-2xl shadow-sm"
                     style={{ backgroundColor: selectedCharacter?.color ?? "#64748b" }}
                   >
@@ -165,7 +168,7 @@ export function BoardGamePlayerSetup({
                       type="button"
                       onClick={() => removePlayer(player.id)}
                       className="min-h-11 rounded-xl px-3 text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                      aria-label={`Remover jogador ${index + 1}`}
+                      aria-label={t("boardGame.setup.removePlayer", { number: index + 1 })}
                     >
                       Remover
                     </button>
@@ -183,7 +186,7 @@ export function BoardGamePlayerSetup({
           onClick={addPlayer}
           className="mt-4 min-h-11 rounded-xl border border-dashed border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
-          + Adicionar jogador
+          + {t("boardGame.setup.addPlayer")}
         </button>
       )}
 
@@ -195,7 +198,7 @@ export function BoardGamePlayerSetup({
         disabled={isStarting}
         className="mt-6 flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isStarting ? "Preparando partida..." : "Iniciar partida"}
+        {isStarting ? t("boardGame.setup.preparing") : t("boardGame.setup.start")}
       </button>
     </section>
   );
