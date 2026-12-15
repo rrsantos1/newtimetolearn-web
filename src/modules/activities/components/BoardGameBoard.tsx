@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { BoardGameMovementStep, BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
 import { useTranslation } from "@/hooks/useTranslation";
-import { getBoardGameGridCoordinates, getBoardGamePositionWithGap } from "@/modules/activities/utils/boardGameGrid";
+import {
+  BOARD_GAME_BOARD_GAME_COLUMN_COUNT,
+  getBoardGameGridCoordinates,
+  getBoardGamePositionWithGap,
+} from "@/modules/activities/utils/boardGameGrid";
 
 export interface BoardGamePlayerToken {
   id: string;
@@ -21,7 +25,6 @@ interface BoardGameBoardProps {
   diceValue?: number | null;
 }
 
-const COLUMN_COUNT = 5;
 const EMPTY_REVEALED_SPACE_IDS: readonly string[] = [];
 const DICE_PIPS: Record<number, readonly number[]> = {
   1: [4],
@@ -131,10 +134,10 @@ export function BoardGameBoard({
     return () => timers.forEach(clearTimeout);
   }, [movementPath, onAnimationComplete, players, serverRevealedSpaceIds]);
 
-  const rowCount = Math.max(1, Math.ceil(spaces.length / COLUMN_COUNT));
-  const cells = Array.from({ length: rowCount * COLUMN_COUNT }, (_, index) => {
+  const rowCount = Math.max(1, Math.ceil(spaces.length / BOARD_GAME_COLUMN_COUNT));
+  const cells = Array.from({ length: rowCount * BOARD_GAME_COLUMN_COUNT }, (_, index) => {
     const { row, column } = getBoardGameGridCoordinates(index);
-    const position = row * COLUMN_COUNT + (row % 2 === 0 ? column : COLUMN_COUNT - column - 1);
+    const position = row * BOARD_GAME_COLUMN_COUNT + (row % 2 === 0 ? column : BOARD_GAME_COLUMN_COUNT - column - 1);
     const space = spaces[position];
     return { key: space?.id ?? `empty-${index}`, row, column, space };
   });
@@ -217,10 +220,10 @@ export function BoardGameBoard({
         {players.map((player) => {
           const animatedPosition = displayedPositions[player.id] ?? player.position;
           const { row, column } = getBoardGameGridCoordinates(animatedPosition);
-          const left = ((column + 0.5) / COLUMN_COUNT) * 100;
+          const left = ((column + 0.5) / BOARD_GAME_COLUMN_COUNT) * 100;
           const top = ((row + 0.5) / rowCount) * 100;
           const tokenStyle: CSSProperties = {
-            left: getBoardGamePositionWithGap(left, column - (COLUMN_COUNT - 1) / 2),
+            left: getBoardGamePositionWithGap(left, column - (BOARD_GAME_COLUMN_COUNT - 1) / 2),
             top: getBoardGamePositionWithGap(top, row - (rowCount - 1) / 2),
             backgroundColor: player.color,
             transition: "left 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1)",
