@@ -295,7 +295,7 @@ export default function BoardGamePlayPage() {
 
   return (
     <PublicActivityLayout
-      title={activity?.version.name ?? "Jogo de tabuleiro"}
+      title={activity?.version.name ?? t("boardGame.play.defaultTitle")}
       description={activity?.version.description ?? t("boardGame.play.defaultDescription")}
     >
       {loading ? (
