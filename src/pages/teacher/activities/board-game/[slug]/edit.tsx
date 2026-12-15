@@ -145,7 +145,7 @@ export default function EditBoardGamePage() {
           <h2 className="font-semibold text-red-800">{t("boardGame.form.loadErrorTitle")}</h2>
           <p className="mt-2 text-sm text-red-700">{loadError}</p>
           <Link href="/teacher/activities" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">
-            <ClipboardList aria-hidden="true" size={16} /> Voltar às atividades
+            <ClipboardList aria-hidden="true" size={16} /> {t("boardGame.form.backActivities")}
           </Link>
         </section>
       ) : activity && initialValues ? (
