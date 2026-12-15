@@ -1,3 +1,4 @@
+import Head from "next/head";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { useRouter } from "next/router";
@@ -7,7 +8,12 @@ export default function PrivacyPage() {
   const isEnglish = locale === "en";
 
   return (
-    <main className="min-h-screen bg-background">
+    <>
+      <Head>
+        <title>{isEnglish ? "Privacy Policy | TimeToLearn" : "Política de Privacidade | TimeToLearn"}</title>
+        <meta name="description" content={isEnglish ? "Learn how TimeToLearn handles account information, essential cookies and advertising preferences." : "Saiba como o TimeToLearn trata dados de cadastro, cookies essenciais e preferências de publicidade."} />
+      </Head>
+      <main className="min-h-screen bg-background">
       <PublicHeader />
       <article className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8 lg:px-10">
         <h1 className="text-3xl font-extrabold text-dark">
@@ -37,6 +43,7 @@ export default function PrivacyPage() {
         )}
       </article>
       <PublicFooter />
-    </main>
+      </main>
+    </>
   );
 }
