@@ -16,7 +16,7 @@ function ScrollToFirstError() {
     if (submitCount <= handledSubmitCount || isValidating || Object.keys(errors).length === 0) return;
 
     const timeoutId = window.setTimeout(() => {
-      const invalidField = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+      const invalidField = document.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"][tabindex="-1"]');
       invalidField?.scrollIntoView({ behavior: "smooth", block: "center" });
       invalidField?.focus({ preventScroll: true });
       setHandledSubmitCount(submitCount);
@@ -212,7 +212,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                           <div key={option.id} className="flex items-center gap-2">
                             <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id}
                               onChange={() => void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, option.id)}
-                              aria-invalid={hasError(`content.questions.${questionIndex}.correctOptionId`)}
+                              aria-describedby={hasError(`content.questions.${questionIndex}.correctOptionId`) ? `question-${questionIndex}-correct-option-error` : undefined}
                               aria-label={t("boardGame.form.markCorrect", { number: optionIndex + 1 })} className="size-4 accent-primary" />
                             <div className="min-w-0 flex-1">
                               <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
@@ -236,7 +236,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                             <Plus size={15} aria-hidden="true" /> {t("boardGame.form.addOption")}
                           </button>
                         )}
-                        {errorText(`content.questions.${questionIndex}.correctOptionId`) && <p role="alert" className="text-xs text-red-600">{errorText(`content.questions.${questionIndex}.correctOptionId`)}</p>}
+                        {errorText(`content.questions.${questionIndex}.correctOptionId`) && <p id={`question-${questionIndex}-correct-option-error`} role="alert" className="text-xs text-red-600">{errorText(`content.questions.${questionIndex}.correctOptionId`)}</p>}
                       </div>
                       <div className="mt-4">
                         <label className={labelClass} htmlFor={`explanation-${questionIndex}`}>{t("boardGame.form.explanation")}</label>
@@ -314,7 +314,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             </section>
 
             {submitError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{submitError}</p>}
-            {typeof status === "string" && <p role="alert" tabIndex={-1} aria-invalid="true" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{status}</p>}
+            {typeof status === "string" && <p role="alert" tabIndex={-1} className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{status}</p>}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="submit" disabled={isSubmitting}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
