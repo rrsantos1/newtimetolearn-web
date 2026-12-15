@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BoardGameCharacterId } from "@/modules/activities/services/boardGameSessionService";
+import type { TranslationKey } from "@/lib/i18n/translations";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export interface BoardGamePlayerSelection {
@@ -16,14 +17,14 @@ interface BoardGamePlayerSetupProps {
 }
 
 const CHARACTERS = [
-  { id: "top-hat", name: t("boardGame.character.topHat"), icon: "🎩", color: "#263238" },
-  { id: "car", name: t("boardGame.character.car"), icon: "🚗", color: "#D32F2F" },
-  { id: "ship", name: t("boardGame.character.ship"), icon: "🚢", color: "#1565C0" },
-  { id: "dog", name: t("boardGame.character.dog"), icon: "🐕", color: "#8D6E63" },
-  { id: "cat", name: t("boardGame.character.cat"), icon: "🐈", color: "#7E57C2" },
-  { id: "rocket", name: t("boardGame.character.rocket"), icon: "🚀", color: "#00897B" },
-  { id: "crown", name: t("boardGame.character.crown"), icon: "👑", color: "#F9A825" },
-  { id: "dinosaur", name: t("boardGame.character.dinosaur"), icon: "🦖", color: "#558B2F" },
+  { id: "top-hat", name: "Cartola", icon: "🎩", color: "#263238" },
+  { id: "car", name: "Carro", icon: "🚗", color: "#D32F2F" },
+  { id: "ship", name: "Navio", icon: "🚢", color: "#1565C0" },
+  { id: "dog", name: "Cachorro", icon: "🐕", color: "#8D6E63" },
+  { id: "cat", name: "Gato", icon: "🐈", color: "#7E57C2" },
+  { id: "rocket", name: "Foguete", icon: "🚀", color: "#00897B" },
+  { id: "crown", name: "Coroa", icon: "👑", color: "#F9A825" },
+  { id: "dinosaur", name: "Dinossauro", icon: "🦖", color: "#558B2F" },
  ] as const satisfies ReadonlyArray<{ id: BoardGameCharacterId; name: string; icon: string; color: string }>;
 
 interface DraftPlayer {
@@ -32,18 +33,29 @@ interface DraftPlayer {
   characterId: BoardGameCharacterId;
 }
 
-const INITIAL_PLAYERS: DraftPlayer[] = [
-  { id: "player-1", name: "Jogador 1", characterId: CHARACTERS[0].id },
-  { id: "player-2", name: "Jogador 2", characterId: CHARACTERS[1].id },
-];
-
 export function BoardGamePlayerSetup({
   onStart,
   isStarting = false,
 }: Readonly<BoardGamePlayerSetupProps>) {
   const { t } = useTranslation();
-  const characters = CHARACTERS.map((character) => ({ ...character, name: t(`boardGame.character.${character.id === "top-hat" ? "topHat" : character.id}` as never) }));
-  const [players, setPlayers] = useState<DraftPlayer[]>(INITIAL_PLAYERS);
+  const characterTranslationKeys: Record<BoardGameCharacterId, TranslationKey> = {
+    "top-hat": "boardGame.character.topHat",
+    car: "boardGame.character.car",
+    ship: "boardGame.character.ship",
+    dog: "boardGame.character.dog",
+    cat: "boardGame.character.cat",
+    rocket: "boardGame.character.rocket",
+    crown: "boardGame.character.crown",
+    dinosaur: "boardGame.character.dinosaur",
+  };
+  const characters = CHARACTERS.map((character) => ({
+    ...character,
+    name: t(characterTranslationKeys[character.id]),
+  }));
+  const [players, setPlayers] = useState<DraftPlayer[]>(() => [
+    { id: "player-1", name: t("boardGame.setup.player", { number: 1 }), characterId: CHARACTERS[0].id },
+    { id: "player-2", name: t("boardGame.setup.player", { number: 2 }), characterId: CHARACTERS[1].id },
+  ]);
   const [error, setError] = useState("");
 
   function updatePlayer(playerId: string, patch: Partial<DraftPlayer>): void {
@@ -63,7 +75,7 @@ export function BoardGamePlayerSetup({
       ...current,
       {
         id: `player-${current.length + 1}-${Date.now()}`,
-        name: `Jogador ${current.length + 1}`,
+        name: t("boardGame.setup.player", { number: current.length + 1 }),
         characterId: available.id,
       },
     ]);
@@ -112,7 +124,7 @@ export function BoardGamePlayerSetup({
 
       <div className="space-y-4">
         {players.map((player, index) => {
-          const selectedCharacter = CHARACTERS.find((item) => item.id === player.characterId);
+          const selectedCharacter = characters.find((item) => item.id === player.characterId);
           return (
             <fieldset key={player.id} className="rounded-2xl border border-border p-4">
               <legend className="px-2 text-sm font-semibold text-dark">{t("boardGame.setup.player", { number: index + 1 })}</legend>
@@ -138,12 +150,12 @@ export function BoardGamePlayerSetup({
                     id={`player-character-${player.id}`}
                     value={player.characterId}
                     onChange={(event) => {
-                      const selectedCharacter = CHARACTERS.find((character) => character.id === event.target.value);
+                      const selectedCharacter = characters.find((character) => character.id === event.target.value);
                       if (selectedCharacter) updatePlayer(player.id, { characterId: selectedCharacter.id });
                     }}
                     className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-dark outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   >
-                    {CHARACTERS.map((character) => {
+                    {characters.map((character) => {
                       const usedByAnother = players.some((other) =>
                         other.id !== player.id && other.characterId === character.id,
                       );
