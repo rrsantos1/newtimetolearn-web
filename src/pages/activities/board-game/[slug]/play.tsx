@@ -119,7 +119,7 @@ export default function BoardGamePlayPage() {
     return () => {
       active = false;
     };
-  }, [router.isReady, slug]);
+  }, [router.isReady, slug, t]);
 
   const markAnimationComplete = useCallback(() => setAnimationComplete(true), []);
 
@@ -144,7 +144,7 @@ export default function BoardGamePlayPage() {
     } finally {
       setBusy(false);
     }
-  }, [activity, busy]);
+  }, [activity, busy, t]);
 
   const rollDice = useCallback(async () => {
     if (!activity || !sessionToken || busy || session?.phase !== "AWAITING_ROLL") return;
@@ -165,7 +165,7 @@ export default function BoardGamePlayPage() {
     } finally {
       setBusy(false);
     }
-  }, [activity, busy, session, sessionToken]);
+  }, [activity, busy, session, sessionToken, t]);
 
   const submitAnswer = useCallback(async () => {
     if (!activity || !sessionToken || !selectedOptionId || busy || session?.phase !== "AWAITING_ANSWER") return;
@@ -190,7 +190,7 @@ export default function BoardGamePlayPage() {
     } finally {
       setBusy(false);
     }
-  }, [activity, busy, selectedOptionId, session, sessionToken]);
+  }, [activity, busy, selectedOptionId, session, sessionToken, t]);
 
   const header = (
     <div className="flex w-full min-w-0 items-center justify-between gap-3">
@@ -252,7 +252,7 @@ export default function BoardGamePlayPage() {
               className="mx-auto flex min-h-10 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               {busy ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={17} aria-hidden="true" />}
-              Confirmar resposta
+              {t("boardGame.play.confirmAnswer")}
             </button>
           </div>
         )}
@@ -264,7 +264,7 @@ export default function BoardGamePlayPage() {
             className="mx-auto flex min-h-11 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             {busy ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Dice6 size={18} aria-hidden="true" />}
-            Lançar dado
+            {t("boardGame.play.rollDie")}
           </button>
         )}
         {session.phase === "COMPLETED" && canInteract && winner && (
