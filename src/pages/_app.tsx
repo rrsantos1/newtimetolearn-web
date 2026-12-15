@@ -46,10 +46,12 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={SITE_TITLE} />
         <meta property="og:description" content={SITE_DESCRIPTION} />
+        <meta property="og:image" content="https://timetolearn.com.br/images/home-hero.webp" />
         <meta property="og:locale" content={locale === "pt-BR" ? "pt_BR" : "en_US"} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={SITE_TITLE} />
         <meta name="twitter:description" content={SITE_DESCRIPTION} />
+        <meta name="twitter:image" content="https://timetolearn.com.br/images/home-hero.webp" />
       </Head>
       {adsConsent === "accepted" && process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID && (
         <Script
