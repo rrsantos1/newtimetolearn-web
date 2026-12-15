@@ -8,6 +8,7 @@ import { AuthenticatedNavigation } from "@/components/layout/AuthenticatedNaviga
 import { LogoutButton } from "@/modules/auth/components/LogoutButton";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { TeacherAdSlot } from "@/components/ads/TeacherAdSlot";
 
 interface AuthenticatedLayoutProps {
   children: ReactNode;
@@ -47,6 +48,7 @@ export function AuthenticatedLayout({ children, title }: AuthenticatedLayoutProp
   }
 
   const isAdmin = user.roles.includes("ADMIN");
+  const shouldShowStudentAds = user.roles.includes("STUDENT") && !user.roles.includes("TEACHER") && !isAdmin;
 
   return (
     <div className="min-h-screen bg-background">
@@ -80,7 +82,9 @@ export function AuthenticatedLayout({ children, title }: AuthenticatedLayoutProp
 
       <main className="mx-auto w-full px-5 py-8 sm:px-8 sm:py-10">
         <h1 className="text-2xl font-bold tracking-tight text-dark sm:text-3xl">{title}</h1>
+        {shouldShowStudentAds && <TeacherAdSlot placement="student-top" />}
         <div className="mt-7">{children}</div>
+        {shouldShowStudentAds && <TeacherAdSlot placement="student-bottom" />}
       </main>
     </div>
   );
