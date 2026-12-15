@@ -19,6 +19,11 @@ export function subscribeAdsConsent(onChange: () => void): () => void {
   };
 }
 
+export function clearAdsConsent(): void {
+  window.localStorage.removeItem(STORAGE_KEY);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 export function saveAdsConsent(consent: Exclude<AdsConsent, null>): void {
   window.localStorage.setItem(STORAGE_KEY, consent);
   window.dispatchEvent(new Event(CHANGE_EVENT));
