@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -20,7 +21,12 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-background">
+    <>
+      <Head>
+        <title>{t("about.heroTitle")} | TimeToLearn</title>
+        <meta name="description" content={t("about.heroDescription")} />
+      </Head>
+      <main className="min-h-screen bg-background">
       <PublicHeader />
 
       <section className="relative overflow-hidden bg-[#142b4a]">
@@ -146,6 +152,7 @@ export default function AboutPage() {
       </section>
 
       <PublicFooter />
-    </main>
+      </main>
+    </>
   );
 }
