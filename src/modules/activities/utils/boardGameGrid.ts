@@ -1,4 +1,4 @@
-export const BOARD_GAME_COLUMN_COUNT = 5;
+export const BOARD_GAME_COLUMN_COUNT = 6;
 
 export function getBoardGameGridCoordinates(position: number): { row: number; column: number } {
   const row = Math.floor(position / BOARD_GAME_COLUMN_COUNT);
