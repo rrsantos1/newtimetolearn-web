@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { BoardGameMovementStep, BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
-  BOARD_GAME_BOARD_GAME_COLUMN_COUNT,
+  BOARD_GAME_COLUMN_COUNT,
   getBoardGameGridCoordinates,
   getBoardGamePositionWithGap,
 } from "@/modules/activities/utils/boardGameGrid";
