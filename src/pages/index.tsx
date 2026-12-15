@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -85,7 +86,16 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-background">
+    <>
+      <Head>
+        <title>{locale === "pt-BR" ? "Atividades Educativas e Plataforma de Aprendizagem | TimeToLearn" : "Interactive Educational Activities and Learning Platform | TimeToLearn"}</title>
+        <meta name="description" content={t("home.description")} />
+        <meta property="og:image" content="https://timetolearn.com.br/images/home-hero.webp" />
+        <meta name="twitter:image" content="https://timetolearn.com.br/images/home-hero.webp" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "TimeToLearn", url: "https://timetolearn.com.br", logo: "https://timetolearn.com.br/images/logo.jpg", description: t("home.description") }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "TimeToLearn", url: "https://timetolearn.com.br", inLanguage: ["pt-BR", "en"] }) }} />
+      </Head>
+      <main className="min-h-screen overflow-hidden bg-background">
       <PublicHeader />
 
       <section className="relative isolate overflow-hidden bg-white">
@@ -301,6 +311,7 @@ export default function Home() {
       </section>
 
       <PublicFooter />
-    </main>
+      </main>
+    </>
   );
 }
