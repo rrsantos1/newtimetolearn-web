@@ -7,6 +7,7 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { BoardGameForm } from "@/modules/activities/components/BoardGameForm";
 import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+import type { TranslationKey } from "@/lib/i18n/translations";
 import { getBoardGameService, type EditableBoardGameActivity } from "@/modules/activities/services/getBoardGameService";
 import { updateBoardGameService } from "@/modules/activities/services/updateBoardGameService";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
@@ -68,7 +69,7 @@ export default function EditBoardGamePage() {
           },
         });
       } catch (error: unknown) {
-        if (!cancelled) setLoadError(getErrorMessage(error));
+        if (!cancelled) setLoadError(t(getErrorMessage(error) as TranslationKey));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -76,7 +77,7 @@ export default function EditBoardGamePage() {
 
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug]);
+  }, [router.isReady, router.query.slug, t]);
 
   async function handleSubmit(values: CreateBoardGameFormValues): Promise<void> {
     if (!activity) return;
@@ -100,7 +101,7 @@ export default function EditBoardGamePage() {
       setInitialValues(values);
       setSuccessMessage(t("boardGame.form.updatedDraft"));
     } catch (error: unknown) {
-      setSubmitError(getErrorMessage(error));
+      setSubmitError(t(getErrorMessage(error) as TranslationKey));
       throw error;
     }
   }
@@ -119,7 +120,7 @@ export default function EditBoardGamePage() {
       setResubmitMessage(t("boardGame.form.resubmitSuccess"));
     } catch (error: unknown) {
       setResubmitError(true);
-      setResubmitMessage(getErrorMessage(error));
+      setResubmitMessage(t(getErrorMessage(error) as TranslationKey));
     } finally {
       setResubmitting(false);
     }
@@ -131,7 +132,7 @@ export default function EditBoardGamePage() {
     <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title={t("activity.page.edit.boardGame")} description={t("activity.page.editDescription.boardGame")}>
       <div className="mb-6">
         <Link href="/teacher/activities" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-muted hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-          <ArrowLeft aria-hidden="true" size={16} /> Voltar às minhas atividades
+          <ArrowLeft aria-hidden="true" size={16} /> {t("boardGame.form.backToActivities")}
         </Link>
       </div>
       {loading ? (
