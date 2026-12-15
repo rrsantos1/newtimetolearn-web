@@ -228,7 +228,9 @@ export function BoardGameBoard({
         className="pointer-events-none absolute inset-1.5 sm:inset-2"
         style={{
           "--board-gap-x": "clamp(12px, 1vw, 16px)",
+          "--board-gap-x-half": "clamp(6px, 0.5vw, 8px)",
           "--board-gap-y": "clamp(12px, 1vw, 16px)",
+          "--board-gap-y-half": "clamp(6px, 0.5vw, 8px)",
         } as CSSProperties}
       >
         {players.map((player) => {
