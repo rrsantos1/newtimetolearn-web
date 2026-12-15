@@ -188,7 +188,7 @@ export function BoardGameBoard({
             <div
               key={space.id}
               style={cellStyle}
-              aria-label={`Casa ${space.position + 1}${isRevealed ? `, ${revealedLabel}` : ", conteúdo oculto"}`}
+              aria-label={t("boardGame.board.spaceAria", { position: space.position + 1, content: isRevealed ? revealedLabel : t("boardGame.board.hidden") })}
               className={`relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border p-1 text-center shadow-sm transition-colors duration-500 sm:rounded-2xl sm:p-2 ${
                 content?.type === "start"
                   ? "border-emerald-300 bg-emerald-100"
