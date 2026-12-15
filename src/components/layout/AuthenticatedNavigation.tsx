@@ -60,7 +60,7 @@ export function AuthenticatedNavigation() {
         {renderTeacherLink()}
         {user?.roles.includes("STUDENT") && <Link href="/student/teachers" aria-current={isActive("/student/teachers") ? "page" : undefined} className={getLinkClass("/student/teachers")} style={isActive("/student/teachers") ? { color: "var(--primary-foreground)" } : undefined}><GraduationCap size={17} aria-hidden="true" />{t("navigation.myTeachers")}</Link>}
       </div>
-      <div className="absolute inset-x-0 top-0 flex justify-center md:inset-x-auto md:right-0 md:block">
+      <div className="absolute right-14 top-0 md:right-0">
         <NotificationBell />
       </div>
       <div className="flex items-center justify-end gap-2 md:hidden">
