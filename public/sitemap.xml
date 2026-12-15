@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://timetolearn.com.br/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/about"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/about"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/marketplace"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/privacy"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/privacy"/>
+  </url>
+</urlset>
