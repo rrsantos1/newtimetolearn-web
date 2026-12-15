@@ -105,7 +105,7 @@ export function NotificationBell() {
         <section
           id="notification-panel"
           aria-label={t("notifications.panel")}
-          className="absolute left-1/2 top-13 z-70 w-[min(calc(100vw-2rem),380px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-white shadow-xl md:left-auto md:right-0 md:w-[min(92vw,380px)] md:translate-x-0"
+          className="fixed left-1/2 top-36 z-70 w-[min(calc(100vw-2rem),380px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-white shadow-xl md:absolute md:left-auto md:right-0 md:top-13 md:w-[min(92vw,380px)] md:translate-x-0"
         >
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div>
