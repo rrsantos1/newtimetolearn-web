@@ -1,7 +1,7 @@
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface TeacherAdSlotProps {
-  placement: "teacher-top" | "teacher-bottom";
+  placement: "teacher-top" | "teacher-bottom" | "student-top" | "student-bottom";
 }
 
 export function TeacherAdSlot({ placement }: TeacherAdSlotProps) {
