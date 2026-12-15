@@ -30,6 +30,11 @@ describe("board game grid coordinates", () => {
     expect(coordinates[20]).toEqual({ row: 4, column: 0 });
   });
 
+  it("maps the final positions of boards with 17 and 28 spaces", () => {
+    expect(getBoardGameGridCoordinates(16)).toEqual({ row: 3, column: 3 });
+    expect(getBoardGameGridCoordinates(27)).toEqual({ row: 5, column: 2 });
+  });
+
   it("maps positions after multiple complete rows without resetting the path", () => {
     expect(getBoardGameGridCoordinates(24)).toEqual({ row: 4, column: 4 });
     expect(getBoardGameGridCoordinates(25)).toEqual({ row: 5, column: 4 });
@@ -44,6 +49,18 @@ describe("board game grid coordinates", () => {
     );
     expect(getBoardGamePositionWithGap(30, -1)).toBe(
       "calc(30% - var(--board-gap))",
+    );
+  });
+
+  it("supports half-gap offsets on boards with an even number of rows", () => {
+    expect(getBoardGamePositionWithGap(12.5, -1.5, "--board-gap-y")).toBe(
+      "calc(12.5% - var(--board-gap-y) - var(--board-gap-y-half))",
+    );
+    expect(getBoardGamePositionWithGap(87.5, 2.5, "--board-gap-y")).toBe(
+      "calc(87.5% + var(--board-gap-y) + var(--board-gap-y) + var(--board-gap-y-half))",
+    );
+    expect(getBoardGamePositionWithGap(25, 0.5, "--board-gap-y")).toBe(
+      "calc(25% + var(--board-gap-y-half))",
     );
   });
 
