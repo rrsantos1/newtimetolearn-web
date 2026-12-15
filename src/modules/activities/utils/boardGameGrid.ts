@@ -10,12 +10,16 @@ export function getBoardGameGridCoordinates(position: number): { row: number; co
   return { row, column };
 }
 
-export function getBoardGamePositionWithGap(percentage: number, gapOffset: number): string {
+export function getBoardGamePositionWithGap(
+  percentage: number,
+  gapOffset: number,
+  gapVariable = "--board-gap",
+): string {
   if (gapOffset === 0) return `${percentage}%`;
 
   const gapTerms = Array.from(
     { length: Math.abs(gapOffset) },
-    () => "var(--board-gap)",
+    () => `var(${gapVariable})`,
   ).join(gapOffset > 0 ? " + " : " - ");
 
   return `calc(${percentage}% ${gapOffset > 0 ? "+" : "-"} ${gapTerms})`;
