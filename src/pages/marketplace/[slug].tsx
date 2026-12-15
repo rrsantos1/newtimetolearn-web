@@ -137,9 +137,17 @@ export default function MarketplaceProductPage() {
       <Head>
         <title>
           {product
-            ? product.title + " | Marketplace"
+            ? product.title + " | Marketplace | TimeToLearn"
             : t("marketplace.productFallbackTitle")}
         </title>
+        {product && (
+          <>
+            <meta name="description" content={product.description.slice(0, 155)} />
+            <meta property="og:title" content={`${product.title} | Marketplace | TimeToLearn`} />
+            <meta property="og:description" content={product.description.slice(0, 155)} />
+            <meta property="og:type" content="product" />
+          </>
+        )}
       </Head>
       <PublicHeader />
       <section className="mx-auto w-full px-5 py-10 sm:px-8 lg:px-10">
