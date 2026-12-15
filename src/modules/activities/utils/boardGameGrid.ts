@@ -17,10 +17,13 @@ export function getBoardGamePositionWithGap(
 ): string {
   if (gapOffset === 0) return `${percentage}%`;
 
-  const gapTerms = Array.from(
-    { length: Math.abs(gapOffset) },
-    () => `var(${gapVariable})`,
-  ).join(gapOffset > 0 ? " + " : " - ");
+  const absoluteOffset = Math.abs(gapOffset);
+  const fullGapCount = Math.floor(absoluteOffset);
+  const hasHalfGap = absoluteOffset - fullGapCount >= 0.5;
+  const gapTerms = [
+    ...Array.from({ length: fullGapCount }, () => `var(${gapVariable})`),
+    ...(hasHalfGap ? [`var(${gapVariable}-half)`] : []),
+  ];
 
-  return `calc(${percentage}% ${gapOffset > 0 ? "+" : "-"} ${gapTerms})`;
+  return `calc(${percentage}% ${gapOffset > 0 ? "+" : "-"} ${gapTerms.join(gapOffset > 0 ? " + " : " - ")})`;
 }
