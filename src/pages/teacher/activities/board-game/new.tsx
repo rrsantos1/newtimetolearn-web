@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { BoardGameForm } from "@/modules/activities/components/BoardGameForm";
 import { createBoardGameService } from "@/modules/activities/services/createBoardGameService";
 import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+import type { TranslationKey } from "@/lib/i18n/translations";
 
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
@@ -27,7 +28,7 @@ export default function NewBoardGamePage() {
       await createBoardGameService.execute(values);
       setSuccess(true);
     } catch (error: unknown) {
-      setSubmitError(t(getErrorMessage(error) as import("@/lib/i18n/translations").TranslationKey));
+      setSubmitError(t(getErrorMessage(error) as TranslationKey));
       throw error;
     }
   }
