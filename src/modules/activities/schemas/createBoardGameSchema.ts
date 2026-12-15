@@ -12,7 +12,7 @@ const questionSchema = Yup.object({
   statement: Yup.string().trim().required(t("boardGame.validation.questionRequired")).max(2000, t("boardGame.validation.questionMax")),
   options: Yup.array().of(optionSchema).required().min(2, t("boardGame.validation.optionMin")).max(4, t("boardGame.validation.optionMax")),
   correctOptionId: Yup.string().required(t("boardGame.validation.correctRequired")),
-  explanation: Yup.string().trim().max(2000, t("boardGame.validation.descriptionMax")).default(""),
+  explanation: Yup.string().trim().max(2000, t("boardGame.validation.explanationMax")).default(""),
 })
   .test("correct-option-exists", t("boardGame.validation.correctInvalid"), function (question) {
     if (question?.correctOptionId && question.options?.some((option) => option.id === question.correctOptionId)) return true;
@@ -30,13 +30,13 @@ const questionSchema = Yup.object({
 
 const schema = Yup.object({
   name: Yup.string().trim().required(t("boardGame.validation.nameRequired")).max(120, t("boardGame.validation.nameMax")),
-  description: Yup.string().trim().max(2000).default(""),
+  description: Yup.string().trim().max(2000, t("boardGame.validation.descriptionMax")).default(""),
   coverMediaAssetId: Yup.string().uuid(t("boardGame.validation.coverInvalid")).nullable().default(null),
   coverImageUrl: Yup.string().nullable().default(null),
   coverAltText: Yup.string().nullable().default(null),
   difficulty: Yup.string().oneOf(["EASY", "MEDIUM", "HARD"], t("boardGame.validation.difficultyInvalid")).required(),
   content: Yup.object({
-    questions: Yup.array().of(questionSchema).required().min(1, t("boardGame.validation.minimumQuestions")).max(100)
+    questions: Yup.array().of(questionSchema).required().min(1, t("boardGame.validation.minimumQuestions")).max(100, t("boardGame.validation.questionsMax"))
       .test("unique-question-ids", t("boardGame.validation.questionIdsUnique"), function (questions) {
         const ids = (questions ?? []).map((question) => question.id);
         const duplicateIndex = ids.findIndex((id, index) => ids.indexOf(id) !== index);
