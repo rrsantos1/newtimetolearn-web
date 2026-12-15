@@ -39,7 +39,7 @@ export default function NewBoardGamePage() {
           <CheckCircle2 aria-hidden="true" className="mx-auto mb-4 size-14 text-green-600" />
           <h2 className="text-2xl font-semibold text-dark">Jogo salvo!</h2>
           <p className="mt-3 text-sm leading-6 text-muted">O jogo foi salvo como rascunho e poderá ser enviado para revisão.</p>
-          <Link href="/teacher/activities" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+          <Link href="/teacher/activities" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
             <ClipboardList aria-hidden="true" size={18} /> {t("activity.page.viewActivities")}
           </Link>
         </section>
