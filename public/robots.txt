@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /teacher
+Disallow: /student
+Disallow: /profile
+Disallow: /marketplace/purchases
+Disallow: /api/
+
+Sitemap: https://timetolearn.com.br/sitemap.xml
