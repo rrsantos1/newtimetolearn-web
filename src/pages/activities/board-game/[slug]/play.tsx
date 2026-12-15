@@ -15,6 +15,7 @@ import {
   type BoardGameSessionStart,
 } from "@/modules/activities/services/boardGameSessionService";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface BoardGameActivityResponse {
   slug: string;
@@ -46,19 +47,19 @@ function getBackHref(roles: string[] | undefined): string {
   return "/";
 }
 
-function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: string[]): string {
+function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: string[], t: (key: import("@/lib/i18n/translations").TranslationKey, values?: Readonly<Record<string, string | number>>) => string): string {
   const newlyRevealedIds = state.revealedSpaceIds.filter((id) => !previousRevealedIds.includes(id));
   const newlyRevealedSpace = state.spaces.find((space) => space.id === newlyRevealedIds[0]);
   const revealedContent = newlyRevealedSpace?.content;
   switch (revealedContent?.type) {
     case "advance":
-      return `Casa especial: avance de ${revealedContent.steps} casa(s).`;
+      return t("boardGame.play.specialAdvance", { steps: revealedContent.steps });
     case "restart":
-      return "Casa especial: volte ao início!";
+      return t("boardGame.play.specialRestart");
     case "skip":
-      return "Casa especial: você perderá sua próxima vez.";
+      return t("boardGame.play.specialSkip");
     default:
-      if (state.skippedPlayerIds.length > 0) return "Um jogador perdeu a vez.";
+      if (state.skippedPlayerIds.length > 0) return t("boardGame.play.playerSkipped");
       return "";
   }
 }
@@ -66,6 +67,7 @@ function getSpecialFeedback(state: BoardGameSessionState, previousRevealedIds: s
 export default function BoardGamePlayPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useTranslation();
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
   const [activity, setActivity] = useState<BoardGameActivityResponse | null>(null);
   const [session, setSession] = useState<BoardGameSessionState | null>(null);
@@ -106,10 +108,10 @@ export default function BoardGamePlayPage() {
           `/activities/${encodeURIComponent(slug)}/board-game/info`,
         )).data.data;
         if (!active) return;
-        if (loaded.type !== "board_game") throw new Error("Esta atividade não é um jogo de tabuleiro.");
+        if (loaded.type !== "board_game") throw new Error(t("boardGame.play.invalidActivity"));
         setActivity(loaded);
       } catch (loadError: unknown) {
-        if (active) setError(getErrorMessage(loadError, "Não foi possível carregar o jogo de tabuleiro."));
+        if (active) setError(getErrorMessage(loadError, t("boardGame.play.loadError")));
       } finally {
         if (active) setLoading(false);
       }
@@ -138,7 +140,7 @@ export default function BoardGamePlayPage() {
       setAnimationComplete(false);
       setSession(started.state);
     } catch (startError: unknown) {
-      setError(getErrorMessage(startError, "Não foi possível iniciar a partida."));
+      setError(getErrorMessage(startError, t("boardGame.play.startError")));
     } finally {
       setBusy(false);
     }
@@ -155,11 +157,11 @@ export default function BoardGamePlayPage() {
       setAnimationComplete(false);
       setSession(nextState);
       setDiceAnimating(true);
-      setFeedback(getSpecialFeedback(nextState, previousRevealedIds));
+      setFeedback(getSpecialFeedback(nextState, previousRevealedIds, t));
       await new Promise<void>((resolve) => window.setTimeout(resolve, 2400));
       setDiceAnimating(false);
     } catch (rollError: unknown) {
-      setError(getErrorMessage(rollError, "Não foi possível lançar o dado."));
+      setError(getErrorMessage(rollError, t("boardGame.play.rollError")));
     } finally {
       setBusy(false);
     }
@@ -179,12 +181,12 @@ export default function BoardGamePlayPage() {
       setSession(result);
       setFeedback(
         result.answerFeedback.isCorrect
-          ? `Resposta correta! ${result.answerFeedback.explanation}`
-          : "Resposta incorreta. Você voltou à casa de origem.",
+          ? t("boardGame.play.correctAnswer", { explanation: result.answerFeedback.explanation })
+          : t("boardGame.play.incorrectAnswer"),
       );
       setSelectedOptionId("");
     } catch (answerError: unknown) {
-      setError(getErrorMessage(answerError, "Não foi possível registrar a resposta."));
+      setError(getErrorMessage(answerError, t("boardGame.play.answerError")));
     } finally {
       setBusy(false);
     }
@@ -196,22 +198,22 @@ export default function BoardGamePlayPage() {
         <button
           type="button"
           onClick={() => void router.push(backHref)}
-          aria-label="Sair da partida"
+          aria-label={t("boardGame.play.exitGame")}
           className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
         <div className="min-w-0">
-          <h1 className="truncate text-sm font-bold text-dark sm:text-base">{activity?.version.name ?? "Jogo de tabuleiro"}</h1>
+          <h1 className="truncate text-sm font-bold text-dark sm:text-base">{activity?.version.name ?? t("boardGame.play.defaultTitle")}</h1>
           <p className="truncate text-xs text-muted">
-            {currentPlayer ? `Vez de ${currentPlayer.name}` : "Partida em andamento"}
+            {currentPlayer ? t("boardGame.play.playerTurn", { name: currentPlayer.name })  : t("boardGame.play.inProgress")}
           </p>
         </div>
       </div>
       {session?.diceValue !== null && session?.diceValue !== undefined && (
         <div className="flex shrink-0 items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm font-bold text-primary">
           <Dice6 size={18} aria-hidden="true" />
-          Dado: {session.diceValue}
+          {t("boardGame.play.die", { value: session.diceValue })}
         </div>
       )}
     </div>
@@ -224,7 +226,7 @@ export default function BoardGamePlayPage() {
         {feedback && canInteract && <p role="status" className="text-center text-xs font-medium text-muted sm:text-sm">{feedback}</p>}
         {error && <p role="alert" className="text-center text-xs font-semibold text-red-600">{error}</p>}
         {session.phase === "AWAITING_ANSWER" && !canInteract && (
-          <p role="status" className="text-center text-sm font-semibold text-muted">Movendo a peça até a casa...</p>
+          <p role="status" className="text-center text-sm font-semibold text-muted">{t("boardGame.play.movingPiece")}</p>
         )}
         {session.phase === "AWAITING_ANSWER" && canInteract && currentQuestion && (
           <div className="space-y-2">
@@ -268,7 +270,7 @@ export default function BoardGamePlayPage() {
         {session.phase === "COMPLETED" && canInteract && winner && (
           <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-emerald-700">
             <Trophy size={19} aria-hidden="true" />
-            {winner.name} venceu a partida!
+            {t("boardGame.play.winner", { name: winner.name })}
           </div>
         )}
       </div>
@@ -294,18 +296,18 @@ export default function BoardGamePlayPage() {
   return (
     <PublicActivityLayout
       title={activity?.version.name ?? "Jogo de tabuleiro"}
-      description={activity?.version.description ?? "Prepare os jogadores e percorra o tabuleiro respondendo às perguntas."}
+      description={activity?.version.description ?? t("boardGame.play.defaultDescription")}
     >
       {loading ? (
-        <div role="status" className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">Carregando atividade...</div>
+        <div role="status" className="rounded-xl border border-border bg-surface p-6 text-sm text-muted">{t("boardGame.play.loading")}</div>
       ) : error ? (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
       ) : activity ? (
         <div className="space-y-5">
           <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <h2 className="text-lg font-bold text-dark">Como jogar</h2>
+            <h2 className="text-lg font-bold text-dark">{t("boardGame.play.howToPlay")}</h2>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Escolha de 2 a 6 jogadores. Cada participante terá um personagem exclusivo. Na sua vez, lance o dado e avance pelo tabuleiro; o conteúdo de cada casa só será revelado quando alguém parar nela.
+              {t("boardGame.play.instructions")}
             </p>
           </div>
           <BoardGamePlayerSetup onStart={(players) => void startGame(players)} isStarting={busy} />
