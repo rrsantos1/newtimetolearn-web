@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { BoardGameMovementStep, BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export interface BoardGamePlayerToken {
   id: string;
@@ -63,6 +64,7 @@ export function BoardGameBoard({
   isDiceRolling = false,
   diceValue,
 }: Readonly<BoardGameBoardProps>) {
+  const { t } = useTranslation();
   const serverRevealedSpaceIds = revealedSpaceIds ?? EMPTY_REVEALED_SPACE_IDS;
   const [visibleRevealedSpaceIds, setVisibleRevealedSpaceIds] = useState<readonly string[]>(["start"]);
   const revealedSpaceIdSet = new Set(
@@ -152,7 +154,7 @@ export function BoardGameBoard({
   return (
     <div className="relative h-full min-h-0 w-full min-w-0">
       <section
-        aria-label="Tabuleiro do jogo"
+        aria-label={t("boardGame.board.label")}
         className="grid h-full min-h-0 w-full min-w-0 grid-cols-5 gap-[clamp(12px,1vw,16px)] overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:p-2"
         style={{ gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))` }}
       >
@@ -167,16 +169,16 @@ export function BoardGameBoard({
           const revealedLabel = content?.type === "question"
             ? content.statement
             : content?.type === "advance"
-              ? `➡️ Avance ${content.steps} casa(s)`
+              ? t("boardGame.board.advance", { steps: content.steps })
               : content?.type === "restart"
-                ? "🔙 Volte ao início"
+                ? t("boardGame.board.restart")
                 : content?.type === "skip"
-                  ? "⏭️ Perca a próxima vez"
+                  ? t("boardGame.board.skip")
                   : content?.type === "start"
-                    ? "INÍCIO"
+                    ? t("boardGame.board.start")
                     : content?.type === "finish"
-                      ? "FIM"
-                      : "Casa revelada";
+                      ? t("boardGame.board.finish")
+                      : t("boardGame.board.revealed");
           const cellStyle: CSSProperties = {
             gridRow: row + 1,
             gridColumn: column + 1,
@@ -223,7 +225,7 @@ export function BoardGameBoard({
         </div>
       )}
 
-      <div aria-label="Peças dos jogadores" className="pointer-events-none absolute inset-1.5 sm:inset-2" style={{ "--board-gap": "clamp(12px, 1vw, 16px)" } as CSSProperties}>
+      <div aria-label={t("boardGame.board.players")} className="pointer-events-none absolute inset-1.5 sm:inset-2" style={{ "--board-gap": "clamp(12px, 1vw, 16px)" } as CSSProperties}>
         {players.map((player) => {
           const animatedPosition = displayedPositions[player.id] ?? player.position;
           const { row, column } = getGridCoordinates(animatedPosition);
@@ -240,7 +242,7 @@ export function BoardGameBoard({
             <span
               key={player.id}
               title={player.name}
-              aria-label={`${player.name}, casa ${animatedPosition + 1}`}
+              aria-label={t("boardGame.board.playerPosition", { name: player.name, position: animatedPosition + 1 })}
               className="absolute z-10 flex size-[clamp(1.3rem,3.2vw,2.6rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-[clamp(0.72rem,1.8vw,1.4rem)] shadow-lg will-change-[left,top]"
               style={tokenStyle}
             >
