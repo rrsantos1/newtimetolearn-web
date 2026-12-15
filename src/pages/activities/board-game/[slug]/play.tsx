@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
@@ -8,6 +8,8 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { BoardGamePlayerSetup, type BoardGamePlayerSelection } from "@/modules/activities/components/BoardGamePlayerSetup";
 import { BoardGameBoard } from "@/modules/activities/components/BoardGameBoard";
 import { BoardGameViewport } from "@/modules/activities/components/BoardGameViewport";
+import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
+import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import {
   boardGameSessionService,
   type BoardGameAnswerResult,
@@ -79,6 +81,7 @@ export default function BoardGamePlayPage() {
   const [animationComplete, setAnimationComplete] = useState(false);
   const [diceAnimating, setDiceAnimating] = useState(false);
   const [error, setError] = useState("");
+  const celebratedWinnerIdRef = useRef<string | null>(null);
 
   const currentPlayer = session?.players[session.currentPlayerIndex] ?? null;
   const boardPlayers = useMemo(
@@ -123,6 +126,13 @@ export default function BoardGamePlayPage() {
 
   const markAnimationComplete = useCallback(() => setAnimationComplete(true), []);
 
+  useEffect(() => {
+    if (session?.phase !== "COMPLETED" || !winner || !animationComplete) return;
+    if (celebratedWinnerIdRef.current === winner.id) return;
+    celebratedWinnerIdRef.current = winner.id;
+    playActivitySound("applause");
+  }, [animationComplete, session?.phase, winner]);
+
   const startGame = useCallback(async (selectedPlayers: BoardGamePlayerSelection[]) => {
     if (!activity || busy) return;
     setBusy(true);
@@ -136,6 +146,7 @@ export default function BoardGamePlayPage() {
           characterId: player.characterId,
         })),
       );
+      celebratedWinnerIdRef.current = null;
       setSessionToken(started.sessionToken);
       setAnimationComplete(false);
       setSession(started.state);
@@ -267,17 +278,22 @@ export default function BoardGamePlayPage() {
             {t("boardGame.play.rollDie")}
           </button>
         )}
-        {session.phase === "COMPLETED" && canInteract && winner && (
-          <div className="flex items-center justify-center gap-2 text-center text-sm font-bold text-emerald-700">
-            <Trophy size={19} aria-hidden="true" />
-            {t("boardGame.play.winner", { name: winner.name })}
-          </div>
-        )}
+
       </div>
     );
 
     return (
       <BoardGameViewport header={header} footer={footer}>
+        <ConfettiCelebration active={session.phase === "COMPLETED" && canInteract && Boolean(winner)} />
+        {session.phase === "COMPLETED" && canInteract && winner && (
+          <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-4" role="status" aria-live="polite">
+            <div className="flex max-w-[min(90vw,48rem)] flex-col items-center gap-3 rounded-3xl border-4 border-amber-300 bg-white/95 px-8 py-7 text-center shadow-2xl backdrop-blur-sm sm:px-14 sm:py-10">
+              <Trophy className="size-12 text-amber-500 sm:size-16" aria-hidden="true" />
+              <p className="text-lg font-black uppercase tracking-wider text-amber-700 sm:text-2xl">{t("boardGame.play.winner", { name: "" }).replace(/[:\s]+$/, "")}</p>
+              <p className="animate-pulse break-words text-3xl font-black text-emerald-700 drop-shadow-sm sm:text-5xl">{winner.name}</p>
+            </div>
+          </div>
+        )}
         <div className="h-full min-h-0 w-full">
           <BoardGameBoard
             spaces={session.spaces}
