@@ -127,11 +127,11 @@ export default function BoardGamePlayPage() {
   const markAnimationComplete = useCallback(() => setAnimationComplete(true), []);
 
   useEffect(() => {
-    if (session?.phase !== "COMPLETED" || !winner || !animationComplete) return;
+    if (session?.phase !== "COMPLETED" || !winner || !animationComplete || diceAnimating) return;
     if (celebratedWinnerIdRef.current === winner.id) return;
     celebratedWinnerIdRef.current = winner.id;
     playActivitySound("applause");
-  }, [animationComplete, session?.phase, winner]);
+  }, [animationComplete, diceAnimating, session?.phase, winner]);
 
   const startGame = useCallback(async (selectedPlayers: BoardGamePlayerSelection[]) => {
     if (!activity || busy) return;
