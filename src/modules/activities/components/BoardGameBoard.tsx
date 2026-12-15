@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { BoardGameMovementStep, BoardGamePublicSpace } from "@/modules/activities/services/boardGameSessionService";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getBoardGameGridCoordinates, getBoardGamePositionWithGap } from "@/modules/activities/utils/boardGameGrid";
 
 export interface BoardGamePlayerToken {
   id: string;
@@ -40,19 +41,6 @@ function DiceFace({ value, transform }: Readonly<{ value: number; transform: str
       ))}
     </div>
   );
-}
-
-function getGridCoordinates(position: number): { row: number; column: number } {
-  const row = Math.floor(position / COLUMN_COUNT);
-  const offset = position % COLUMN_COUNT;
-  const column = row % 2 === 0 ? offset : COLUMN_COUNT - offset - 1;
-  return { row, column };
-}
-
-function getPositionWithGap(percentage: number, gapOffset: number): string {
-  if (gapOffset === 0) return `${percentage}%`;
-  const gapTerms = Array.from({ length: Math.abs(gapOffset) }, () => "var(--board-gap)").join(" + ");
-  return `calc(${percentage}% ${gapOffset > 0 ? "+" : "-"} ${gapTerms})`;
 }
 
 export function BoardGameBoard({
@@ -145,7 +133,7 @@ export function BoardGameBoard({
 
   const rowCount = Math.max(1, Math.ceil(spaces.length / COLUMN_COUNT));
   const cells = Array.from({ length: rowCount * COLUMN_COUNT }, (_, index) => {
-    const { row, column } = getGridCoordinates(index);
+    const { row, column } = getBoardGameGridCoordinates(index);
     const position = row * COLUMN_COUNT + (row % 2 === 0 ? column : COLUMN_COUNT - column - 1);
     const space = spaces[position];
     return { key: space?.id ?? `empty-${index}`, row, column, space };
@@ -228,12 +216,12 @@ export function BoardGameBoard({
       <div aria-label={t("boardGame.board.players")} className="pointer-events-none absolute inset-1.5 sm:inset-2" style={{ "--board-gap": "clamp(12px, 1vw, 16px)" } as CSSProperties}>
         {players.map((player) => {
           const animatedPosition = displayedPositions[player.id] ?? player.position;
-          const { row, column } = getGridCoordinates(animatedPosition);
+          const { row, column } = getBoardGameGridCoordinates(animatedPosition);
           const left = ((column + 0.5) / COLUMN_COUNT) * 100;
           const top = ((row + 0.5) / rowCount) * 100;
           const tokenStyle: CSSProperties = {
-            left: getPositionWithGap(left, column - (COLUMN_COUNT - 1) / 2),
-            top: getPositionWithGap(top, row - (rowCount - 1) / 2),
+            left: getBoardGamePositionWithGap(left, column - (COLUMN_COUNT - 1) / 2),
+            top: getBoardGamePositionWithGap(top, row - (rowCount - 1) / 2),
             backgroundColor: player.color,
             transition: "left 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1)",
           };
