@@ -90,7 +90,7 @@ const inputClass = "min-h-11 w-full rounded-xl border border-border bg-surface p
 const labelClass = "mb-1.5 block text-sm font-semibold text-dark";
 
 export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedInitialValues, submitLabel }: Readonly<BoardGameFormProps>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [aiOpen, setAiOpen] = useState(false);
   const defaultInitialValues = useMemo<CreateBoardGameFormValues>(() => ({
     name: "",
@@ -125,7 +125,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             issues.forEach((issue) => {
               const fieldPath = getFormikFieldPath(issue.field);
               if (fieldPath) {
-                helpers.setFieldError(fieldPath, issue.message);
+                helpers.setFieldError(fieldPath, locale === "pt-BR" ? issue.message : t("boardGame.form.apiFieldInvalid"));
                 void helpers.setFieldTouched(fieldPath, true, false);
               }
             });
