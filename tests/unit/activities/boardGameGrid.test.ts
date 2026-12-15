@@ -24,23 +24,23 @@ describe("board game grid coordinates", () => {
       expect(distance).toBe(1);
     }
 
-    expect(coordinates[5]).toEqual({ row: 1, column: 4 });
-    expect(coordinates[10]).toEqual({ row: 2, column: 0 });
-    expect(coordinates[15]).toEqual({ row: 3, column: 4 });
-    expect(coordinates[20]).toEqual({ row: 4, column: 0 });
+    expect(coordinates[6]).toEqual({ row: 1, column: 5 });
+    expect(coordinates[12]).toEqual({ row: 2, column: 0 });
+    expect(coordinates[18]).toEqual({ row: 3, column: 5 });
+    expect(coordinates[24]).toEqual({ row: 4, column: 0 });
   });
 
   it("maps the final positions of boards with 17 and 28 spaces", () => {
-    expect(getBoardGameGridCoordinates(16)).toEqual({ row: 3, column: 3 });
-    expect(getBoardGameGridCoordinates(27)).toEqual({ row: 5, column: 2 });
+    expect(getBoardGameGridCoordinates(16)).toEqual({ row: 2, column: 4 });
+    expect(getBoardGameGridCoordinates(27)).toEqual({ row: 4, column: 3 });
   });
 
   it("maps positions after multiple complete rows without resetting the path", () => {
-    expect(getBoardGameGridCoordinates(24)).toEqual({ row: 4, column: 4 });
-    expect(getBoardGameGridCoordinates(25)).toEqual({ row: 5, column: 4 });
-    expect(getBoardGameGridCoordinates(26)).toEqual({ row: 5, column: 3 });
-    expect(getBoardGameGridCoordinates(49)).toEqual({ row: 9, column: 0 });
-    expect(getBoardGameGridCoordinates(50)).toEqual({ row: 10, column: 0 });
+    expect(getBoardGameGridCoordinates(24)).toEqual({ row: 4, column: 0 });
+    expect(getBoardGameGridCoordinates(25)).toEqual({ row: 4, column: 1 });
+    expect(getBoardGameGridCoordinates(26)).toEqual({ row: 4, column: 2 });
+    expect(getBoardGameGridCoordinates(49)).toEqual({ row: 8, column: 1 });
+    expect(getBoardGameGridCoordinates(50)).toEqual({ row: 8, column: 2 });
   });
 
   it("applies every negative gap offset without cancelling it", () => {
