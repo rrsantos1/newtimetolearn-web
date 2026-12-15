@@ -7,13 +7,14 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { BoardGameForm } from "@/modules/activities/components/BoardGameForm";
 import { createBoardGameService } from "@/modules/activities/services/createBoardGameService";
 import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+import type { TranslationKey } from "@/lib/i18n/translations";
 
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { error?: { message?: string }; message?: string } | undefined;
-    return data?.error?.message ?? data?.message ?? "Não foi possível salvar o jogo.";
+    return data?.error?.message ?? data?.message ?? "boardGame.form.saveError";
   }
-  return "Ocorreu um erro inesperado ao salvar o jogo.";
+  return "boardGame.form.unexpectedError";
 }
 
 export default function NewBoardGamePage() {
@@ -27,19 +28,25 @@ export default function NewBoardGamePage() {
       await createBoardGameService.execute(values);
       setSuccess(true);
     } catch (error: unknown) {
-      setSubmitError(getErrorMessage(error));
+      setSubmitError(t(getErrorMessage(error) as TranslationKey));
       throw error;
     }
   }
 
   return (
-    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title="Criar jogo de tabuleiro" description="Monte um percurso com perguntas e casas especiais.">
+    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title={t("activity.page.create.boardGame")} description={t("activity.page.description.boardGame")}>
       {success ? (
         <section className="mx-auto max-w-2xl rounded-2xl border border-border bg-surface p-6 text-center shadow-sm sm:p-8">
           <CheckCircle2 aria-hidden="true" className="mx-auto mb-4 size-14 text-green-600" />
+<<<<<<< HEAD
           <h2 className="text-2xl font-semibold text-dark">Jogo salvo!</h2>
           <p className="mt-3 text-sm leading-6 text-muted">O jogo foi salvo como rascunho e poderá ser enviado para revisão.</p>
           <Link href="/teacher/activities" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" style={{ color: "var(--primary-foreground)" }}>
+=======
+          <h2 className="text-2xl font-semibold text-dark">{t("boardGame.form.createdTitle")}</h2>
+          <p className="mt-3 text-sm leading-6 text-muted">{t("boardGame.form.createdDescription")}</p>
+          <Link href="/teacher/activities" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+>>>>>>> 1234413617c3e02ffd12f806a9bf0f507427eccc
             <ClipboardList aria-hidden="true" size={18} /> {t("activity.page.viewActivities")}
           </Link>
         </section>

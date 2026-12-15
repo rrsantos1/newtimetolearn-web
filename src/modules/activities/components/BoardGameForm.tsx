@@ -6,6 +6,7 @@ import { AiActivitySuggestionsPanel } from "@/modules/activities/components/AiAc
 import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
 import { createBoardGameSchema } from "@/modules/activities/schemas/createBoardGameSchema";
 import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+import { useTranslation } from "@/hooks/useTranslation";
 
 function ScrollToFirstError() {
   const { errors, submitCount, isValidating } = useFormikContext<CreateBoardGameFormValues>();
@@ -89,6 +90,7 @@ const inputClass = "min-h-11 w-full rounded-xl border border-border bg-surface p
 const labelClass = "mb-1.5 block text-sm font-semibold text-dark";
 
 export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedInitialValues, submitLabel }: Readonly<BoardGameFormProps>) {
+  const { t, locale } = useTranslation();
   const [aiOpen, setAiOpen] = useState(false);
   const defaultInitialValues = useMemo<CreateBoardGameFormValues>(() => ({
     name: "",
@@ -112,7 +114,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
     <Formik<CreateBoardGameFormValues>
       initialValues={initialValues}
       enableReinitialize
-      validationSchema={createBoardGameSchema}
+      validationSchema={createBoardGameSchema(t)}
       onSubmit={async (values, helpers) => {
         helpers.setStatus(undefined);
         try {
@@ -123,13 +125,13 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             issues.forEach((issue) => {
               const fieldPath = getFormikFieldPath(issue.field);
               if (fieldPath) {
-                helpers.setFieldError(fieldPath, issue.message);
+                helpers.setFieldError(fieldPath, locale === "pt-BR" ? issue.message : t("boardGame.form.apiFieldInvalid"));
                 void helpers.setFieldTouched(fieldPath, true, false);
               }
             });
-            helpers.setStatus("Revise os campos destacados. A API informou detalhes adicionais da validação.");
+            helpers.setStatus(t("boardGame.form.validationDetails"));
           } else {
-            helpers.setStatus("Não foi possível salvar. Verifique os dados e tente novamente.");
+            helpers.setStatus(t("boardGame.form.saveError"));
           }
         }
       }}
@@ -148,24 +150,24 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             <ScrollToFirstError />
             <AiActivitySuggestionsPanel activityType="board_game" open={aiOpen} onClose={() => setAiOpen(false)} />
             <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-              <h2 className="text-lg font-semibold text-dark">Dados do jogo</h2>
+              <h2 className="text-lg font-semibold text-dark">{t("boardGame.form.gameDetails")}</h2>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className={labelClass} htmlFor="name">Nome do jogo</label>
+                  <label className={labelClass} htmlFor="name">{t("boardGame.form.name")}</label>
                   <Field id="name" name="name" maxLength={120} className={inputClass} aria-invalid={hasError("name")} />
                   {errorText("name") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("name")}</p>}
                 </div>
                 <div>
-                  <label className={labelClass} htmlFor="difficulty">Dificuldade</label>
+                  <label className={labelClass} htmlFor="difficulty">{t("boardGame.form.difficulty")}</label>
                   <Field as="select" id="difficulty" name="difficulty" className={inputClass}>
-                    <option value="EASY">Fácil</option>
-                    <option value="MEDIUM">Média</option>
-                    <option value="HARD">Difícil</option>
+                    <option value="EASY">{t("boardGame.form.easy")}</option>
+                    <option value="MEDIUM">{t("boardGame.form.medium")}</option>
+                    <option value="HARD">{t("boardGame.form.hard")}</option>
                   </Field>
                 </div>
               </div>
               <div className="mt-4">
-                <label className={labelClass} htmlFor="description">Descrição (opcional)</label>
+                <label className={labelClass} htmlFor="description">{t("boardGame.form.description")}</label>
                 <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} aria-invalid={hasError("description")} />
                 {errorText("description") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("description")}</p>}
               </div>
@@ -176,15 +178,15 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-dark">Perguntas</h2>
-                  <p className="mt-1 text-sm text-muted">Cada pergunta deve ter de 2 a 4 alternativas.</p>
-                  <button type="button" onClick={() => setAiOpen(true)} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Sparkles size={16} aria-hidden="true" /> Sugerir com IA</button>
+                  <h2 className="text-lg font-semibold text-dark">{t("boardGame.form.questions")}</h2>
+                  <p className="mt-1 text-sm text-muted">{t("boardGame.form.questionHint")}</p>
+                  <button type="button" onClick={() => setAiOpen(true)} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Sparkles size={16} aria-hidden="true" /> {t("boardGame.form.suggestWithAi")}</button>
                 </div>
                 <FieldArray name="content.questions">
                   {({ push }) => (
                     <button type="button" onClick={() => push(createQuestion())} disabled={values.content.questions.length >= 100}
                       className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-dark px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-                      <Plus size={16} aria-hidden="true" /> Adicionar pergunta
+                      <Plus size={16} aria-hidden="true" /> {t("boardGame.form.addQuestion")}
                     </button>
                   )}
                 </FieldArray>
@@ -194,35 +196,35 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                   {({ remove }) => values.content.questions.map((question, questionIndex) => (
                     <article key={question.id} className="rounded-xl border border-border p-4 sm:p-5">
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="font-semibold text-dark">Pergunta {questionIndex + 1}</h3>
+                        <h3 className="font-semibold text-dark">{t("boardGame.form.questionNumber", { number: questionIndex + 1 })}</h3>
                         <button type="button" onClick={() => remove(questionIndex)} disabled={values.content.questions.length <= 1}
-                          aria-label={`Remover pergunta ${questionIndex + 1}`}
+                          aria-label={t("boardGame.form.removeQuestion", { number: questionIndex + 1 })}
                           className="inline-flex size-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
                           <Trash2 size={17} aria-hidden="true" />
                         </button>
                       </div>
-                      <label className={`${labelClass} mt-4`} htmlFor={`question-${questionIndex}`}>Enunciado</label>
+                      <label className={`${labelClass} mt-4`} htmlFor={`question-${questionIndex}`}>{t("boardGame.form.statement")}</label>
                       <Field as="textarea" id={`question-${questionIndex}`} name={`content.questions.${questionIndex}.statement`} rows={2} maxLength={2000} className={inputClass} aria-invalid={hasError(`content.questions.${questionIndex}.statement`)} />
                       {errorText(`content.questions.${questionIndex}.statement`) && <p role="alert" className="mt-1 text-xs text-red-600">{errorText(`content.questions.${questionIndex}.statement`)}</p>}
                       <div className="mt-4 space-y-3">
-                        <p className={labelClass}>Alternativas — selecione a correta</p>
+                        <p className={labelClass}>{t("boardGame.form.optionsCorrect")}</p>
                         {question.options.map((option, optionIndex) => (
                           <div key={option.id} className="flex items-center gap-2">
                             <input type="radio" name={`correct-${question.id}`} checked={question.correctOptionId === option.id}
                               onChange={() => void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, option.id)}
                               aria-invalid={hasError(`content.questions.${questionIndex}.correctOptionId`)}
-                              aria-label={`Marcar alternativa ${optionIndex + 1} como correta`} className="size-4 accent-primary" />
+                              aria-label={t("boardGame.form.markCorrect", { number: optionIndex + 1 })} className="size-4 accent-primary" />
                             <div className="min-w-0 flex-1">
                               <Field name={`content.questions.${questionIndex}.options.${optionIndex}.text`} maxLength={500}
                                 aria-invalid={hasError(`content.questions.${questionIndex}.options.${optionIndex}.text`)}
-                                aria-label={`Texto da alternativa ${optionIndex + 1}`} className={inputClass} />
+                                aria-label={t("boardGame.form.optionText", { number: optionIndex + 1 })} className={inputClass} />
                               {errorText(`content.questions.${questionIndex}.options.${optionIndex}.text`) && <p role="alert" className="mt-1 text-xs text-red-600">{errorText(`content.questions.${questionIndex}.options.${optionIndex}.text`)}</p>}
                             </div>
                             <button type="button" onClick={() => {
                               const nextOptions = question.options.filter((item) => item.id !== option.id);
                               void setFieldValue(`content.questions.${questionIndex}.options`, nextOptions);
                               if (question.correctOptionId === option.id) void setFieldValue(`content.questions.${questionIndex}.correctOptionId`, nextOptions[0]?.id ?? "");
-                            }} disabled={question.options.length <= 2} aria-label={`Remover alternativa ${optionIndex + 1}`}
+                            }} disabled={question.options.length <= 2} aria-label={t("boardGame.form.removeOption", { number: optionIndex + 1 })}
                               className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-red-600 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
                               <Trash2 size={15} aria-hidden="true" />
                             </button>
@@ -231,13 +233,13 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                         {question.options.length < 4 && (
                           <button type="button" onClick={() => void setFieldValue("content.questions." + questionIndex + ".options", [...question.options, { id: createId(), text: "" }])}
                             className="inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-                            <Plus size={15} aria-hidden="true" /> Adicionar alternativa
+                            <Plus size={15} aria-hidden="true" /> {t("boardGame.form.addOption")}
                           </button>
                         )}
                         {errorText(`content.questions.${questionIndex}.correctOptionId`) && <p role="alert" className="text-xs text-red-600">{errorText(`content.questions.${questionIndex}.correctOptionId`)}</p>}
                       </div>
                       <div className="mt-4">
-                        <label className={labelClass} htmlFor={`explanation-${questionIndex}`}>Explicação (opcional)</label>
+                        <label className={labelClass} htmlFor={`explanation-${questionIndex}`}>{t("boardGame.form.explanation")}</label>
                         <Field as="textarea" id={`explanation-${questionIndex}`} name={`content.questions.${questionIndex}.explanation`} rows={2} maxLength={2000} className={inputClass} />
                       </div>
                     </article>
@@ -248,8 +250,8 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             </section>
 
             <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-              <h2 className="text-lg font-semibold text-dark">Casas especiais</h2>
-              <p className="mt-1 text-sm text-muted">Todas vêm ativadas por padrão. Desmarque as que não deseja incluir; as casas selecionadas serão posicionadas aleatoriamente.</p>
+              <h2 className="text-lg font-semibold text-dark">{t("boardGame.form.specialSpaces")}</h2>
+              <p className="mt-1 text-sm text-muted">{t("boardGame.form.specialSpacesHint")}</p>
               <div className="mt-4 grid gap-4 md:grid-cols-3">
                 <div className="rounded-xl bg-background p-3">
                   <label className="flex min-h-8 items-center gap-2 text-sm font-semibold text-dark">
@@ -262,12 +264,12 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                           void setFieldValue("content.specialSpaces", values.content.specialSpaces.filter((space) => space.type !== "advance"));
                         }
                       }} className="size-4 accent-primary" />
-                    ➡️ Avance
+                    ➡️ {t("boardGame.form.advance")}
                   </label>
-                  <p className="mt-1 text-xs text-muted">Avança uma quantidade de casas.</p>
+                  <p className="mt-1 text-xs text-muted">{t("boardGame.form.advanceDescription")}</p>
                   {advanceSpace?.type === "advance" && (
                     <>
-                      <label className={labelClass} htmlFor="advance-steps">Quantidade de casas</label>
+                      <label className={labelClass} htmlFor="advance-steps">{t("boardGame.form.spaceCount")}</label>
                       <select id="advance-steps" value={advanceSpace.steps}
                         onChange={(event) => {
                           const index = specialSpaceIndex("advance");
@@ -289,9 +291,9 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                           void setFieldValue("content.specialSpaces", values.content.specialSpaces.filter((space) => space.type !== "restart"));
                         }
                       }} className="size-4 accent-primary" />
-                    🔙 Reinício
+                    🔙 {t("boardGame.form.restart")}
                   </label>
-                  <p className="mt-1 text-xs text-muted">Retorna o jogador ao início.</p>
+                  <p className="mt-1 text-xs text-muted">{t("boardGame.form.restartDescription")}</p>
                 </div>
                 <div className="rounded-xl bg-background p-3">
                   <label className="flex min-h-8 items-center gap-2 text-sm font-semibold text-dark">
@@ -304,9 +306,9 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                           void setFieldValue("content.specialSpaces", values.content.specialSpaces.filter((space) => space.type !== "skip"));
                         }
                       }} className="size-4 accent-primary" />
-                    ⏭️ Passe
+                    ⏭️ {t("boardGame.form.skip")}
                   </label>
-                  <p className="mt-1 text-xs text-muted">Pula a próxima vez do jogador.</p>
+                  <p className="mt-1 text-xs text-muted">{t("boardGame.form.skipDescription")}</p>
                 </div>
               </div>
             </section>
@@ -316,7 +318,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="submit" disabled={isSubmitting}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-                {isSubmitting ? "Salvando..." : submitLabel ?? "Salvar rascunho"}
+                {isSubmitting ? t("boardGame.form.saving") : submitLabel ?? t("boardGame.form.saveDraft")}
               </button>
             </div>
           </Form>

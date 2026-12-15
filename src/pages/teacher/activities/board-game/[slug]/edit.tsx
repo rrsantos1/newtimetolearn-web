@@ -4,8 +4,10 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import { ArrowLeft, CheckCircle2, ClipboardList, LoaderCircle } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
+import { useTranslation } from "@/hooks/useTranslation";
 import { BoardGameForm } from "@/modules/activities/components/BoardGameForm";
 import type { CreateBoardGameFormValues } from "@/modules/activities/schemas/createBoardGameSchema";
+import type { TranslationKey } from "@/lib/i18n/translations";
 import { getBoardGameService, type EditableBoardGameActivity } from "@/modules/activities/services/getBoardGameService";
 import { updateBoardGameService } from "@/modules/activities/services/updateBoardGameService";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
@@ -13,13 +15,14 @@ import { submitActivityVersionService } from "@/modules/activities/services/word
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { error?: { message?: string }; message?: string } | undefined;
-    return data?.error?.message ?? data?.message ?? "Não foi possível carregar ou atualizar o jogo.";
+    return data?.error?.message ?? data?.message ?? "boardGame.form.loadOrUpdateError";
   }
-  return "Ocorreu um erro inesperado. Tente novamente.";
+  return "boardGame.form.unexpectedError";
 }
 
 export default function EditBoardGamePage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [activity, setActivity] = useState<EditableBoardGameActivity | null>(null);
   const [initialValues, setInitialValues] = useState<CreateBoardGameFormValues | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,7 +41,7 @@ export default function EditBoardGamePage() {
 
     async function load(): Promise<void> {
       if (!slug) {
-        setLoadError("Não foi possível identificar o jogo.");
+        setLoadError(t("boardGame.form.identifyError"));
         setLoading(false);
         return;
       }
@@ -46,7 +49,7 @@ export default function EditBoardGamePage() {
         const result = await getBoardGameService.execute(slug);
         if (cancelled) return;
         if (result.type !== "board_game") {
-          setLoadError("Esta página permite editar somente Jogos de Tabuleiro.");
+          setLoadError(t("boardGame.form.invalidType"));
           return;
         }
         setActivity(result);
@@ -66,7 +69,7 @@ export default function EditBoardGamePage() {
           },
         });
       } catch (error: unknown) {
-        if (!cancelled) setLoadError(getErrorMessage(error));
+        if (!cancelled) setLoadError(t(getErrorMessage(error) as TranslationKey));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -74,7 +77,7 @@ export default function EditBoardGamePage() {
 
     void load();
     return () => { cancelled = true; };
-  }, [router.isReady, router.query.slug]);
+  }, [router.isReady, router.query.slug, t]);
 
   async function handleSubmit(values: CreateBoardGameFormValues): Promise<void> {
     if (!activity) return;
@@ -96,9 +99,9 @@ export default function EditBoardGamePage() {
         },
       } : current);
       setInitialValues(values);
-      setSuccessMessage("Alterações salvas como rascunho.");
+      setSuccessMessage(t("boardGame.form.updatedDraft"));
     } catch (error: unknown) {
-      setSubmitError(getErrorMessage(error));
+      setSubmitError(t(getErrorMessage(error) as TranslationKey));
       throw error;
     }
   }
@@ -114,10 +117,10 @@ export default function EditBoardGamePage() {
         ...current,
         version: { ...current.version, status: "PENDING_REVIEW", reviewFeedback: null, submittedAt: new Date().toISOString() },
       } : current);
-      setResubmitMessage("Jogo enviado para aprovação.");
+      setResubmitMessage(t("boardGame.form.resubmitSuccess"));
     } catch (error: unknown) {
       setResubmitError(true);
-      setResubmitMessage(getErrorMessage(error));
+      setResubmitMessage(t(getErrorMessage(error) as TranslationKey));
     } finally {
       setResubmitting(false);
     }
@@ -126,37 +129,37 @@ export default function EditBoardGamePage() {
   const canSubmitForReview = activity !== null && ["DRAFT", "REJECTED", "CHANGES_REQUESTED"].includes(activity.version.status);
 
   return (
-    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title="Editar jogo de tabuleiro" description="Atualize as perguntas, alternativas e casas especiais.">
+    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER"]} title={t("activity.page.edit.boardGame")} description={t("activity.page.editDescription.boardGame")}>
       <div className="mb-6">
         <Link href="/teacher/activities" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-muted hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
-          <ArrowLeft aria-hidden="true" size={16} /> Voltar às minhas atividades
+          <ArrowLeft aria-hidden="true" size={16} /> {t("boardGame.form.backToActivities")}
         </Link>
       </div>
       {loading ? (
         <section role="status" className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-6">
           <LoaderCircle aria-hidden="true" className="size-8 animate-spin text-primary" />
-          <p className="text-sm text-muted">Carregando jogo...</p>
+          <p className="text-sm text-muted">{t("boardGame.form.loading")}</p>
         </section>
       ) : loadError ? (
         <section role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6">
-          <h2 className="font-semibold text-red-800">Não foi possível abrir o jogo</h2>
+          <h2 className="font-semibold text-red-800">{t("boardGame.form.loadErrorTitle")}</h2>
           <p className="mt-2 text-sm text-red-700">{loadError}</p>
           <Link href="/teacher/activities" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">
-            <ClipboardList aria-hidden="true" size={16} /> Voltar às atividades
+            <ClipboardList aria-hidden="true" size={16} /> {t("boardGame.form.backActivities")}
           </Link>
         </section>
       ) : activity && initialValues ? (
         <>
           {successMessage && <div role="status" className="mb-5 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"><CheckCircle2 aria-hidden="true" size={18} className="mt-0.5 shrink-0" /><p>{successMessage}</p></div>}
-          {activity.version.reviewFeedback && <section className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4"><h2 className="font-semibold text-amber-900">Observações da revisão</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-amber-800">{activity.version.reviewFeedback}</p></section>}
-          <BoardGameForm initialValues={initialValues} submitLabel="Salvar alterações" onSubmit={handleSubmit} submitError={submitError} />
+          {activity.version.reviewFeedback && <section className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4"><h2 className="font-semibold text-amber-900">{t("boardGame.form.reviewFeedback")}</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-amber-800">{activity.version.reviewFeedback}</p></section>}
+          <BoardGameForm initialValues={initialValues} submitLabel={t("boardGame.form.saveChanges")} onSubmit={handleSubmit} submitError={submitError} />
           {canSubmitForReview && (
             <section className="mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-              <h2 className="font-semibold text-dark">Pronto para enviar?</h2>
-              <p className="mt-1 text-sm leading-6 text-muted">Salve as alterações antes de enviar esta versão para análise administrativa.</p>
+              <h2 className="font-semibold text-dark">{t("boardGame.form.readyToSubmit")}</h2>
+              <p className="mt-1 text-sm leading-6 text-muted">{t("boardGame.form.submitHint")}</p>
               {resubmitMessage && <div role={resubmitError ? "alert" : "status"} className={`mt-4 flex items-start gap-3 rounded-xl border p-4 text-sm ${resubmitError ? "border-red-200 bg-red-50 text-red-800" : "border-green-200 bg-green-50 text-green-800"}`}><CheckCircle2 aria-hidden="true" size={18} className="mt-0.5 shrink-0" /><p>{resubmitMessage}</p></div>}
               <button type="button" onClick={() => void handleResubmit()} disabled={resubmitting} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60">
-                {resubmitting ? "Enviando..." : "Enviar para aprovação"}
+                {resubmitting ? t("boardGame.form.submitting") : t("boardGame.form.submitApproval")}
               </button>
             </section>
           )}
