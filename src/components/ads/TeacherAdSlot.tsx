@@ -36,7 +36,7 @@ export function TeacherAdSlot({ placement }: TeacherAdSlotProps) {
     }
   }, [isAdConfigured, adSlot]);
 
-  if (!isAdConfigured || !clientId || !adSlot) return null;
+  if (!clientId || !adSlot) return null;
 
   return (
     <div data-ad-provider="adsense" data-ad-placement={placement} aria-label={t("common.adLabel")} role="complementary" className="my-6 flex min-h-24 w-full items-center justify-center overflow-hidden px-4 py-5 text-center md:min-h-28">
