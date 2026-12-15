@@ -137,7 +137,9 @@ export function BoardGameBoard({
   const rowCount = Math.max(1, Math.ceil(spaces.length / BOARD_GAME_COLUMN_COUNT));
   const cells = Array.from({ length: rowCount * BOARD_GAME_COLUMN_COUNT }, (_, index) => {
     const { row, column } = getBoardGameGridCoordinates(index);
-    const position = row * BOARD_GAME_COLUMN_COUNT + (row % 2 === 0 ? column : BOARD_GAME_COLUMN_COUNT - column - 1);
+    const position = row * BOARD_GAME_COLUMN_COUNT + (
+      row % 2 === 0 ? column : BOARD_GAME_COLUMN_COUNT - column - 1
+    );
     const space = spaces[position];
     return { key: space?.id ?? `empty-${index}`, row, column, space };
   });
@@ -146,8 +148,13 @@ export function BoardGameBoard({
     <div className="relative h-full min-h-0 w-full min-w-0">
       <section
         aria-label={t("boardGame.board.label")}
-        className="grid h-full min-h-0 w-full min-w-0 grid-cols-5 gap-[clamp(12px,1vw,16px)] overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:p-2"
-        style={{ gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))` }}
+        className="grid h-full min-h-0 w-full min-w-0 overflow-hidden rounded-2xl bg-slate-200 p-1.5 sm:p-2"
+        style={{
+          gridTemplateColumns: `repeat(${BOARD_GAME_COLUMN_COUNT}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))`,
+          columnGap: "clamp(12px, 1vw, 16px)",
+          rowGap: "clamp(12px, 1vw, 16px)",
+        }}
       >
         {cells.map(({ key, row, column, space }) => {
           if (!space) {
@@ -216,15 +223,22 @@ export function BoardGameBoard({
         </div>
       )}
 
-      <div aria-label={t("boardGame.board.players")} className="pointer-events-none absolute inset-1.5 sm:inset-2" style={{ "--board-gap": "clamp(12px, 1vw, 16px)" } as CSSProperties}>
+      <div
+        aria-label={t("boardGame.board.players")}
+        className="pointer-events-none absolute inset-1.5 sm:inset-2"
+        style={{
+          "--board-gap-x": "clamp(12px, 1vw, 16px)",
+          "--board-gap-y": "clamp(12px, 1vw, 16px)",
+        } as CSSProperties}
+      >
         {players.map((player) => {
           const animatedPosition = displayedPositions[player.id] ?? player.position;
           const { row, column } = getBoardGameGridCoordinates(animatedPosition);
           const left = ((column + 0.5) / BOARD_GAME_COLUMN_COUNT) * 100;
           const top = ((row + 0.5) / rowCount) * 100;
           const tokenStyle: CSSProperties = {
-            left: getBoardGamePositionWithGap(left, column - (BOARD_GAME_COLUMN_COUNT - 1) / 2),
-            top: getBoardGamePositionWithGap(top, row - (rowCount - 1) / 2),
+            left: getBoardGamePositionWithGap(left, column - (BOARD_GAME_COLUMN_COUNT - 1) / 2, "--board-gap-x"),
+            top: getBoardGamePositionWithGap(top, row - (rowCount - 1) / 2, "--board-gap-y"),
             backgroundColor: player.color,
             transition: "left 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1)",
           };
