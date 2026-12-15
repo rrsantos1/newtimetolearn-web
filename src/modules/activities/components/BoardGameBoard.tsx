@@ -152,8 +152,8 @@ export function BoardGameBoard({
         style={{
           gridTemplateColumns: `repeat(${BOARD_GAME_COLUMN_COUNT}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))`,
-          columnGap: "clamp(12px, 1vw, 16px)",
-          rowGap: "clamp(12px, 1vw, 16px)",
+          columnGap: "clamp(16px, 1.3vw, 20px)",
+          rowGap: "clamp(16px, 1.3vw, 20px)",
         }}
       >
         {cells.map(({ key, row, column, space }) => {
@@ -227,10 +227,10 @@ export function BoardGameBoard({
         aria-label={t("boardGame.board.players")}
         className="pointer-events-none absolute inset-1.5 sm:inset-2"
         style={{
-          "--board-gap-x": "clamp(12px, 1vw, 16px)",
-          "--board-gap-x-half": "clamp(6px, 0.5vw, 8px)",
-          "--board-gap-y": "clamp(12px, 1vw, 16px)",
-          "--board-gap-y-half": "clamp(6px, 0.5vw, 8px)",
+          "--board-gap-x": "clamp(16px, 1.3vw, 20px)",
+          "--board-gap-x-half": "clamp(8px, 0.65vw, 10px)",
+          "--board-gap-y": "clamp(16px, 1.3vw, 20px)",
+          "--board-gap-y-half": "clamp(8px, 0.65vw, 10px)",
         } as CSSProperties}
       >
         {players.map((player) => {
