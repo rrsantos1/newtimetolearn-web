@@ -286,7 +286,7 @@ export default function BoardGamePlayPage() {
       <BoardGameViewport header={header} footer={footer}>
         <ConfettiCelebration active={session.phase === "COMPLETED" && canInteract && Boolean(winner)} />
         {session.phase === "COMPLETED" && canInteract && winner && (
-          <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-4" role="status" aria-live="polite">
+          <div className="pointer-events-none fixed inset-0 z-[110] flex items-center justify-center px-4" role="status" aria-live="polite">
             <div className="flex max-w-[min(90vw,48rem)] flex-col items-center gap-3 rounded-3xl border-4 border-amber-300 bg-white/95 px-8 py-7 text-center shadow-2xl backdrop-blur-sm sm:px-14 sm:py-10">
               <Trophy className="size-12 text-amber-500 sm:size-16" aria-hidden="true" />
               <p className="text-lg font-black uppercase tracking-wider text-amber-700 sm:text-2xl">{t("boardGame.play.winner", { name: "" }).replace(/[:\s]+$/, "")}</p>
