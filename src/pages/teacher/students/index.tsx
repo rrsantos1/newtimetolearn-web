@@ -141,13 +141,20 @@ export default function TeacherStudentsPage() {
     }
   }
 
-  const active = relationships.filter((item) => item.status === "ACTIVE");
+  const sortByStudentName = (items: TeacherStudentRelationship[]) =>
+    [...items].sort((a, b) =>
+      a.student.name.localeCompare(b.student.name, locale, { sensitivity: "base" }),
+    );
+
+  const active = sortByStudentName(relationships.filter((item) => item.status === "ACTIVE"));
   const normalizedSearch = studentSearch.trim().toLocaleLowerCase(locale);
   const filteredActive = active.filter((item) =>
     `${item.student.name} ${item.student.email} ${item.student.username ?? ""}`.toLocaleLowerCase(locale).includes(normalizedSearch)
   );
-  const pending = relationships.filter((item) => item.status === "PENDING");
-  const history = relationships.filter((item) => item.status === "REJECTED" || item.status === "CANCELLED");
+  const pending = sortByStudentName(relationships.filter((item) => item.status === "PENDING"));
+  const history = sortByStudentName(
+    relationships.filter((item) => item.status === "REJECTED" || item.status === "CANCELLED"),
+  );
 
   return (
     <RoleBasedLayout
