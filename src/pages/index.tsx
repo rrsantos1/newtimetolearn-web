@@ -22,6 +22,7 @@ import { Gamepad2 } from "lucide-react";
 import { marketplaceService } from "@/modules/marketplace/services/marketplaceService";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { MarketplaceProduct } from "@/modules/marketplace/types/marketplace.types";
+import { TeacherAdSlot } from "@/components/ads/TeacherAdSlot";
 
 const features = [
   {
@@ -293,6 +294,10 @@ export default function Home() {
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
+      </section>
+
+      <section aria-label="Publicidade" className="mx-auto w-full max-w-[1200px] px-5 pb-8 sm:px-8 lg:px-10">
+        <TeacherAdSlot placement="public-home-bottom" />
       </section>
 
       <PublicFooter />
