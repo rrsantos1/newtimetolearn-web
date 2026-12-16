@@ -115,10 +115,12 @@ export default function PublicActivitiesPage({ initialResult }: PublicActivities
   const error = errorState?.page === page ? errorState.message : "";
 
   useEffect(() => {
-    if (page === 1 && Object.keys(filters).length === 0 && initialResult) {
-      setResult(initialResult);
-      setLoadedPage(1);
-      setErrorState(null);
+    if (
+      page === 1 &&
+      Object.keys(filters).length === 0 &&
+      initialResult &&
+      loadedPage === 1
+    ) {
       return;
     }
 
@@ -136,7 +138,7 @@ export default function PublicActivitiesPage({ initialResult }: PublicActivities
         setLoadedPage(page);
       });
     return () => { active = false; };
-  }, [page, filters, t]);
+  }, [page, filters, t, initialResult, loadedPage]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -222,6 +224,11 @@ export default function PublicActivitiesPage({ initialResult }: PublicActivities
                 setSelectedDifficulty("");
                 setFilters({});
                 setPage(1);
+                if (initialResult) {
+                  setResult(initialResult);
+                  setLoadedPage(1);
+                  setErrorState(null);
+                }
               }}
               className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-5 text-sm font-semibold text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
