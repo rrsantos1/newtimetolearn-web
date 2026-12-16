@@ -10,7 +10,21 @@ import type { ActivityType, ListedActivity } from "@/modules/activities/types/ac
 
 const SITE_URL = "https://timetolearn.com.br";
 
-const categoryTypes: Record<string, ActivityType> = {
+type SeoActivityType =
+  | "listening"
+  | "quiz"
+  | "word_search"
+  | "crossword"
+  | "multiple_choice"
+  | "sentence_order"
+  | "roulette"
+  | "hangman"
+  | "memory"
+  | "word_matching"
+  | "sentence_completion"
+  | "mole_hit";
+
+const categoryTypes: Record<string, SeoActivityType> = {
   listening: "listening",
   quiz: "quiz",
   "word-search": "word_search",
@@ -39,7 +53,7 @@ interface CategoryContent {
   play: string;
 }
 
-const categoryContent: Record<ActivityType, { en: CategoryContent; "pt-BR": CategoryContent }> = {
+const categoryContent: Record<SeoActivityType, { en: CategoryContent; "pt-BR": CategoryContent }> = {
   listening: {
     en: { title: "Listening Activities Online", description: "Practice listening comprehension with interactive educational activities. Explore listening exercises shared by teachers on TimeToLearn.", intro: "Listening activities help learners understand spoken language, identify key information and build confidence through guided practice.", howToUseTitle: "How to use listening activities", howToUse: "Choose a published activity, read the instructions and listen carefully to the audio. Complete the missing parts or answer the questions, then review your result.", benefitsTitle: "Learning benefits", benefits: ["Develop listening comprehension and attention to detail.", "Practice vocabulary and language patterns in context.", "Use short interactive exercises for individual or classroom practice."], activityLabel: "Public listening activities", empty: "There are no public listening activities available right now.", browseAll: "Explore all activities", play: "Start activity" },
     "pt-BR": { title: "Atividades de Listening Online", description: "Pratique compreensão auditiva com atividades educativas interativas. Explore exercícios de listening compartilhados por professores no TimeToLearn.", intro: "As atividades de listening ajudam os alunos a compreender a língua falada, identificar informações importantes e ganhar confiança com exercícios guiados.", howToUseTitle: "Como utilizar atividades de listening", howToUse: "Escolha uma atividade publicada, leia as instruções e ouça o áudio com atenção. Complete os trechos ou responda às questões e confira seu resultado.", benefitsTitle: "Benefícios para a aprendizagem", benefits: ["Desenvolver compreensão auditiva e atenção aos detalhes.", "Praticar vocabulário e estruturas linguísticas em contexto.", "Utilizar exercícios interativos em estudos individuais ou em sala de aula."], activityLabel: "Atividades públicas de listening", empty: "Não há atividades públicas de listening disponíveis no momento.", browseAll: "Explorar todas as atividades", play: "Iniciar atividade" },
@@ -99,7 +113,7 @@ interface PublicActivityListResponse {
 }
 
 interface CategoryPageProps {
-  category: ActivityType;
+  category: SeoActivityType;
   activities: ListedActivity[];
   locale: "en" | "pt-BR";
 }
@@ -165,7 +179,27 @@ export default function ActivityCategoryPage({ category, activities, locale }: C
         <meta property="og:type" content="website" />
         <meta property="og:title" content={content.title + " | TimeToLearn"} />
         <meta property="og:description" content={content.description} />
-        <link rel="canonical" href={canonical} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: content.title,
+              description: content.description,
+              url: canonical,
+              inLanguage: locale,
+              breadcrumb: {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: locale === "pt-BR" ? "Início" : "Home", item: SITE_URL },
+                  { "@type": "ListItem", position: 2, name: locale === "pt-BR" ? "Atividades" : "Activities", item: `${SITE_URL}${locale === "pt-BR" ? "/pt-BR" : ""}/activities` },
+                  { "@type": "ListItem", position: 3, name: content.title, item: canonical },
+                ],
+              },
+            }),
+          }}
+        />
       </Head>
       <PublicHeader />
       <section className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
