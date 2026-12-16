@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
+import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Gamepad2 } from "lucide-react";
@@ -14,6 +16,31 @@ import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/lib/i18n/translations";
 
 const PAGE_SIZE = 12;
+
+interface PublicActivitiesPageProps {
+  initialResult: ActivityListData | null;
+}
+
+interface PublicActivitiesApiResponse {
+  success: true;
+  data: ActivityListData;
+}
+
+export const getServerSideProps: GetServerSideProps<PublicActivitiesPageProps> = async () => {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/$/, "");
+  if (!apiUrl) return { props: { initialResult: null } };
+
+  try {
+    const response = await axios.get<PublicActivitiesApiResponse>(`${apiUrl}/activities/public`, {
+      params: { page: 1, limit: PAGE_SIZE },
+      timeout: 10_000,
+      headers: { Accept: "application/json" },
+    });
+    return { props: { initialResult: response.data.data } };
+  } catch {
+    return { props: { initialResult: null } };
+  }
+};
 
 const activityTypeKeys: Record<ActivityType, TranslationKey> = {
   listening: "activities.type.listening",
@@ -74,20 +101,27 @@ function getPlayHref(activity: ListedActivity): string {
   return route ? `/activities/${route}/${slug}/play` : "/activities";
 }
 
-export default function PublicActivitiesPage() {
+export default function PublicActivitiesPage({ initialResult }: PublicActivitiesPageProps) {
   const { t, locale } = useTranslation();
-  const [result, setResult] = useState<ActivityListData | null>(null);
+  const [result, setResult] = useState<ActivityListData | null>(initialResult);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState<ActivityType | "">("");
   const [selectedDifficulty, setSelectedDifficulty] = useState<ActivityDifficulty | "">("");
   const [filters, setFilters] = useState<{ search?: string; type?: ActivityType; difficulty?: ActivityDifficulty }>({});
-  const [loadedPage, setLoadedPage] = useState<number | null>(null);
+  const [loadedPage, setLoadedPage] = useState<number | null>(initialResult ? 1 : null);
   const [errorState, setErrorState] = useState<{ page: number; message: string } | null>(null);
   const loading = loadedPage !== page;
   const error = errorState?.page === page ? errorState.message : "";
 
   useEffect(() => {
+    if (page === 1 && Object.keys(filters).length === 0 && initialResult) {
+      setResult(initialResult);
+      setLoadedPage(1);
+      setErrorState(null);
+      return;
+    }
+
     let active = true;
     listPublicActivitiesService.execute({ page, limit: PAGE_SIZE, ...filters })
       .then((data) => {
