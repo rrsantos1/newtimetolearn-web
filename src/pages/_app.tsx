@@ -19,11 +19,26 @@ export default function App({ Component, pageProps }: AppProps) {
   const path = (currentPath.startsWith("/pt-BR") ? currentPath.slice(6) || "/" : currentPath) || "/";
   const localizedPath = locale === "pt-BR" ? `/pt-BR${path === "/" ? "" : path}` : path;
   const canonicalUrl = `${SITE_URL}${localizedPath}`;
+  const publicActivityCategoryPaths = [
+    "/activities/listening",
+    "/activities/quiz",
+    "/activities/word-search",
+    "/activities/crossword",
+    "/activities/multiple-choice",
+    "/activities/sentence-order",
+    "/activities/roulette",
+    "/activities/hangman",
+    "/activities/memory",
+    "/activities/word-matching",
+    "/activities/sentence-completion",
+    "/activities/mole-hit",
+  ];
   const isPublicPage =
     path === "/" ||
     path === "/about" ||
     path === "/privacy" ||
     path === "/activities" ||
+    publicActivityCategoryPaths.includes(path) ||
     path === "/marketplace" ||
     (pathname === "/marketplace/[slug]" && path !== "/marketplace/purchases");
 
