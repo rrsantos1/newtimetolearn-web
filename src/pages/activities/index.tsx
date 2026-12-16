@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
@@ -111,16 +111,13 @@ export default function PublicActivitiesPage({ initialResult }: PublicActivities
   const [filters, setFilters] = useState<{ search?: string; type?: ActivityType; difficulty?: ActivityDifficulty }>({});
   const [loadedPage, setLoadedPage] = useState<number | null>(initialResult ? 1 : null);
   const [errorState, setErrorState] = useState<{ page: number; message: string } | null>(null);
+  const skipInitialFetch = useRef(Boolean(initialResult));
   const loading = loadedPage !== page;
   const error = errorState?.page === page ? errorState.message : "";
 
   useEffect(() => {
-    if (
-      page === 1 &&
-      Object.keys(filters).length === 0 &&
-      initialResult &&
-      loadedPage === 1
-    ) {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
       return;
     }
 
@@ -138,7 +135,7 @@ export default function PublicActivitiesPage({ initialResult }: PublicActivities
         setLoadedPage(page);
       });
     return () => { active = false; };
-  }, [page, filters, t, initialResult, loadedPage]);
+  }, [page, filters, t]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -224,11 +221,6 @@ export default function PublicActivitiesPage({ initialResult }: PublicActivities
                 setSelectedDifficulty("");
                 setFilters({});
                 setPage(1);
-                if (initialResult) {
-                  setResult(initialResult);
-                  setLoadedPage(1);
-                  setErrorState(null);
-                }
               }}
               className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-5 text-sm font-semibold text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
