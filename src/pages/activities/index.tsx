@@ -27,7 +27,7 @@ interface PublicActivitiesApiResponse {
 }
 
 export const getServerSideProps: GetServerSideProps<PublicActivitiesPageProps> = async () => {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/$/, "");
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
   if (!apiUrl) return { props: { initialResult: null } };
 
   try {
