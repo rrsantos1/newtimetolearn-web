@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   listNotifications,
@@ -49,6 +49,17 @@ export function NotificationBell() {
       window.clearInterval(intervalId);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   async function handleNotificationClick(notification: NotificationItem): Promise<void> {
     if (!notification.readAt) {
@@ -108,19 +119,29 @@ export function NotificationBell() {
           className="fixed left-1/2 top-36 z-70 w-[min(calc(100vw-2rem),380px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-white shadow-xl md:absolute md:left-auto md:right-0 md:top-13 md:w-[min(92vw,380px)] md:translate-x-0"
         >
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <div>
+            <div className="min-w-0">
               <h2 className="font-semibold text-dark">{t("notifications.ariaLabel")}</h2>
               <p className="text-xs text-muted">{unreadCount} {t("notifications.unread")}</p>
             </div>
-            <button
-              type="button"
-              disabled={unreadCount === 0 || isUpdating}
-              onClick={() => void handleMarkAllAsRead()}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <CheckCheck size={15} aria-hidden="true" />
-              {t("notifications.markAllRead")}
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                disabled={unreadCount === 0 || isUpdating}
+                onClick={() => void handleMarkAllAsRead()}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <CheckCheck size={15} aria-hidden="true" />
+                {t("notifications.markAllRead")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label={locale === "en" ? "Close notifications" : "Fechar notificações"}
+                className="flex size-9 items-center justify-center rounded-lg text-muted transition hover:bg-background hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
           <div className="max-h-[min(65vh,420px)] overflow-y-auto">
