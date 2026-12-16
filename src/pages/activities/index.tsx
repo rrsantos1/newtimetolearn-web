@@ -196,6 +196,41 @@ export default function PublicActivitiesPage() {
           </div>
         </form>
 
+        <section className="mx-auto mt-8 max-w-5xl" aria-labelledby="activity-categories-title">
+          <h2 id="activity-categories-title" className="text-lg font-bold text-dark">
+            {locale === "pt-BR" ? "Explore por tipo de atividade" : "Explore by activity type"}
+          </h2>
+          <nav aria-label={locale === "pt-BR" ? "Categorias de atividades" : "Activity categories"} className="mt-3 flex flex-wrap gap-2">
+            {supportedActivityTypes.map((type) => {
+              const categorySlugs: Partial<Record<ActivityType, string>> = {
+                listening: "listening",
+                quiz: "quiz",
+                word_search: "word-search",
+                crossword: "crossword",
+                multiple_choice: "multiple-choice",
+                sentence_order: "sentence-order",
+                roulette: "roulette",
+                hangman: "hangman",
+                memory: "memory",
+                word_matching: "word-matching",
+                sentence_completion: "sentence-completion",
+                mole_hit: "mole-hit",
+              };
+              const slug = categorySlugs[type];
+              if (!slug) return null;
+              return (
+                <Link
+                  key={type}
+                  href={`/activities/${slug}`}
+                  className="inline-flex min-h-10 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-primary transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                >
+                  {t(activityTypeKeys[type])}
+                </Link>
+              );
+            })}
+          </nav>
+        </section>
+
         {loading ? (
           <p role="status" className="mt-10 text-sm text-muted">{t("activities.public.loading")}</p>
         ) : error ? (
