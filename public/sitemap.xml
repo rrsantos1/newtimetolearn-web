@@ -27,4 +27,76 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/privacy"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/privacy"/>
   </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/listening</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/listening"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/listening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/listening"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/quiz"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/quiz"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/word-search</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/word-search"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/word-search"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/word-search"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/crossword</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/crossword"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/crossword"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/crossword"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/multiple-choice</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/multiple-choice"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/multiple-choice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/multiple-choice"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/sentence-order</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/sentence-order"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/sentence-order"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/sentence-order"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/roulette</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/roulette"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/roulette"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/roulette"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/hangman</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/hangman"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/hangman"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/hangman"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/memory"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/word-matching</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/word-matching"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/word-matching"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/word-matching"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/sentence-completion</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/sentence-completion"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/sentence-completion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/sentence-completion"/>
+  </url>
+  <url>
+    <loc>https://timetolearn.com.br/activities/mole-hit</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/mole-hit"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/mole-hit"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/mole-hit"/>
+  </url>
 </urlset>
