@@ -13,6 +13,20 @@ export default defineConfig({
   use: {
     baseURL,
     locale: "pt-BR",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL,
+          localStorage: [
+            {
+              name: "timetolearn_ads_consent_v1",
+              value: "rejected",
+            },
+          ],
+        },
+      ],
+    },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
