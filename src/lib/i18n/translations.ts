@@ -3460,7 +3460,7 @@ const translations = {
     "notebook.activityName": "Nome da atividade",
     "notebook.linkAddress": "Endereço do link",
     "notebook.attachmentTitle": "Anexar material",
-    "notebook.attachmentLimits": "Imagens até 5 MB, documentos até 20 MB e vídeos até 50 MB.",
+    "notebook.attachmentLimits": "Imagens até 5 MB, documentos e apresentações até 50 MB e vídeos até 50 MB.",
     "notebook.moveUp": "Mover item para cima",
     "notebook.moveDown": "Mover item para baixo",
     "notebook.editText": "Editar texto",
