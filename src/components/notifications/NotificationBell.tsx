@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Bell, CheckCheck, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import {
   listNotifications,
   markAllNotificationsAsRead,
@@ -19,12 +20,15 @@ function formatNotificationDate(value: string, locale: string): string {
 export function NotificationBell() {
   const router = useRouter();
   const { t, locale } = useTranslation();
+  const { isAuthenticated, isLoading } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+
     let isMounted = true;
 
     async function refreshNotifications(): Promise<void> {
@@ -48,7 +52,7 @@ export function NotificationBell() {
       isMounted = false;
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [isAuthenticated, isLoading]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,6 +97,8 @@ export function NotificationBell() {
       setIsUpdating(false);
     }
   }
+
+  if (isLoading || !isAuthenticated) return null;
 
   return (
     <div className="relative">
