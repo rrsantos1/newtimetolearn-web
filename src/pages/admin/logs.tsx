@@ -55,6 +55,7 @@ function getLevelClass(level: SystemLogLevel): string {
 }
 
 function LogDetails({ log }: { log: SystemLogRecord }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const hasDetails = Boolean(
     log.context && Object.keys(log.context).length > 0,
@@ -70,7 +71,7 @@ function LogDetails({ log }: { log: SystemLogRecord }) {
         aria-expanded={expanded}
         className="min-h-9 text-xs font-semibold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
-        {expanded ? "Ocultar detalhes" : "Ver detalhes"}
+        {expanded ? t("systemLogs.hideDetails") : t("systemLogs.showDetails")}
       </button>
       {expanded && (
         <div className="mt-2 space-y-2 rounded-lg bg-background p-3 text-xs text-muted">
@@ -99,6 +100,7 @@ export default function AdminLogsPage() {
   const [modules, setModules] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export default function AdminLogsPage() {
     return () => {
       active = false;
     };
-  }, [date, level, module, search, page]);
+  }, [date, level, module, search, page, refreshKey]);
 
   function applySearch(): void {
     setPage(1);
@@ -222,7 +224,7 @@ export default function AdminLogsPage() {
         </p>
         <button
           type="button"
-          onClick={() => setPage(1)}
+          onClick={() => { setLoading(true); setRefreshKey((current) => current + 1); }}
           disabled={loading}
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-dark hover:bg-surface disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
