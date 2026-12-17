@@ -27,11 +27,7 @@ export function NotificationBell() {
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
-    if (isLoading || !isAuthenticated) {
-      setNotifications([]);
-      setUnreadCount(0);
-      return;
-    }
+    if (isLoading || !isAuthenticated) return;
 
     let isMounted = true;
 
@@ -101,6 +97,8 @@ export function NotificationBell() {
       setIsUpdating(false);
     }
   }
+
+  if (isLoading || !isAuthenticated) return null;
 
   return (
     <div className="relative">
