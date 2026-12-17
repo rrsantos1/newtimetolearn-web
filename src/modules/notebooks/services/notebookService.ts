@@ -69,8 +69,8 @@ export async function createNotebookAttachment(
       "Content-Type": file.type,
       "x-file-name": encodeURIComponent(file.name),
     },
-    // Vídeos podem levar mais de 30 segundos para serem recebidos e enviados ao Backblaze.
-    timeout: file.type.startsWith("video/") ? 360_000 : 60_000,
+    // Anexos grandes podem levar mais de 30 segundos para serem recebidos e enviados ao Backblaze.
+    timeout: file.type.startsWith("image/") ? 60_000 : 360_000,
   });
   return response.data.data;
 }
