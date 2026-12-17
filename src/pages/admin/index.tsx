@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardCheck, Settings, ShieldCheck, Users, Images, ShoppingBag } from "lucide-react";
+import { ClipboardCheck, Settings, ShieldCheck, Users, Images, ShoppingBag, FileText } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -9,6 +9,7 @@ export default function AdminPage() {
     { id: "activities", title: t("adminHome.pendingActivities"), description: t("adminHome.pendingActivitiesDescription"), icon: ClipboardCheck, href: "/admin/activities" },
     { id: "media", title: t("adminHome.mediaReview"), description: t("adminHome.mediaReviewDescription"), icon: Images, href: "/admin/media-review" },
     { id: "marketplace", title: t("adminHome.marketplace"), description: t("adminHome.marketplaceDescription"), icon: ShoppingBag, href: "/admin/marketplace" },
+    { id: "logs", title: t("adminHome.logs"), description: t("adminHome.logsDescription"), icon: FileText, href: "/admin/logs" },
     { id: "users", title: t("adminHome.users"), description: t("adminHome.usersDescription"), icon: Users, href: undefined },
     { id: "permissions", title: t("adminHome.permissions"), description: t("adminHome.permissionsDescription"), icon: ShieldCheck, href: undefined },
     { id: "settings", title: t("adminHome.settings"), description: t("adminHome.settingsDescription"), icon: Settings, href: "/admin/settings" },
@@ -49,7 +50,9 @@ export default function AdminPage() {
                     ? t("adminHome.openSettings")
                     : href === "/admin/marketplace"
                       ? t("adminHome.manageMarketplace")
-                      : t("adminHome.reviewActivities")}
+                      : href === "/admin/logs"
+                        ? t("adminHome.openLogs")
+                        : t("adminHome.reviewActivities")}
               </Link>
             ) : (
               <span className="mt-4 inline-block text-xs font-medium text-muted">
