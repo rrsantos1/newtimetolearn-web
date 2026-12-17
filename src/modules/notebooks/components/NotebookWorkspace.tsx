@@ -510,7 +510,7 @@ export function NotebookWorkspace({
       ? 50 * 1024 * 1024
       : selectedFile.type.startsWith("image/")
         ? 5 * 1024 * 1024
-        : 20 * 1024 * 1024;
+        : 50 * 1024 * 1024;
     if (selectedFile.size > maxBytes) {
       setError(
         selectedFile.type.startsWith("video/")
@@ -2159,7 +2159,7 @@ export function NotebookWorkspace({
               ref={fileInputRef}
               id="notebook-attachment"
               type="file"
-              accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.mp4,.webm,.mov"
+              accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.mp4,.webm,.mov"
               onChange={(event) =>
                 setSelectedFile(event.currentTarget.files?.[0] ?? null)
               }
