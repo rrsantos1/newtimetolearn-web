@@ -243,6 +243,10 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
           optionsText: "",
         });
       }
+      if (generatedBlanks.length !== generated.blanks.length) {
+        setError(copy.aiInvalidBlanks);
+        return;
+      }
       if (generatedBlanks.length === 0) {
         setError(copy.aiNoBlanks);
         return;
