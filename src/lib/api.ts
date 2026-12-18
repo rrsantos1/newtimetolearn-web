@@ -45,6 +45,38 @@ interface RetriableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
+function appendValidationDetails(error: unknown): void {
+  if (!axios.isAxiosError(error)) return;
+
+  const responseData: unknown = error.response?.data;
+  if (typeof responseData !== "object" || responseData === null || Array.isArray(responseData)) return;
+
+  const errorData = (responseData as Record<string, unknown>).error;
+  if (typeof errorData !== "object" || errorData === null || Array.isArray(errorData)) return;
+
+  const payload = errorData as Record<string, unknown>;
+  if (payload.code !== "VALIDATION_ERROR" || !Array.isArray(payload.details)) return;
+
+  const details = payload.details.flatMap((item): string[] => {
+    if (typeof item !== "object" || item === null || Array.isArray(item)) return [];
+    const detail = item as Record<string, unknown>;
+    const message = typeof detail.message === "string" ? detail.message.trim() : "";
+    const field = typeof detail.field === "string"
+      ? detail.field.trim()
+      : Array.isArray(detail.path)
+        ? detail.path.filter((part): part is string | number => typeof part === "string" || typeof part === "number").join(".")
+        : typeof detail.path === "string"
+          ? detail.path.trim()
+          : "";
+
+    if (!message) return [];
+    return [field ? `${field}: ${message}` : message];
+  });
+
+  if (details.length === 0 || typeof payload.message !== "string") return;
+  payload.message = [payload.message, ...details].join(" | ");
+}
+
 export async function renewAccessToken(): Promise<string> {
   if (!refreshPromise) {
     refreshPromise = axios.post<RefreshResponse>(
@@ -105,6 +137,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
+    appendValidationDetails(error);
+
     if (!axios.isAxiosError(error) || typeof window === "undefined") {
       return Promise.reject(error);
     }
