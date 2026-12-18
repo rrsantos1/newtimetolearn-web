@@ -96,7 +96,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       try {
-        if (!window.sessionStorage.getItem(AUTH_TOKEN_KEY)) {
+        const storedAccessToken = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+        if (storedAccessToken) {
+          window.localStorage.setItem(AUTH_SESSION_HINT_KEY, "1");
+        } else {
           if (!window.localStorage.getItem(AUTH_SESSION_HINT_KEY)) {
             setUser(null);
             return;
