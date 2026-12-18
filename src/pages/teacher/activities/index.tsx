@@ -121,7 +121,8 @@ function canEditActivity(activity: ListedActivity): boolean {
       activity.type !== "crossword" &&
       activity.type !== "quiz" &&
       activity.type !== "memory" &&
-      activity.type !== "listening" &&\n      activity.type !== "fill_in_blanks" &&
+      activity.type !== "listening" &&
+      activity.type !== "fill_in_blanks" &&
       activity.type !== "word_matching" &&
       activity.type !== "sentence_completion" &&
       activity.type !== "sentence_order" &&
