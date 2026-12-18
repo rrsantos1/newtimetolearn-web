@@ -83,7 +83,7 @@ export interface FillInBlanksCreateResponse { activity: { id: string; slug: stri
     const response = await api.get<ApiResponse<FillInBlanksExecution>>(`/activities/${encodeURIComponent(slug)}`);
     return response.data.data;
   },
-  async startSession(slug: string, participant: { participantId?: string; studentName?: string }): Promise<FillInBlanksSession> {
+  async getRanking(slug: string): Promise<FillInBlanksResult["ranking"]> {\n    const response = await api.get<ApiResponse<{ ranking: FillInBlanksResult["ranking"] }>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/ranking`);\n    return response.data.data.ranking;\n  },\n  async startSession(slug: string, participant: { participantId?: string; studentName?: string }): Promise<FillInBlanksSession> {
     const response = await api.post<ApiResponse<FillInBlanksSession>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/session`, participant);
     return response.data.data;
   },
