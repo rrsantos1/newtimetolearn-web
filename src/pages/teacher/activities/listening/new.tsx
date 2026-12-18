@@ -619,7 +619,7 @@ export default function NewListeningPage() {
                     : t("activity.listening.listenPreview")}
                 </button>
                 <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
-                  <FileAudio aria-hidden="true" size={17} /> Enviar MP3 (até 20 MB)
+                  <FileAudio aria-hidden="true" size={17} /> {t("activity.listening.uploadMp3")}
                   <input type="file" accept=".mp3,audio/mpeg" className="sr-only" aria-label={`Enviar áudio para ${passage.title || "texto"}`} onChange={(event) => { void handleUploadAudio(passage, event.target.files?.[0]); event.currentTarget.value = ""; }} />
                 </label>
                 <button
@@ -937,7 +937,7 @@ export default function NewListeningPage() {
                     </select>
                   </div>
                   <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-3 text-sm font-semibold text-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
-                    <FileAudio aria-hidden="true" size={16} /> Enviar MP3 (até 20 MB)
+                    <FileAudio aria-hidden="true" size={16} /> {t("activity.listening.uploadMp3")}
                     <input type="file" accept=".mp3,audio/mpeg" className="sr-only" aria-label={`Selecionar áudio para ${passage.title || `texto ${index + 1}`}`} onChange={(event) => { handleSelectAudioFile(passage.id, event.target.files?.[0]); event.currentTarget.value = ""; }} />
                   </label>
                   {selectedAudioFiles[passage.id] && <span className="max-w-full truncate text-xs text-muted">{selectedAudioFiles[passage.id].name}</span>}
