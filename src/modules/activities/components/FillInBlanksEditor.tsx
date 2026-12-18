@@ -137,7 +137,8 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
       for (const suggestion of generated.blanks) {
         const found = findOccurrences(generated.text, suggestion.answer, generatedBlanks);
         if (!found) continue;
-        const expected = generated.text.slice(found.startOffset, found.endOffset);\n        const answers = [...new Map([expected, ...suggestion.alternatives].map((answer) => [answer.trim().toLocaleLowerCase("pt-BR"), answer.trim()])).values()];
+        const expected = generated.text.slice(found.startOffset, found.endOffset);
+        const answers = [...new Map([expected, ...suggestion.alternatives].map((answer) => [answer.trim().toLocaleLowerCase("pt-BR"), answer.trim()])).values()];
         generatedBlanks.push({
           id: crypto.randomUUID(), ...found, answers, options: [],
           answersText: answers.join(", "), optionsText: "",
