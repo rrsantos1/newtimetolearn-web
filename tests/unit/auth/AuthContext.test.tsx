@@ -181,6 +181,7 @@ describe("AuthContext", () => {
 
     expect(screen.getByText("Ana Silva")).toBeInTheDocument();
     expect(window.sessionStorage.getItem(AUTH_TOKEN_KEY)).toBe("token-123");
+    expect(window.localStorage.getItem("timetolearn_session_hint")).toBe("1");
   });
 
   it("clears the session and redirects to login when logout is called", async () => {
@@ -194,6 +195,7 @@ describe("AuthContext", () => {
 
     expect(await screen.findByText("Não autenticado")).toBeInTheDocument();
     expect(window.sessionStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
+    expect(window.localStorage.getItem("timetolearn_session_hint")).toBeNull();
     expect(replaceMock).toHaveBeenCalledWith("/login");
   });
 
