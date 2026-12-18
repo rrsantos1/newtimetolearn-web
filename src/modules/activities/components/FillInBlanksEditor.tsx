@@ -61,7 +61,7 @@ function findOccurrences(text: string, answer: string, used: Array<{ startOffset
 function getApiError(error: unknown, fallbackMessage: string): { message: string; field?: string } {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as {
-      error?: { message?: string; details?: Array<{ field?: string; message?: string }> };
+      error?: { code?: string; message?: string; details?: Array<{ field?: string; message?: string }> };
       message?: string;
     } | undefined;
     const details = data?.error?.details ?? [];
