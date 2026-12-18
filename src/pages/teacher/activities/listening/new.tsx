@@ -38,6 +38,31 @@ interface PassageDraft extends ListeningPassageInput {
   audio?: ListeningPassageInput["audio"];
 }
 
+function normalizeListeningBlank(blank: ListeningBlankInput): ListeningBlankInput {
+  const correctAnswer = blank.expectedAnswer.trim().toLocaleLowerCase("pt-BR");
+  const seenOptions = new Set<string>();
+  const options = (blank.options ?? []).reduce<string[]>((normalized, option) => {
+    const value = option.trim();
+    const key = value.toLocaleLowerCase("pt-BR");
+    if (!value || key === correctAnswer || seenOptions.has(key)) return normalized;
+    seenOptions.add(key);
+    normalized.push(value);
+    return normalized;
+  }, []);
+
+  const seenAlternatives = new Set<string>();
+  const alternatives = blank.alternatives.reduce<string[]>((normalized, alternative) => {
+    const value = alternative.trim();
+    const key = value.toLocaleLowerCase("pt-BR");
+    if (!value || seenAlternatives.has(key)) return normalized;
+    seenAlternatives.add(key);
+    normalized.push(value);
+    return normalized;
+  }, []);
+
+  return { ...blank, alternatives, options };
+}
+
 function readAudioFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -338,7 +363,7 @@ export default function NewListeningPage() {
             id,
             title: title.trim(),
             text,
-            blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })),
+            blanks: blanks.map(normalizeListeningBlank),
           })),
         },
       });
