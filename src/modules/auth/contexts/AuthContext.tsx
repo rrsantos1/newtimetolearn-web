@@ -117,7 +117,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       } catch (error: unknown) {
         if (cancelled) return;
 
-        if (axios.isAxiosError(error) && error.response?.status && error.response.status >= 400 && error.response.status < 500) {
+        const responseStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
+        if (responseStatus !== undefined && responseStatus >= 400 && responseStatus < 500) {
           window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
           window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
           setUser(null);
