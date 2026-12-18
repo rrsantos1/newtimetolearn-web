@@ -66,7 +66,7 @@ function getApiError(error: unknown, fallbackMessage: string): { message: string
     } | undefined;
     const detail = data?.error?.details?.find((item) => Boolean(item.field));
     return {
-      message: data?.error?.message ?? detail?.message ?? data?.message ?? copy.operationFailed,
+      message: data?.error?.message ?? detail?.message ?? data?.message ?? fallbackMessage,
       ...(detail?.field ? { field: detail.field } : {}),
     };
   }
