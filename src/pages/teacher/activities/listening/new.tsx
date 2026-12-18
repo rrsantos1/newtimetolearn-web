@@ -103,11 +103,38 @@ function errorMessage(
 ): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as
-      | { error?: { message?: string }; message?: string }
+      | {
+          error?: {
+            code?: string;
+            message?: string;
+            details?: Array<{ field?: string; message?: string }>;
+          };
+          message?: string;
+        }
       | undefined;
-    return (
-      data?.error?.message ?? data?.message ?? t("activity.creation.error")
-    );
+
+    if (data?.error?.code === "VALIDATION_ERROR") {
+      const details = data.error.details ?? [];
+      const lines = details
+        .filter((detail) => Boolean(detail.field || detail.message))
+        .map((detail) => {
+          const message = detail.message ?? "";
+          const translatedMessages: Record<string, string> = {
+            "As opções devem ser únicas e não podem repetir a resposta correta.": t("activity.listening.validation.optionsUnique"),
+            "O identificador da lacuna deve ser único no texto.": t("activity.listening.validation.blankIdUnique"),
+            "As posições da lacuna são inválidas para o texto.": t("activity.listening.validation.blankOffsets"),
+            "A resposta esperada deve corresponder ao trecho selecionado no texto.": t("activity.listening.validation.expectedAnswer"),
+            "As lacunas não podem se sobrepor.": t("activity.listening.validation.noOverlap"),
+            "O identificador de cada texto deve ser único.": t("activity.listening.validation.passageIdUnique"),
+          };
+          const readableMessage = translatedMessages[message] ?? message;
+          return `${detail.field || t("activity.listening.validation.field")}: ${readableMessage}`;
+        });
+
+      return [t("activity.listening.validationError"), ...lines].join("\\n");
+    }
+
+    return data?.error?.message ?? data?.message ?? t("activity.creation.error");
   }
   return t("activity.creation.unexpectedError");
 }
@@ -1032,7 +1059,7 @@ export default function NewListeningPage() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+              className="whitespace-pre-line rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
             >
               {error}
             </p>
