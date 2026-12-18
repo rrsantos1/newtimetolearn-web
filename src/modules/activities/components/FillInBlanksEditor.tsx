@@ -218,7 +218,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         {!slug && <ActivityCoverSelector value={cover} onChange={setCover} disabled={saving} />}
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
           <label className="text-sm font-medium text-dark">Título *
-            <input ref={titleRef} id="fill-blanks-title" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={fieldClass} required />
+            <input ref={titleRef} id="fill-blanks-title" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={`${fieldClass} ${!name.trim() && error ? "border-red-500" : ""}`} aria-invalid={!name.trim() && Boolean(error)} required />
           </label>
           <label className="text-sm font-medium text-dark">Dificuldade
             <select value={difficulty} onChange={(event) => setDifficulty(event.target.value as typeof difficulty)} className={fieldClass}>
@@ -261,6 +261,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
                     <input value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} className={fieldClass} />
                   </label>
                 </div>
+                {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
                 <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                   <button type="button" onClick={() => setShowAi(false)} disabled={loading} className={buttonClass}>Cancelar</button>
                   <button type="button" disabled={loading || topic.trim().length < 2 || objective.trim().length < 2} onClick={() => void generateText()} className={buttonClass}>{loading ? "Gerando..." : "Gerar texto e lacunas"}</button>
@@ -269,7 +270,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
             </div>
           )}
           <label htmlFor="fill-blanks-text" className="mt-4 block text-sm font-medium text-dark">Cole ou edite o texto abaixo. Para criar uma lacuna, selecione o trecho e clique em “Transformar seleção em lacuna”.</label>
-          <textarea id="fill-blanks-text" ref={textRef} value={text} onChange={(event) => handleTextChange(event.target.value)} onSelect={captureSelection} rows={10} maxLength={4096} className={`${fieldClass} min-h-64 resize-y leading-7`} />
+          <textarea id="fill-blanks-text" ref={textRef} value={text} onChange={(event) => handleTextChange(event.target.value)} onSelect={captureSelection} rows={10} maxLength={4096} aria-invalid={!text.trim() && Boolean(error)} className={`${fieldClass} min-h-64 resize-y leading-7 ${!text.trim() && error ? "border-red-500" : ""}`} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-muted">{text.length}/4096 caracteres · {blanks.length} lacunas</span>
             <button type="button" onClick={addSelectedBlank} className={buttonClass}>Transformar seleção em lacuna</button>
