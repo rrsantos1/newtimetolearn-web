@@ -175,7 +175,7 @@ export default function EditListeningPage() {
       setError(t("activity.listening.overlapError"));
       return;
     }
-    const blank: ListeningBlankInput = { id: crypto.randomUUID(), startOffset, endOffset, expectedAnswer, alternatives: [], grammarCategory: null };
+    const blank: ListeningBlankInput = { id: crypto.randomUUID(), startOffset, endOffset, expectedAnswer, alternatives: [], options: [], grammarCategory: null };
     updatePassage(passage.id, (current) => ({ ...current, blanks: [...current.blanks, blank].sort((a, b) => a.startOffset - b.startOffset) }));
     setError("");
     setNotice(`Lacuna adicionada: “${expectedAnswer}”.`);
