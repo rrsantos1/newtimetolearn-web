@@ -19,6 +19,7 @@ export interface FillInBlanksInput {
   name: string;
   description: string;
   difficulty: "EASY" | "MEDIUM" | "HARD";
+  coverMediaAssetId: string | null;
   content: FillInBlanksContent;
 }
 
