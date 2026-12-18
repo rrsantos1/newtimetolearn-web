@@ -30,7 +30,7 @@ export default function PlayFillInBlanksPage() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [answers, setAnswers] = useState<Answers>({});
   const [sessionToken, setSessionToken] = useState("");
-  const [result, setResult] = useState<FillInBlanksResult | null>(null);
+  const [result, setResult] = useState<FillInBlanksResult | null>(null);\n  const [ranking, setRanking] = useState<FillInBlanksResult["ranking"]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -45,7 +45,7 @@ export default function PlayFillInBlanksPage() {
           : await getPublicActivityExecutionService.execute<FillInBlanksExecution>(slug);
         if (cancelled) return;
         if (data.type !== "fill_in_blanks" || data.version.content.blanks.length === 0) throw new Error("Esta atividade ainda não está pronta para execução.");
-        setActivity(data);
+        setActivity(data);\n        try { setRanking(await fillInBlanksService.getRanking(slug)); } catch { setRanking([]); }
       } catch (caught: unknown) {
         if (!cancelled) setError(getError(caught));
       } finally {
@@ -122,6 +122,7 @@ export default function PlayFillInBlanksPage() {
             {activity.version.description && <p className="mt-2 text-sm leading-6 text-muted">{activity.version.description}</p>}
             <p className="mt-3 text-sm text-muted">{activity.version.content.instructions}</p>
           </header>
+          {phase === "ready" && ranking.length > 0 && <section className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-7"><h2 className="font-semibold text-dark">Ranking</h2><ol className="mt-3 divide-y divide-border rounded-xl border border-border">{ranking.map((entry) => <li key={`${entry.position}-${entry.createdAt}`} className="flex justify-between gap-3 px-3 py-3 text-sm"><span>{entry.position}. {entry.studentName}</span><strong>{entry.score} pts</strong></li>)}</ol></section>}
           {phase === "ready" && <section className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-7">
             {!user && <div className="mb-4"><AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} /></div>}
             <p className="text-sm text-muted">{blanks.length} lacunas para completar.</p>
