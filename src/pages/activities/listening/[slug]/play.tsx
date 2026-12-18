@@ -67,7 +67,7 @@ function PassageText({
     content.push(
       <Fragment key={`text-${blank.id}`}>
         <span className="whitespace-pre-wrap">{passage.text.slice(cursor, blank.startOffset)}</span>
-        {blank.options && blank.options.length > 0 ? (
+        {blank.choices && blank.choices.length > 0 ? (
           <select
             aria-label={t("activities.play.listening.blankLabel", { index: blankIndex + 1, title: passage.title || passageIndex + 1 })}
             value={answers[answerKey(passage.id, blank.id)] ?? ""}
@@ -76,7 +76,7 @@ function PassageText({
             className="mx-1 inline-block min-h-10 max-w-full rounded-lg border border-primary/50 bg-background px-2 text-center text-base font-medium text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-80"
           >
             <option value="">Selecione...</option>
-            {[blank.expectedAnswer, ...blank.options].sort((first, second) => first.localeCompare(second, "pt-BR")).map((option) => <option key={option} value={option}>{option}</option>)}
+            {[...blank.choices].sort((first, second) => first.localeCompare(second, "pt-BR")).map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         ) : (
           <input
