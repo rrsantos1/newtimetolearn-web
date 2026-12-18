@@ -951,11 +951,6 @@ export function NotebookWorkspace({
                     </div>
                     {mode === "teacher" && isCreatingText ? (
                       <div className="space-y-3">
-                        <NotebookRichTextEditor
-                          initialContent={newDocument ?? undefined}
-                          onChange={setNewDocument}
-                          autoFocus
-                        />
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
@@ -982,6 +977,11 @@ export function NotebookWorkspace({
                             {t("notebook.cancel")}
                           </button>
                         </div>
+                        <NotebookRichTextEditor
+                          initialContent={newDocument ?? undefined}
+                          onChange={setNewDocument}
+                          autoFocus
+                        />
                       </div>
                     ) : (
                       <div className="flex min-h-48 items-center justify-center text-center text-sm text-[#76694f]">
@@ -1022,13 +1022,14 @@ export function NotebookWorkspace({
                               {mode === "teacher" && (
                                 <button
                                   type="button"
-                                  onClick={() =>
+                                  onClick={async () => {
+                                    if (!(await closeTextEditorAndSave())) return;
                                     setDateDay({
                                       dayId: day.id,
                                       date: day.dayDate.slice(0, 10),
                                       focusEntryId: entries[0]?.id ?? null,
-                                    })
-                                  }
+                                    });
+                                  }}
                                   disabled={isSavingEdit}
                                   aria-label={locale === "en" ? "Change notebook day date" : "Alterar data deste dia do caderno"}
                                   title={locale === "en" ? "Change day date" : "Alterar data do dia"}
@@ -1200,12 +1201,6 @@ export function NotebookWorkspace({
                                 </div>
                               ) : isEditingText ? (
                                 <div className="space-y-2 p-2">
-                                  <NotebookRichTextEditor
-                                    initialContent={
-                                      editingDocument ?? undefined
-                                    }
-                                    onChange={setEditingDocument}
-                                  />
                                   <div className="flex flex-wrap gap-2">
                                     <button
                                       type="button"
@@ -1233,6 +1228,12 @@ export function NotebookWorkspace({
                                       {t("notebook.cancel")}
                                     </button>
                                   </div>
+                                  <NotebookRichTextEditor
+                                    initialContent={
+                                      editingDocument ?? undefined
+                                    }
+                                    onChange={setEditingDocument}
+                                  />
                                 </div>
                               ) : (
                                 <div className="p-2 text-base leading-8 text-[#51452f]">
@@ -1250,11 +1251,6 @@ export function NotebookWorkspace({
                           safeSpreadIndex * pagesPerSpread + index ===
                             creatingTextPageIndex && (
                             <div className="mt-4 space-y-3 border-t border-[#d8c9a9] pt-4">
-                              <NotebookRichTextEditor
-                                initialContent={newDocument ?? undefined}
-                                onChange={setNewDocument}
-                                autoFocus
-                              />
                               <div className="flex flex-wrap gap-2">
                                 <button
                                   type="button"
@@ -1282,6 +1278,11 @@ export function NotebookWorkspace({
                                   {t("notebook.cancel")}
                                 </button>
                               </div>
+                              <NotebookRichTextEditor
+                                initialContent={newDocument ?? undefined}
+                                onChange={setNewDocument}
+                                autoFocus
+                              />
                             </div>
                           )}
                       </div>
