@@ -425,7 +425,7 @@ export default function NewListeningPage() {
       const dataUrl = await readAudioFile(file);
       const audioBase64 = dataUrl.split(",")[1];
       if (!audioBase64) throw new Error("Não foi possível ler o arquivo de áudio.");
-      const result = await listeningService.generateAudio(savedSlug, passage.id, voice, audioBase64);
+      const result = await listeningService.generateAudio(savedSlug, passage.id, voice, audioBase64, "UPLOAD");
       updatePassage(passage.id, (current) => ({ ...current, audio: result.audio }));
       setNotice("Áudio enviado e salvo com sucesso.");
     } catch (caught: unknown) {
