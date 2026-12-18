@@ -176,11 +176,13 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
     setError("");
     if (!name.trim() || !text.trim() || blanks.length === 0) {
       setError("Informe o título, o texto e pelo menos uma lacuna.");
+      focusInvalidField(!name.trim() ? "name" : "text");
       return;
     }
     const content = toContent(text, instructions, blanks);
     if (content.blanks.some((blank) => blank.answers.length === 0)) {
       setError("Cada lacuna precisa ter pelo menos uma resposta correta.");
+      focusFirstInvalidAnswer();
       return;
     }
     setSaving(true);
@@ -194,7 +196,14 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         await router.push(`/teacher/activities/fill-in-blanks/${encodeURIComponent(created.activity.slug)}/edit`);
       }
     } catch (caught: unknown) {
-      if (axios.isAxiosError(caught)) {\n        const responseData = caught.response?.data as { error?: { message?: string; details?: Array<{ field?: string }> } } | undefined;\n        const details = responseData?.error?.details ?? [];\n        setError(responseData?.error?.message ?? "Não foi possível salvar a atividade.");\n        if (details.length > 0) focusInvalidField(details[0].field ?? "");\n      } else {\n        setError("Não foi possível salvar a atividade.");\n      }
+      if (axios.isAxiosError(caught)) {
+        const responseData = caught.response?.data as { error?: { message?: string; details?: Array<{ field?: string }> } } | undefined;
+        const details = responseData?.error?.details ?? [];
+        setError(responseData?.error?.message ?? "Não foi possível salvar a atividade.");
+        if (details.length > 0) focusInvalidField(details[0].field ?? "");
+      } else {
+        setError("Não foi possível salvar a atividade.");
+      }
     } finally {
       setSaving(false);
     }
@@ -203,10 +212,10 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   return (
     <RoleBasedLayout area="teacher" allowedRoles={["TEACHER", "ADMIN"]} title={slug ? "Editar Fill in the Blanks" : "Nova atividade Fill in the Blanks"} description="Crie textos com lacunas para seus alunos completarem.">
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div><h1 className="text-2xl font-bold text-dark">Fill in the Blanks</h1><p className="mt-1 text-sm text-muted">Crie um texto com lacunas para seus alunos completarem.</p></div>
+        <div className="mb-6 flex justify-end">
           <Link href="/teacher/activities" className="text-sm font-semibold text-primary underline">Voltar às atividades</Link>
         </div>
+        <ActivityCoverSelector value={cover} onChange={setCover} disabled={saving} />
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
           <label className="text-sm font-medium text-dark">Título *
             <input ref={titleRef} id="fill-blanks-title" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={fieldClass} required />
@@ -228,7 +237,10 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
             <h2 className="font-semibold text-dark">Texto da atividade</h2>
             <button type="button" onClick={() => setShowAi(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus-ring"><Sparkles size={16} /> Criar com IA</button>
           </div>
-          {showAi && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">\n            <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-7">\n              <div className="flex items-start justify-between gap-4"><div><h3 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">Criar texto e lacunas com IA</h3><p className="mt-1 text-sm text-muted">Informe o tema e o objetivo pedagógico para gerar o conteúdo.</p></div><button type="button" onClick={() => setShowAi(false)} aria-label="Fechar" className="rounded-lg p-2 text-muted hover:bg-background focus-visible:outline-2 focus-visible:outline-focus-ring"><X size={18} /></button></div>\n              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {showAi && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+            <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-7">
+              <div className="flex items-start justify-between gap-4"><div><h3 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">Criar texto e lacunas com IA</h3><p className="mt-1 text-sm text-muted">Informe o tema e o objetivo pedagógico para gerar o conteúdo.</p></div><button type="button" onClick={() => setShowAi(false)} aria-label="Fechar" className="rounded-lg p-2 text-muted hover:bg-background focus-visible:outline-2 focus-visible:outline-focus-ring"><X size={18} /></button></div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-medium text-dark sm:col-span-2">Tema *<input value={topic} onChange={(event) => setTopic(event.target.value)} className={fieldClass} /></label>
             <label className="text-sm font-medium text-dark sm:col-span-2">Objetivo pedagógico *<input value={objective} onChange={(event) => setObjective(event.target.value)} className={fieldClass} /></label>
             <label className="text-sm font-medium text-dark">Quantidade aproximada de palavras<input type="number" min={50} max={600} value={wordCount} onChange={(event) => setWordCount(Number(event.target.value))} className={fieldClass} /></label>
