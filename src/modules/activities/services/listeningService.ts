@@ -39,7 +39,7 @@ export interface ListeningBlankInput {
   endOffset: number;
   expectedAnswer: string;
   alternatives: string[];
-  options: string[];
+  options?: string[];
   grammarCategory: string | null;
 }
 
@@ -113,8 +113,8 @@ export interface GenerateListeningAudioResponse {
       publicUrl: string | null;
       disclosure: string;
       status: "READY";
-      model: string;
-      voice: string;
+      model: string | null;
+      voice: string | null;
       textHash: string;
       durationSeconds: number | null;
     };
