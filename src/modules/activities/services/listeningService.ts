@@ -39,6 +39,7 @@ export interface ListeningBlankInput {
   endOffset: number;
   expectedAnswer: string;
   alternatives: string[];
+  options: string[];
   grammarCategory: string | null;
 }
 
@@ -124,6 +125,7 @@ export interface ListeningExecutionBlank {
   id: string;
   startOffset: number;
   endOffset: number;
+  options?: string[];
   grammarCategory?: string | null;
 }
 
