@@ -8,7 +8,7 @@ export interface FillInBlanksCopy {
   aiTitle: string; aiDescription: string; topic: string; objective: string; wordCount: string;
   gradeLevel: string; closeAi: string; cancel: string; generating: string; generateText: string;
   removeBlank: string; selectTextFirst: string; overlappingBlank: string; topicRequired: string;
-  objectiveRequired: string; wordCountInvalid: string; aiNoBlanks: string; titleRequired: string;
+  objectiveRequired: string; wordCountInvalid: string; aiNoBlanks: string; aiInvalidBlanks: string; titleRequired: string;
   textRequired: string; createOneBlank: string; answerRequired: string; updated: string;
   textChanged: string; operationFailed: string; defaultInstructions: string;
   characterCount: (length: number, blanks: number) => string;
