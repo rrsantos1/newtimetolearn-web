@@ -76,7 +76,7 @@ function PassageText({
             className="mx-1 inline-block min-h-10 max-w-full rounded-lg border border-primary/50 bg-background px-2 text-center text-base font-medium text-dark outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-80"
           >
             <option value="">Selecione...</option>
-            {[blank.expectedAnswer, ...blank.options].map((option) => <option key={option} value={option}>{option}</option>)}
+            {[blank.expectedAnswer, ...blank.options].sort((first, second) => first.localeCompare(second, "pt-BR")).map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         ) : (
           <input
