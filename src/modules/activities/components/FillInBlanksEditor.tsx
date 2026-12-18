@@ -237,16 +237,37 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
             <h2 className="font-semibold text-dark">Texto da atividade</h2>
             <button type="button" onClick={() => setShowAi(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus-ring"><Sparkles size={16} /> Criar com IA</button>
           </div>
-          {showAi && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-            <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-7">
-              <div className="flex items-start justify-between gap-4"><div><h3 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">Criar texto e lacunas com IA</h3><p className="mt-1 text-sm text-muted">Informe o tema e o objetivo pedagógico para gerar o conteúdo.</p></div><button type="button" onClick={() => setShowAi(false)} aria-label="Fechar" className="rounded-lg p-2 text-muted hover:bg-background focus-visible:outline-2 focus-visible:outline-focus-ring"><X size={18} /></button></div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="text-sm font-medium text-dark sm:col-span-2">Tema *<input value={topic} onChange={(event) => setTopic(event.target.value)} className={fieldClass} /></label>
-            <label className="text-sm font-medium text-dark sm:col-span-2">Objetivo pedagógico *<input value={objective} onChange={(event) => setObjective(event.target.value)} className={fieldClass} /></label>
-            <label className="text-sm font-medium text-dark">Quantidade aproximada de palavras<input type="number" min={50} max={600} value={wordCount} onChange={(event) => setWordCount(Number(event.target.value))} className={fieldClass} /></label>
-            <label className="text-sm font-medium text-dark">Faixa escolar<input value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} className={fieldClass} /></label>
-            <button type="button" disabled={loading || topic.trim().length < 2 || objective.trim().length < 2} onClick={() => void generateText()} className={buttonClass}>{loading ? "Gerando..." : "Gerar texto e lacunas"}</button>
-          </div>}
+          {showAi && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+              <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-7">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">Criar texto e lacunas com IA</h3>
+                    <p className="mt-1 text-sm text-muted">Informe o tema e o objetivo pedagógico para gerar o conteúdo.</p>
+                  </div>
+                  <button type="button" onClick={() => setShowAi(false)} aria-label="Fechar" className="rounded-lg p-2 text-muted hover:bg-background focus-visible:outline-2 focus-visible:outline-focus-ring"><X size={18} /></button>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="text-sm font-medium text-dark sm:col-span-2">Tema *
+                    <input value={topic} onChange={(event) => setTopic(event.target.value)} className={fieldClass} />
+                  </label>
+                  <label className="text-sm font-medium text-dark sm:col-span-2">Objetivo pedagógico *
+                    <input value={objective} onChange={(event) => setObjective(event.target.value)} className={fieldClass} />
+                  </label>
+                  <label className="text-sm font-medium text-dark">Quantidade aproximada de palavras
+                    <input type="number" min={50} max={600} value={wordCount} onChange={(event) => setWordCount(Number(event.target.value))} className={fieldClass} />
+                  </label>
+                  <label className="text-sm font-medium text-dark">Faixa escolar
+                    <input value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} className={fieldClass} />
+                  </label>
+                </div>
+                <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                  <button type="button" onClick={() => setShowAi(false)} disabled={loading} className={buttonClass}>Cancelar</button>
+                  <button type="button" disabled={loading || topic.trim().length < 2 || objective.trim().length < 2} onClick={() => void generateText()} className={buttonClass}>{loading ? "Gerando..." : "Gerar texto e lacunas"}</button>
+                </div>
+              </section>
+            </div>
+          )}
           <label htmlFor="fill-blanks-text" className="mt-4 block text-sm font-medium text-dark">Cole ou edite o texto abaixo. Para criar uma lacuna, selecione o trecho e clique em “Transformar seleção em lacuna”.</label>
           <textarea id="fill-blanks-text" ref={textRef} value={text} onChange={(event) => handleTextChange(event.target.value)} onSelect={captureSelection} rows={10} maxLength={4096} className={`${fieldClass} min-h-64 resize-y leading-7`} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
