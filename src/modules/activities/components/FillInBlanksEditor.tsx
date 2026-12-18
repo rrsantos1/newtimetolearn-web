@@ -187,7 +187,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
     }
     setSaving(true);
     try {
-      const input = { name: name.trim(), description: description.trim(), difficulty, coverMediaAssetId: cover?.id ?? null, content };
+      const input = { name: name.trim(), description: description.trim(), difficulty, ...(slug ? {} : { coverMediaAssetId: cover?.id ?? null }), content };
       if (slug) {
         await fillInBlanksService.edit(slug, input);
         setNotice("Atividade atualizada com sucesso.");
@@ -215,7 +215,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         <div className="mb-6 flex justify-end">
           <Link href="/teacher/activities" className="text-sm font-semibold text-primary underline">Voltar às atividades</Link>
         </div>
-        <ActivityCoverSelector value={cover} onChange={setCover} disabled={saving} />
+        {!slug && <ActivityCoverSelector value={cover} onChange={setCover} disabled={saving} />}
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
           <label className="text-sm font-medium text-dark">Título *
             <input ref={titleRef} id="fill-blanks-title" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={fieldClass} required />
