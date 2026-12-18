@@ -38,12 +38,19 @@ function sanitizeExecution(data: FillInBlanksExecution): FillInBlanksExecution {
       content: {
         ...data.version.content,
         text: maskedText,
-        blanks: rawBlanks.map((blank) => ({
-          id: blank.id,
-          startOffset: blank.startOffset,
-          endOffset: blank.endOffset,
-          choices: blank.choices ?? (blank.options?.length ? [...(blank.answers ?? []), ...blank.options] : []),
-        })),
+        blanks: rawBlanks.map((blank) => {
+          const choices = [...(blank.choices ?? (blank.options?.length ? [...(blank.answers ?? []), ...blank.options] : []))];
+          for (let index = choices.length - 1; index > 0; index -= 1) {
+            const target = Math.floor(Math.random() * (index + 1));
+            [choices[index], choices[target]] = [choices[target]!, choices[index]!];
+          }
+          return {
+            id: blank.id,
+            startOffset: blank.startOffset,
+            endOffset: blank.endOffset,
+            choices,
+          };
+        }),
       },
     },
   };
