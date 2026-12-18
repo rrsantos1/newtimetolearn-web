@@ -2,7 +2,11 @@ import { AxiosError, AxiosHeaders } from "axios";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useRouter } from "next/router";
-import api, { AUTH_TOKEN_KEY, renewAccessToken } from "@/lib/api";
+import api, {
+  AUTH_TOKEN_KEY,
+  getAccessTokenExpirationMs,
+  renewAccessToken,
+} from "@/lib/api";
 import type {
   AuthUser,
   UserProfileResponse,
@@ -19,6 +23,7 @@ vi.mock("@/lib/api", () => ({
     post: vi.fn(),
   },
   renewAccessToken: vi.fn(),
+  getAccessTokenExpirationMs: vi.fn(() => null),
   AUTH_TOKEN_KEY: "timetolearn_access_token",
   AUTH_SESSION_HINT_KEY: "timetolearn_session_hint",
 }));
@@ -94,6 +99,7 @@ describe("AuthContext", () => {
       isAxiosError: true,
       response: { status: 401 },
     } as never);
+    vi.mocked(getAccessTokenExpirationMs).mockReturnValue(null);
     replaceMock.mockReset();
   });
 
