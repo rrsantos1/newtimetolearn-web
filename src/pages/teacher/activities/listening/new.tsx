@@ -38,6 +38,15 @@ interface PassageDraft extends ListeningPassageInput {
   audio?: ListeningPassageInput["audio"];
 }
 
+function readAudioFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Não foi possível ler o arquivo de áudio."));
+    reader.onerror = () => reject(new Error("Não foi possível ler o arquivo de áudio."));
+    reader.readAsDataURL(file);
+  });
+}
+
 function newPassage(id: string = crypto.randomUUID()): PassageDraft {
   return {
     id,
@@ -81,7 +90,8 @@ function makeSuggestedBlanks(
       endOffset,
       expectedAnswer: text.slice(startOffset, endOffset),
       alternatives: [],
-      grammarCategory: null,
+      options: [],
+      grammarCategory: null;
     });
   }
   return blanks.sort((first, second) => first.startOffset - second.startOffset);
@@ -235,6 +245,7 @@ export default function NewListeningPage() {
       endOffset,
       expectedAnswer,
       alternatives: [],
+      options: [],
       grammarCategory: null,
     };
     updatePassage(passage.id, (current) => ({
@@ -401,6 +412,29 @@ export default function NewListeningPage() {
     }
   }
 
+  async function handleUploadAudio(passage: PassageDraft, file: File | undefined): Promise<void> {
+    if (!savedSlug || !file) return;
+    if (file.type !== "audio/mpeg" || !file.name.toLowerCase().endsWith(".mp3") || file.size > 20 * 1024 * 1024) {
+      setError("Envie um arquivo MP3 de até 20 MB.");
+      return;
+    }
+    setError("");
+    setNotice("");
+    setGeneratingId(passage.id);
+    try {
+      const dataUrl = await readAudioFile(file);
+      const audioBase64 = dataUrl.split(",")[1];
+      if (!audioBase64) throw new Error("Não foi possível ler o arquivo de áudio.");
+      const result = await listeningService.generateAudio(savedSlug, passage.id, voice, audioBase64);
+      updatePassage(passage.id, (current) => ({ ...current, audio: result.audio }));
+      setNotice("Áudio enviado e salvo com sucesso.");
+    } catch (caught: unknown) {
+      setError(errorMessage(caught, t));
+    } finally {
+      setGeneratingId("");
+    }
+  }
+
   async function handleGenerateAudio(passage: PassageDraft): Promise<void> {
     if (!savedSlug) return;
     setError("");
@@ -556,6 +590,10 @@ export default function NewListeningPage() {
                     ? t("activity.listening.generatingPreview")
                     : t("activity.listening.listenPreview")}
                 </button>
+                <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
+                  <FileAudio aria-hidden="true" size={17} /> Enviar MP3
+                  <input type="file" accept=".mp3,audio/mpeg" className="sr-only" aria-label={`Enviar áudio para ${passage.title || "texto"}`} onChange={(event) => { void handleUploadAudio(passage, event.target.files?.[0]); event.currentTarget.value = ""; }} />
+                </label>
                 <button
                   type="button"
                   onClick={() => void handleGenerateAudio(passage)}
@@ -932,6 +970,8 @@ export default function NewListeningPage() {
                             "activity.listening.alternativePlaceholder",
                           )}
                         />
+                        <label htmlFor={`blank-options-${blank.id}`} className="mt-3 block text-xs font-medium text-muted">Opções do select (separadas por ponto e vírgula)</label>
+                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()).filter(Boolean) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder="Ex.: was; were; did" />
                       </div>
                       <button
                         type="button"
