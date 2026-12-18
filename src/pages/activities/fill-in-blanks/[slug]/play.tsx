@@ -69,11 +69,12 @@ export default function PlayFillInBlanksPage() {
     let cancelled = false;
     async function load(): Promise<void> {
       try {
-        const data = user
+        const loaded = user
           ? await fillInBlanksService.getExecution(slug)
           : await getPublicActivityExecutionService.execute<FillInBlanksExecution>(slug);
         if (cancelled) return;
-        if (data.type !== "fill_in_blanks" || data.version.content.blanks.length === 0) throw new Error("Esta atividade ainda não está pronta para execução.");
+        if (loaded.type !== "fill_in_blanks" || loaded.version.content.blanks.length === 0) throw new Error("Esta atividade ainda não está pronta para execução.");
+        const data = sanitizeExecution(loaded);
         setActivity(data);
         try { setRanking(await fillInBlanksService.getRanking(slug)); } catch { setRanking([]); }
       } catch (caught: unknown) {
