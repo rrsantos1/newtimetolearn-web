@@ -164,8 +164,9 @@ export const activityCatalog: readonly ActivityCatalogItem[] = [
   {
     type: "fill_in_blanks",
     label: "Preencher lacunas",
-    description: "Complete vários campos dentro de uma atividade.",
-    available: false,
+    description: "Complete lacunas em textos com respostas digitadas ou alternativas.",
+    createHref: "/teacher/activities/fill-in-blanks/new",
+    available: true,
   },
   {
     type: "mole_hit",

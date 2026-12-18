@@ -150,6 +150,7 @@ export const getServerSideProps: GetServerSideProps<CategoryPageProps> = async (
 function getPlayHref(activity: ListedActivity): string {
   const routeByType: Partial<Record<ActivityType, string>> = {
     listening: "listening",
+    fill_in_blanks: "fill-in-blanks",
     quiz: "quiz",
     word_search: "word-search",
     crossword: "crossword",

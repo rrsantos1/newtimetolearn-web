@@ -75,6 +75,7 @@ export default function Home() {
     if (activity.type === "crossword") return `/activities/crossword/${slug}/play`;
     if (activity.type === "memory") return `/activities/memory/${slug}/play`;
     if (activity.type === "listening") return `/activities/listening/${slug}/play`;
+    if (activity.type === "fill_in_blanks") return `/activities/fill-in-blanks/${slug}/play`;
     if (activity.type === "multiple_choice") return `/activities/multiple-choice/${slug}/play`;
     if (activity.type === "word_matching") return `/activities/word-matching/${slug}/play`;
     if (activity.type === "sentence_completion") return `/activities/sentence-completion/${slug}/play`;

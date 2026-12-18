@@ -74,6 +74,7 @@ const supportedActivityTypes: readonly ActivityType[] = [
   "memory",
   "word_matching",
   "sentence_completion",
+  "fill_in_blanks",
   "mole_hit",
 ];
 
@@ -88,6 +89,7 @@ function getPlayHref(activity: ListedActivity): string {
     crossword: "crossword",
     memory: "memory",
     listening: "listening",
+    fill_in_blanks: "fill-in-blanks",
     multiple_choice: "multiple-choice",
     word_matching: "word-matching",
     sentence_completion: "sentence-completion",

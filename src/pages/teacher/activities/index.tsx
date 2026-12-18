@@ -122,6 +122,7 @@ function canEditActivity(activity: ListedActivity): boolean {
       activity.type !== "quiz" &&
       activity.type !== "memory" &&
       activity.type !== "listening" &&
+      activity.type !== "fill_in_blanks" &&
       activity.type !== "word_matching" &&
       activity.type !== "sentence_completion" &&
       activity.type !== "sentence_order" &&
@@ -158,6 +159,8 @@ function getEditHref(activity: ListedActivity): string {
     return "/teacher/activities/memory/" + slug + "/edit";
   if (activity.type === "listening")
     return "/teacher/activities/listening/" + slug + "/edit";
+  if (activity.type === "fill_in_blanks")
+    return "/teacher/activities/fill-in-blanks/" + slug + "/edit";
   if (activity.type === "word_matching")
     return "/teacher/activities/word-matching/" + slug + "/edit";
   if (activity.type === "sentence_completion")
