@@ -91,7 +91,7 @@ function makeSuggestedBlanks(
       expectedAnswer: text.slice(startOffset, endOffset),
       alternatives: [],
       options: [],
-      grammarCategory: null;
+      grammarCategory: null,
     });
   }
   return blanks.sort((first, second) => first.startOffset - second.startOffset);
