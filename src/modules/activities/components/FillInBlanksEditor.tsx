@@ -69,11 +69,12 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    if (!slug || !router.isReady) return;
+    const activitySlug = slug;
+    if (!activitySlug || !router.isReady) return;
     let cancelled = false;
     async function load(): Promise<void> {
       try {
-        const data = await fillInBlanksService.get(slug);
+        const data = await fillInBlanksService.get(activitySlug);
         if (cancelled) return;
         setName(data.name);
         setDescription(data.description ?? "");
@@ -185,7 +186,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   }
 
   return (
-    <RoleBasedLayout>
+    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER", "ADMIN"]} title={slug ? "Editar Fill in the Blanks" : "Nova atividade Fill in the Blanks"} description="Crie textos com lacunas para seus alunos completarem.">
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div><h1 className="text-2xl font-bold text-dark">Fill in the Blanks</h1><p className="mt-1 text-sm text-muted">Crie um texto com lacunas para seus alunos completarem.</p></div>
