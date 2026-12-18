@@ -110,6 +110,10 @@ export const marketplaceService = {
     const base = api.defaults.baseURL?.replace(/\/$/, "") ?? "";
     return `${base}/marketplace/${encodeURIComponent(slug)}/cover`;
   },
+  previewVideoUrl(slug: string) {
+    const base = api.defaults.baseURL?.replace(/\/$/, "") ?? "";
+    return `${base}/marketplace/${encodeURIComponent(slug)}/preview-video`;
+  },
   previewUrl(slug: string, page: number) {
     const base = api.defaults.baseURL?.replace(/\/$/, "") ?? "";
     return `${base}/marketplace/${encodeURIComponent(slug)}/preview/${page}`;
