@@ -307,7 +307,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-label="Publicidade" className="mx-auto w-full max-w-[1200px] px-5 pb-8 sm:px-8 lg:px-10">
+      <section aria-label="Publicidade" className="mx-auto w-full max-w-300 px-5 pb-8 sm:px-8 lg:px-10">
         <TeacherAdSlot placement="public-home-bottom" />
       </section>
 

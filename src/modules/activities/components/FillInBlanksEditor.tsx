@@ -409,7 +409,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
       </main>
 
       {showAiModal && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowAiModal(false); }}>
+        <div className="fixed inset-0 z-70 flex items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowAiModal(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="my-4 max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-xl sm:my-8 sm:p-7">
             <div className="flex items-start gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-300 text-gray-900"><Sparkles size={20} aria-hidden="true" /></span>

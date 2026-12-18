@@ -14,6 +14,7 @@ const defaultCovers: Partial<Record<ActivityType, string>> = {
   hangman: "/images/activities/hangman.png",
   roulette: "/images/activities/roulette.png",
   board_game: "/images/activities/board-game.png",
+  fill_in_blanks: "/images/activities/fill-in-blank.png",
 };
 
 export function getActivityCoverImage(
