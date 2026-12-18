@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import Link from "next/link";
-import { Sparkles, Trash2 } from "lucide-react";
+import { Sparkles, Trash2, X } from "lucide-react";
+import { ActivityCoverSelector, type ActivityCoverSelection } from "@/modules/activities/components/ActivityCoverSelector";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { fillInBlanksService } from "@/modules/activities/services/fillInBlanksService";
 import type { FillInBlanksBlank, FillInBlanksContent } from "@/modules/activities/services/fillInBlanksService";
@@ -51,7 +52,10 @@ function findOccurrences(text: string, answer: string, used: Array<{ startOffset
 export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const router = useRouter();
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const answerRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [name, setName] = useState("");
+  const [cover, setCover] = useState<ActivityCoverSelection | null>(null);
   const [description, setDescription] = useState("");
   const [difficulty, setDifficulty] = useState<"EASY" | "MEDIUM" | "HARD">("MEDIUM");
   const [instructions, setInstructions] = useState("Complete as lacunas do texto.");
@@ -67,6 +71,21 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  function focusInvalidField(field: string): void {
+    const normalized = field.toLowerCase();
+    const target = normalized.includes("name") || normalized.includes("title") ? titleRef.current
+      : normalized.includes("text") ? textRef.current
+      : normalized.includes("answer") ? Object.values(answerRefs.current).find(Boolean) ?? null
+      : null;
+    target?.focus();
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function focusFirstInvalidAnswer(): void {
+    const invalid = blanks.find((blank) => !blank.answersText.split(",").some((answer) => answer.trim()));
+    if (invalid) focusInvalidField("answer");
+  }
 
   useEffect(() => {
     async function load(activitySlug: string): Promise<void> {
@@ -166,7 +185,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
     }
     setSaving(true);
     try {
-      const input = { name: name.trim(), description: description.trim(), difficulty, content };
+      const input = { name: name.trim(), description: description.trim(), difficulty, coverMediaAssetId: cover?.id ?? null, content };
       if (slug) {
         await fillInBlanksService.edit(slug, input);
         setNotice("Atividade atualizada com sucesso.");
@@ -175,7 +194,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         await router.push(`/teacher/activities/fill-in-blanks/${encodeURIComponent(created.activity.slug)}/edit`);
       }
     } catch (caught: unknown) {
-      setError(axios.isAxiosError(caught) ? (caught.response?.data as { error?: { message?: string } } | undefined)?.error?.message ?? "Não foi possível salvar a atividade." : "Não foi possível salvar a atividade.");
+      if (axios.isAxiosError(caught)) {\n        const responseData = caught.response?.data as { error?: { message?: string; details?: Array<{ field?: string }> } } | undefined;\n        const details = responseData?.error?.details ?? [];\n        setError(responseData?.error?.message ?? "Não foi possível salvar a atividade.");\n        if (details.length > 0) focusInvalidField(details[0].field ?? "");\n      } else {\n        setError("Não foi possível salvar a atividade.");\n      }
     } finally {
       setSaving(false);
     }
@@ -190,7 +209,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         </div>
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
           <label className="text-sm font-medium text-dark">Título *
-            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={fieldClass} required />
+            <input ref={titleRef} id="fill-blanks-title" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={fieldClass} required />
           </label>
           <label className="text-sm font-medium text-dark">Dificuldade
             <select value={difficulty} onChange={(event) => setDifficulty(event.target.value as typeof difficulty)} className={fieldClass}>
@@ -207,9 +226,9 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         <section className="mt-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold text-dark">Texto da atividade</h2>
-            <button type="button" onClick={() => setShowAi((current) => !current)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus-ring"><Sparkles size={16} /> Criar com IA</button>
+            <button type="button" onClick={() => setShowAi(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus-ring"><Sparkles size={16} /> Criar com IA</button>
           </div>
-          {showAi && <div className="mt-4 grid gap-3 rounded-xl bg-amber-50 p-4 sm:grid-cols-2">
+          {showAi && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">\n            <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-5 shadow-xl sm:p-7">\n              <div className="flex items-start justify-between gap-4"><div><h3 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">Criar texto e lacunas com IA</h3><p className="mt-1 text-sm text-muted">Informe o tema e o objetivo pedagógico para gerar o conteúdo.</p></div><button type="button" onClick={() => setShowAi(false)} aria-label="Fechar" className="rounded-lg p-2 text-muted hover:bg-background focus-visible:outline-2 focus-visible:outline-focus-ring"><X size={18} /></button></div>\n              <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-medium text-dark sm:col-span-2">Tema *<input value={topic} onChange={(event) => setTopic(event.target.value)} className={fieldClass} /></label>
             <label className="text-sm font-medium text-dark sm:col-span-2">Objetivo pedagógico *<input value={objective} onChange={(event) => setObjective(event.target.value)} className={fieldClass} /></label>
             <label className="text-sm font-medium text-dark">Quantidade aproximada de palavras<input type="number" min={50} max={600} value={wordCount} onChange={(event) => setWordCount(Number(event.target.value))} className={fieldClass} /></label>
@@ -228,7 +247,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
           {blanks.length === 0 ? <p className="mt-3 text-sm text-muted">Nenhuma lacuna criada. Selecione um trecho do texto ou gere as lacunas com IA.</p> : <div className="mt-4 space-y-4">
             {blanks.map((blank, index) => <article key={blank.id} className="rounded-xl border border-border p-3 sm:p-4">
               <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-muted">Lacuna {index + 1}</p><p className="mt-1 font-medium text-dark">“{text.slice(blank.startOffset, blank.endOffset)}”</p></div><button type="button" onClick={() => setBlanks((current) => current.filter((item) => item.id !== blank.id))} aria-label={`Remover lacuna ${index + 1}`} className="rounded-lg p-2 text-red-600 focus-visible:outline-2 focus-visible:outline-focus-ring"><Trash2 size={18} /></button></div>
-              <label className="mt-3 block text-sm font-medium text-dark">Respostas corretas (separe por vírgula)<input value={blank.answersText} onChange={(event) => updateBlank(blank.id, "answersText", event.target.value)} className={fieldClass} /></label>
+              <label className="mt-3 block text-sm font-medium text-dark">Respostas corretas (separe por vírgula)<input ref={(element) => { answerRefs.current[blank.id] = element; }} value={blank.answersText} onChange={(event) => updateBlank(blank.id, "answersText", event.target.value)} className={fieldClass} aria-invalid={!blank.answersText.split(",").some((answer) => answer.trim())} /></label>
               <label className="mt-3 block text-sm font-medium text-dark">Opções adicionais do combo box (opcional; as respostas corretas também aparecem automaticamente. Se vazio, o aluno digitará a resposta)<input value={blank.optionsText} onChange={(event) => updateBlank(blank.id, "optionsText", event.target.value)} className={fieldClass} placeholder="Alternativa 1, Alternativa 2, Alternativa 3" /></label>
             </article>)}
           </div>}
