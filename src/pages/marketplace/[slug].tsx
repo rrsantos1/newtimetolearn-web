@@ -195,6 +195,34 @@ export default function MarketplaceProductPage() {
 
               <div className="min-w-0">
                 {product.preview_pages > 0 ? (
+                  product.preview_video_available ? (
+                    <section aria-labelledby="preview-title">
+                      <div>
+                        <h2 id="preview-title" className="text-xl font-bold text-dark">
+                          {t("marketplace.presentationPreview")}
+                        </h2>
+                        <p className="mt-1 text-sm text-muted">
+                          {t("marketplace.previewWatermark")}
+                        </p>
+                      </div>
+                      <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-slate-950 shadow-sm">
+                        <video
+                          key={product.slug}
+                          controls
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="aspect-video w-full"
+                          aria-label={t("marketplace.presentationPreview")}
+                        >
+                          <source src={marketplaceService.previewVideoUrl(product.slug)} type="video/mp4" />
+                          {t("marketplace.videoNotSupported")}
+                        </video>
+                      </div>
+                    </section>
+                  ) : (
                   <section aria-labelledby="preview-title">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
@@ -278,6 +306,7 @@ export default function MarketplaceProductPage() {
                       ))}
                     </div>
                   </section>
+                  )
                 ) : (
                   <section className="rounded-2xl border border-border bg-white p-6">
                     <h2 className="text-xl font-bold text-dark">
