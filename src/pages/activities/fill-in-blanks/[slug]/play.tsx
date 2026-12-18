@@ -151,7 +151,7 @@ export default function PlayFillInBlanksPage() {
   }
 
   return (
-    <PublicActivityLayout>
+    <PublicActivityLayout title="Fill in the Blanks" description="Complete as lacunas do texto.">
       <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
         <div className="mb-5 flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-primary underline">Voltar</Link><span className="text-xs text-muted">Fill in the Blanks</span></div>
         {loading ? <p className="py-12 text-center text-muted">Carregando atividade...</p> : activity ? <>
