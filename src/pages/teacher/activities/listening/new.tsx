@@ -89,7 +89,7 @@ function makeSuggestedBlanks(
       startOffset,
       endOffset,
       expectedAnswer: text.slice(startOffset, endOffset),
-      alternatives: [],
+      alternatives: [text.slice(startOffset, endOffset)],
       options: [],
       grammarCategory: null,
     });
@@ -245,7 +245,7 @@ export default function NewListeningPage() {
       startOffset,
       endOffset,
       expectedAnswer,
-      alternatives: [],
+      alternatives: [expectedAnswer],
       options: [],
       grammarCategory: null,
     };
@@ -311,7 +311,7 @@ export default function NewListeningPage() {
             id,
             title: title.trim(),
             text,
-            blanks,
+            blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })),
           })),
         },
       });
@@ -1004,7 +1004,7 @@ export default function NewListeningPage() {
                           )}
                         />
                         <label htmlFor={`blank-options-${blank.id}`} className="mt-3 block text-xs font-medium text-muted">Opções do select (separadas por ponto e vírgula)</label>
-                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()).filter(Boolean) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder="Ex.: was; were; did" />
+                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder="Ex.: was; were; did" />
                       </div>
                       <button
                         type="button"
