@@ -73,8 +73,11 @@ function appendValidationDetails(error: unknown): void {
     return [field ? `${field}: ${message}` : message];
   });
 
-  if (details.length === 0 || typeof payload.message !== "string") return;
-  payload.message = [payload.message, ...details].join(" | ");
+  if (details.length === 0) return;
+  const summary = typeof payload.message === "string" && payload.message.trim()
+    ? payload.message.trim()
+    : "Dados inválidos.";
+  payload.message = [summary, ...details].join(" | ");
 }
 
 export async function renewAccessToken(): Promise<string> {
