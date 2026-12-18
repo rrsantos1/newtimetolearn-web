@@ -114,7 +114,10 @@ api.interceptors.response.use(
       return await api.request(originalRequest);
     } catch (refreshError: unknown) {
       window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-      if (axios.isAxiosError(refreshError) && refreshError.response?.status >= 400 && refreshError.response.status < 500) {
+      const refreshStatus = axios.isAxiosError(refreshError)
+        ? refreshError.response?.status
+        : undefined;
+      if (refreshStatus !== undefined && refreshStatus >= 400 && refreshStatus < 500) {
         window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
       }
       if (window.location.pathname !== "/login") {
