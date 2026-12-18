@@ -591,7 +591,7 @@ export default function NewListeningPage() {
                     : t("activity.listening.listenPreview")}
                 </button>
                 <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
-                  <FileAudio aria-hidden="true" size={17} /> Enviar MP3
+                  <FileAudio aria-hidden="true" size={17} /> Enviar MP3 (até 20 MB)
                   <input type="file" accept=".mp3,audio/mpeg" className="sr-only" aria-label={`Enviar áudio para ${passage.title || "texto"}`} onChange={(event) => { void handleUploadAudio(passage, event.target.files?.[0]); event.currentTarget.value = ""; }} />
                 </label>
                 <button
