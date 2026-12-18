@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
-import api, { AUTH_TOKEN_KEY, renewAccessToken } from "@/lib/api";
+import api, { AUTH_SESSION_HINT_KEY, AUTH_TOKEN_KEY, renewAccessToken } from "@/lib/api";
 import type {
   AuthUser,
   UserProfileResponse,
@@ -42,6 +42,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(() => {
     void api.post("/auth/logout").catch(() => undefined);
     window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
     setUser(null);
     setSessionError(false);
 
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const setSession = useCallback(
     (token: string, authenticatedUser: AuthUser) => {
       window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+      window.localStorage.setItem(AUTH_SESSION_HINT_KEY, "1");
       setUser(authenticatedUser);
       setSessionError(false);
       setIsLoading(false);
@@ -95,6 +97,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       try {
         if (!window.sessionStorage.getItem(AUTH_TOKEN_KEY)) {
+          if (!window.localStorage.getItem(AUTH_SESSION_HINT_KEY)) {
+            setUser(null);
+            return;
+          }
           await renewAccessToken();
         }
 
@@ -111,8 +117,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       } catch (error: unknown) {
         if (cancelled) return;
 
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
+        if (axios.isAxiosError(error) && error.response?.status && error.response.status >= 400 && error.response.status < 500) {
           window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+          window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
           setUser(null);
           setSessionError(false);
         } else if (axios.isAxiosError(error) && !error.response) {
