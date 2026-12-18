@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useMemo, useState } from "react";\nimport type { ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import Link from "next/link";
@@ -30,7 +31,8 @@ export default function PlayFillInBlanksPage() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [answers, setAnswers] = useState<Answers>({});
   const [sessionToken, setSessionToken] = useState("");
-  const [result, setResult] = useState<FillInBlanksResult | null>(null);\n  const [ranking, setRanking] = useState<FillInBlanksResult["ranking"]>([]);
+  const [result, setResult] = useState<FillInBlanksResult | null>(null);
+  const [ranking, setRanking] = useState<FillInBlanksResult["ranking"]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -45,7 +47,8 @@ export default function PlayFillInBlanksPage() {
           : await getPublicActivityExecutionService.execute<FillInBlanksExecution>(slug);
         if (cancelled) return;
         if (data.type !== "fill_in_blanks" || data.version.content.blanks.length === 0) throw new Error("Esta atividade ainda não está pronta para execução.");
-        setActivity(data);\n        try { setRanking(await fillInBlanksService.getRanking(slug)); } catch { setRanking([]); }
+        setActivity(data);
+        try { setRanking(await fillInBlanksService.getRanking(slug)); } catch { setRanking([]); }
       } catch (caught: unknown) {
         if (!cancelled) setError(getError(caught));
       } finally {
