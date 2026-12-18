@@ -94,6 +94,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/sentence-completion"/>
   </url>
   <url>
+    <loc>https://timetolearn.com.br/activities/fill-in-blanks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/fill-in-blanks"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/fill-in-blanks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://timetolearn.com.br/activities/fill-in-blanks"/>
+  </url>
+  <url>
     <loc>https://timetolearn.com.br/activities/mole-hit</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://timetolearn.com.br/activities/mole-hit"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://timetolearn.com.br/pt-BR/activities/mole-hit"/>
