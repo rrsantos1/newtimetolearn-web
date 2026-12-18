@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import Link from "next/link";
-import { LoaderCircle, Sparkles, Trash2, X } from "lucide-react";
+import { CheckCircle2, LoaderCircle, Sparkles, Trash2, X } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getFillInBlanksCopy } from "@/modules/activities/i18n/fillInBlanksTranslations";
@@ -64,9 +64,16 @@ function getApiError(error: unknown, fallbackMessage: string): { message: string
       error?: { message?: string; details?: Array<{ field?: string; message?: string }> };
       message?: string;
     } | undefined;
-    const detail = data?.error?.details?.find((item) => Boolean(item.field));
+    const details = data?.error?.details ?? [];
+    const validationLines = details
+      .filter((item) => Boolean(item.field || item.message))
+      .map((item) => [item.field, item.message].filter(Boolean).join(": "));
+    const detail = details.find((item) => Boolean(item.field));
+    const isValidationError = data?.error?.code === "VALIDATION_ERROR";
     return {
-      message: data?.error?.message ?? detail?.message ?? data?.message ?? fallbackMessage,
+      message: isValidationError && validationLines.length > 0
+        ? [data?.error?.message ?? fallbackMessage, ...validationLines].join("\\n")
+        : data?.error?.message ?? data?.message ?? fallbackMessage,
       ...(detail?.field ? { field: detail.field } : {}),
     };
   }
@@ -100,6 +107,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const [generatedDraft, setGeneratedDraft] = useState<{ title: string; text: string; blanks: BlankDraft[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savedSlug, setSavedSlug] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
@@ -311,7 +319,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         setNotice(copy.updated);
       } else {
         const created = await fillInBlanksService.create(input);
-        await router.push(`/teacher/activities/fill-in-blanks/${encodeURIComponent(created.activity.slug)}/edit`);
+        setSavedSlug(created.activity.slug);
       }
     } catch (caught: unknown) {
       const apiError = getApiError(caught, copy.operationFailed);
@@ -342,6 +350,21 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         </Link>
       }
     >
+      {savedSlug ? (
+        <section className="rounded-2xl border border-green-200 bg-green-50 p-5" role="status">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 text-green-700" size={22} />
+            <div>
+              <h2 className="font-semibold text-green-900">Atividade salva com sucesso!</h2>
+              <p className="mt-1 text-sm leading-6 text-green-800">A atividade foi criada como rascunho e está disponível na sua lista de atividades.</p>
+              <Link href="/teacher/activities" className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-white px-4 text-sm font-semibold text-green-900 ring-1 ring-green-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+                Ver minhas atividades
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : (
+      <>
       <main className="w-full px-0 py-2">
 
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
@@ -472,6 +495,8 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
             </div>
           </section>
         </div>
+      )}
+      </>
       )}
     </RoleBasedLayout>
   );
