@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";\nimport type { ReactNode } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import Link from "next/link";
@@ -88,10 +88,10 @@ export default function PlayFillInBlanksPage() {
     }
   }
 
-  function renderText(): React.ReactNode {
+  function renderText(): ReactNode {
     if (!activity) return null;
     const text = activity.version.content.text;
-    const parts: React.ReactNode[] = [];
+    const parts: ReactNode[] = [];
     let cursor = 0;
     blanks.forEach((blank, index) => {
       if (blank.startOffset < cursor || blank.endOffset > text.length) return;
