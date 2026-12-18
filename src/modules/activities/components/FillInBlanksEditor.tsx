@@ -4,6 +4,8 @@ import axios from "axios";
 import Link from "next/link";
 import { LoaderCircle, Sparkles, Trash2, X } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
+import { useTranslation } from "@/hooks/useTranslation";
+import { getFillInBlanksCopy } from "@/modules/activities/i18n/fillInBlanksTranslations";
 import { ActivityCoverSelector } from "@/modules/activities/components/ActivityCoverSelector";
 import type { ActivityCoverSelection } from "@/modules/activities/components/ActivityCoverSelector";
 import { fillInBlanksService } from "@/modules/activities/services/fillInBlanksService";
@@ -30,7 +32,7 @@ function toDraft(blank: FillInBlanksBlank): BlankDraft {
 function toContent(text: string, instructions: string, blanks: BlankDraft[]): FillInBlanksContent {
   return {
     language: "pt-BR",
-    instructions: instructions.trim() || "Complete as lacunas do texto.",
+    instructions: instructions.trim() || copy.defaultInstructions,
     text,
     blanks: blanks.map(({ id, startOffset, endOffset, answersText, optionsText }) => ({
       id,
@@ -64,7 +66,7 @@ function getApiError(error: unknown): { message: string; field?: string } {
     } | undefined;
     const detail = data?.error?.details?.find((item) => Boolean(item.field));
     return {
-      message: data?.error?.message ?? detail?.message ?? data?.message ?? "Não foi possível concluir a operação.",
+      message: data?.error?.message ?? detail?.message ?? data?.message ?? copy.operationFailed,
       ...(detail?.field ? { field: detail.field } : {}),
     };
   }
@@ -73,6 +75,8 @@ function getApiError(error: unknown): { message: string; field?: string } {
 
 export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const router = useRouter();
+  const { locale } = useTranslation();
+  const copy = getFillInBlanksCopy(locale);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const answerRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -145,7 +149,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
     setText(value);
     setBlanks([]);
     setInvalidFields((current) => current.filter((field) => field !== "text"));
-    setNotice("O texto foi alterado. As lacunas anteriores foram removidas; selecione novamente os trechos desejados.");
+    setNotice(copy.textChanged);
   }
 
   function captureSelection(): void {
@@ -157,13 +161,13 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   function addSelectedBlank(): void {
     const value = selection.value;
     if (!value.trim() || selection.end <= selection.start) {
-      setError("Selecione primeiro uma palavra ou expressão no texto.");
+      setError(copy.selectTextFirst);
       setInvalidFields(["text"]);
       focusField("text");
       return;
     }
     if (blanks.some((blank) => selection.start < blank.endOffset && selection.end > blank.startOffset)) {
-      setError("O trecho selecionado se sobrepõe a outra lacuna.");
+      setError(copy.overlappingBlank);
       setInvalidFields(["text"]);
       focusField("text");
       return;
@@ -198,17 +202,17 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
 
   async function generateText(): Promise<void> {
     if (topic.trim().length < 2) {
-      setError("Informe o tema da atividade.");
+      setError(copy.topicRequired);
       focusField("topic");
       return;
     }
     if (objective.trim().length < 2) {
-      setError("Informe o objetivo pedagógico.");
+      setError(copy.objectiveRequired);
       focusField("objective");
       return;
     }
     if (!Number.isInteger(wordCount) || wordCount < 50 || wordCount > 600) {
-      setError("A quantidade de palavras deve ficar entre 50 e 600.");
+      setError(copy.wordCountInvalid);
       return;
     }
     setLoading(true);
@@ -238,7 +242,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         });
       }
       if (generatedBlanks.length === 0) {
-        setError("A IA gerou um texto sem lacunas válidas. Tente novamente com outro tema ou objetivo.");
+        setError(copy.aiNoBlanks);
         return;
       }
       setName((current) => current || generated.title);
@@ -246,7 +250,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
       setBlanks(generatedBlanks.sort((a, b) => a.startOffset - b.startOffset));
       setInvalidFields([]);
       setShowAiModal(false);
-      setNotice(`Texto gerado com ${generatedBlanks.length} lacunas. Revise as respostas antes de salvar.`);
+      setNotice(copy.generatedNotice(generatedBlanks.length));
       aiButtonRef.current?.focus();
     } catch (caught: unknown) {
       setError(getApiError(caught).message);
@@ -269,10 +273,10 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
     if (missing.length > 0) {
       setInvalidFields(missing);
       const first = missing[0] ?? "name";
-      setError(first === "name" ? "Informe o título da atividade."
-        : first === "text" ? "Informe o texto da atividade."
-        : first === "blanks" ? "Crie pelo menos uma lacuna no texto."
-        : "Cada lacuna precisa ter pelo menos uma resposta correta.");
+      setError(first === "name" ? copy.titleRequired
+        : first === "text" ? copy.textRequired
+        : first === "blanks" ? copy.createOneBlank
+        : copy.answerRequired);
       focusField(first === "answer" || first.startsWith("answer:") ? "answer" : first);
       if (first.startsWith("answer:")) {
         const target = answerRefs.current[first.slice("answer:".length)];
@@ -292,7 +296,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
       };
       if (slug) {
         await fillInBlanksService.edit(slug, input);
-        setNotice("Atividade atualizada com sucesso.");
+        setNotice(copy.updated);
       } else {
         const created = await fillInBlanksService.create(input);
         await router.push(`/teacher/activities/fill-in-blanks/${encodeURIComponent(created.activity.slug)}/edit`);
@@ -320,21 +324,21 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
 
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
           <div>
-            <label htmlFor="fill-blanks-name" className="text-sm font-medium text-dark">Título *</label>
+            <label htmlFor="fill-blanks-name" className="text-sm font-medium text-dark">{copy.title}</label>
             <input id="fill-blanks-name" ref={nameRef} value={name} onChange={(event) => setName(event.target.value)} maxLength={120} className={`${fieldClass} ${invalidFields.includes("name") ? invalidFieldClass : ""}`} aria-invalid={invalidFields.includes("name")} required />
           </div>
           <div>
-            <label htmlFor="fill-blanks-difficulty" className="text-sm font-medium text-dark">Dificuldade</label>
+            <label htmlFor="fill-blanks-difficulty" className="text-sm font-medium text-dark">{copy.difficulty}</label>
             <select id="fill-blanks-difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty)} className={fieldClass}>
-              <option value="EASY">Fácil</option><option value="MEDIUM">Média</option><option value="HARD">Difícil</option>
+              <option value="EASY">{copy.easy}</option><option value="MEDIUM">{copy.medium}</option><option value="HARD">{copy.hard}</option>
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="fill-blanks-description" className="text-sm font-medium text-dark">Descrição</label>
+            <label htmlFor="fill-blanks-description" className="text-sm font-medium text-dark">{copy.descriptionLabel}</label>
             <input id="fill-blanks-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} className={fieldClass} />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="fill-blanks-instructions" className="text-sm font-medium text-dark">Instruções para o aluno</label>
+            <label htmlFor="fill-blanks-instructions" className="text-sm font-medium text-dark">{copy.instructions}</label>
             <input id="fill-blanks-instructions" value={instructions} onChange={(event) => setInstructions(event.target.value)} maxLength={2000} className={fieldClass} />
           </div>
         </section>
@@ -346,40 +350,40 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         <section className="mt-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-dark">Texto da atividade</h2>
-              <p className="mt-1 text-sm text-muted">Cole um texto ou gere um conteúdo com lacunas usando IA.</p>
+              <h2 className="font-semibold text-dark">{copy.activityText}</h2>
+              <p className="mt-1 text-sm text-muted">{copy.activityTextHint}</p>
             </div>
             <button ref={aiButtonRef} type="button" onClick={openAiModal} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus-ring">
-              <Sparkles size={16} aria-hidden="true" /> Criar com IA
+              <Sparkles size={16} aria-hidden="true" /> {copy.createWithAi}
             </button>
           </div>
-          <label htmlFor="fill-blanks-text" className="mt-4 block text-sm font-medium text-dark">Texto *</label>
+          <label htmlFor="fill-blanks-text" className="mt-4 block text-sm font-medium text-dark">{copy.text}</label>
           <textarea id="fill-blanks-text" ref={textRef} value={text} onChange={(event) => handleTextChange(event.target.value)} onSelect={captureSelection} onKeyUp={captureSelection} rows={10} maxLength={4096} className={`${fieldClass} min-h-64 resize-y leading-7 ${invalidFields.includes("text") ? invalidFieldClass : ""}`} aria-invalid={invalidFields.includes("text")} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-muted">{text.length}/4096 caracteres · {blanks.length} lacunas</span>
-            <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={addSelectedBlank} className={buttonClass}>Transformar seleção em lacuna</button>
+            <span className="text-xs text-muted">{copy.characterCount(text.length, blanks.length)}</span>
+            <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={addSelectedBlank} className={buttonClass}>{copy.selectionToBlank}</button>
           </div>
         </section>
 
         <section className="mt-5 rounded-2xl border border-border bg-surface p-4 sm:p-6">
-          <h2 className="font-semibold text-dark">Configuração das lacunas</h2>
-          {blanks.length === 0 ? <p className="mt-3 text-sm text-muted">Nenhuma lacuna criada. Selecione um trecho do texto ou gere as lacunas com IA.</p> : <div className="mt-4 space-y-4">
+          <h2 className="font-semibold text-dark">{copy.blankSettings}</h2>
+          {blanks.length === 0 ? <p className="mt-3 text-sm text-muted">{copy.noBlanks}</p> : <div className="mt-4 space-y-4">
             {blanks.map((blank, index) => <article key={blank.id} className="rounded-xl border border-border p-3 sm:p-4">
               <div className="flex items-start justify-between gap-3">
-                <div><p className="text-xs font-semibold uppercase text-muted">Lacuna {index + 1}</p><p className="mt-1 font-medium text-dark">“{text.slice(blank.startOffset, blank.endOffset)}”</p></div>
-                <button type="button" onClick={() => setBlanks((current) => current.filter((item) => item.id !== blank.id))} aria-label={`Remover lacuna ${index + 1}`} className="rounded-lg p-2 text-red-600 focus-visible:outline-2 focus-visible:outline-focus-ring"><Trash2 size={18} aria-hidden="true" /></button>
+                <div><p className="text-xs font-semibold uppercase text-muted">{copy.blank} {index + 1}</p><p className="mt-1 font-medium text-dark">“{text.slice(blank.startOffset, blank.endOffset)}”</p></div>
+                <button type="button" onClick={() => setBlanks((current) => current.filter((item) => item.id !== blank.id))} aria-label={`${copy.removeBlank} ${index + 1}`} className="rounded-lg p-2 text-red-600 focus-visible:outline-2 focus-visible:outline-focus-ring"><Trash2 size={18} aria-hidden="true" /></button>
               </div>
-              <label htmlFor={`fill-blank-answers-${blank.id}`} className="mt-3 block text-sm font-medium text-dark">Respostas corretas (separe por vírgula) *</label>
+              <label htmlFor={`fill-blank-answers-${blank.id}`} className="mt-3 block text-sm font-medium text-dark">{copy.correctAnswers}</label>
               <input id={`fill-blank-answers-${blank.id}`} ref={(element) => { answerRefs.current[blank.id] = element; }} value={blank.answersText} onChange={(event) => updateBlank(blank.id, "answersText", event.target.value)} className={`${fieldClass} ${invalidFields.includes(`answer:${blank.id}`) ? invalidFieldClass : ""}`} aria-invalid={invalidFields.includes(`answer:${blank.id}`)} />
-              <label htmlFor={`fill-blank-options-${blank.id}`} className="mt-3 block text-sm font-medium text-dark">Opções adicionais do combo box (opcional; as respostas corretas também aparecem automaticamente. Se vazio, o aluno digitará a resposta)</label>
-              <input id={`fill-blank-options-${blank.id}`} value={blank.optionsText} onChange={(event) => updateBlank(blank.id, "optionsText", event.target.value)} className={fieldClass} placeholder="Alternativa 1, Alternativa 2, Alternativa 3" />
+              <label htmlFor={`fill-blank-options-${blank.id}`} className="mt-3 block text-sm font-medium text-dark">{copy.extraOptions}</label>
+              <input id={`fill-blank-options-${blank.id}`} value={blank.optionsText} onChange={(event) => updateBlank(blank.id, "optionsText", event.target.value)} className={fieldClass} placeholder={copy.optionsPlaceholder} />
             </article>)}
           </div>}
         </section>
 
         {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {notice && <p role="status" className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
-        <div className="mt-6 flex justify-end"><button type="button" disabled={saving} onClick={() => void save()} className={buttonClass}>{saving ? "Salvando..." : slug ? "Salvar alterações" : "Criar atividade"}</button></div>
+        <div className="mt-6 flex justify-end"><button type="button" disabled={saving} onClick={() => void save()} className={buttonClass}>{saving ? "{copy.saving}" : slug ? "{copy.saveChanges}" : "{copy.createActivity}"}</button></div>
       </main>
 
       {showAiModal && (
@@ -388,22 +392,22 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
             <div className="flex items-start gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-300 text-gray-900"><Sparkles size={20} aria-hidden="true" /></span>
               <div className="min-w-0 flex-1">
-                <h2 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">Criar texto com IA</h2>
-                <p className="mt-1 text-sm leading-6 text-muted">Informe o tema e o objetivo pedagógico para gerar o texto e as lacunas automaticamente.</p>
+                <h2 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">{copy.aiTitle}</h2>
+                <p className="mt-1 text-sm leading-6 text-muted">{copy.aiDescription}</p>
               </div>
-              <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} aria-label="Fechar gerador de IA" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50"><X size={20} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} aria-label="{copy.closeAi}" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50"><X size={20} aria-hidden="true" /></button>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label htmlFor="fill-blanks-ai-topic" className="block text-sm font-medium text-dark">Tema *</label>
+                <label htmlFor="fill-blanks-ai-topic" className="block text-sm font-medium text-dark">{copy.topic}</label>
                 <input id="fill-blanks-ai-topic" ref={topicRef} value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={160} className={fieldClass} required />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="fill-blanks-ai-objective" className="block text-sm font-medium text-dark">Objetivo pedagógico *</label>
+                <label htmlFor="fill-blanks-ai-objective" className="block text-sm font-medium text-dark">{copy.objective}</label>
                 <input id="fill-blanks-ai-objective" ref={objectiveRef} value={objective} onChange={(event) => setObjective(event.target.value)} maxLength={500} className={fieldClass} required />
               </div>
               <div>
-                <label htmlFor="fill-blanks-ai-words" className="block text-sm font-medium text-dark">Quantidade aproximada de palavras</label>
+                <label htmlFor="fill-blanks-ai-words" className="block text-sm font-medium text-dark">{copy.wordCount}</label>
                 <input id="fill-blanks-ai-words" type="number" min={50} max={600} step={10} value={wordCount} onChange={(event) => setWordCount(Number(event.target.value))} className={fieldClass} />
               </div>
               <div>
@@ -413,15 +417,15 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="fill-blanks-ai-grade" className="block text-sm font-medium text-dark">Faixa escolar</label>
+                <label htmlFor="fill-blanks-ai-grade" className="block text-sm font-medium text-dark">{copy.gradeLevel}</label>
                 <input id="fill-blanks-ai-grade" value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} maxLength={80} className={fieldClass} />
               </div>
             </div>
             {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-white px-5 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50">Cancelar</button>
+              <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-white px-5 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50">{copy.cancel}</button>
               <button type="button" onClick={() => void generateText()} disabled={loading || topic.trim().length < 2 || objective.trim().length < 2 || !Number.isInteger(wordCount) || wordCount < 50 || wordCount > 600} className={buttonClass}>
-                {loading ? <><LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> Gerando...</> : <><Sparkles size={17} aria-hidden="true" /> Gerar texto e lacunas</>}
+                {loading ? <><LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> {copy.generating}</> : <><Sparkles size={17} aria-hidden="true" /> {copy.generateText}</>}
               </button>
             </div>
           </section>
