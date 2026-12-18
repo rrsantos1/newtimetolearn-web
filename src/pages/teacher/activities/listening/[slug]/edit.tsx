@@ -17,6 +17,31 @@ type CoverGenerationState = "idle" | "generating" | "awaiting_selection" | "fail
 
 type PassageDraft = ListeningPassageInput;
 
+function normalizeListeningBlank(blank: ListeningBlankInput): ListeningBlankInput {
+  const correctAnswer = blank.expectedAnswer.trim().toLocaleLowerCase("pt-BR");
+  const seenOptions = new Set<string>();
+  const options = (blank.options ?? []).reduce<string[]>((normalized, option) => {
+    const value = option.trim();
+    const key = value.toLocaleLowerCase("pt-BR");
+    if (!value || key === correctAnswer || seenOptions.has(key)) return normalized;
+    seenOptions.add(key);
+    normalized.push(value);
+    return normalized;
+  }, []);
+
+  const seenAlternatives = new Set<string>();
+  const alternatives = blank.alternatives.reduce<string[]>((normalized, alternative) => {
+    const value = alternative.trim();
+    const key = value.toLocaleLowerCase("pt-BR");
+    if (!value || seenAlternatives.has(key)) return normalized;
+    seenAlternatives.add(key);
+    normalized.push(value);
+    return normalized;
+  }, []);
+
+  return { ...blank, alternatives, options };
+}
+
 const voices: Array<{ value: ListeningVoice; label: string }> = [
   { value: "coral", label: "Coral — natural" }, { value: "alloy", label: "Alloy — equilibrada" },
   { value: "ash", label: "Ash — clara" }, { value: "nova", label: "Nova — expressiva" },
@@ -204,7 +229,7 @@ export default function EditListeningPage() {
         coverMediaAssetId: coverChanged ? cover?.id ?? null : undefined,
         content: {
           language, instructions: instructions.trim(),
-          passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })) })),
+          passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map(normalizeListeningBlank) })),
         },
       });
       let savedPreviewCount = 0;
@@ -274,7 +299,7 @@ export default function EditListeningPage() {
     try {
       await listeningService.edit(slug, {
         name: name.trim(), description: description.trim(), difficulty,
-        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })) })) },
+        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map(normalizeListeningBlank) })) },
       });
       const dataUrl = await readAudioFile(file);
       const audioBase64 = dataUrl.split(",")[1];
@@ -296,7 +321,7 @@ export default function EditListeningPage() {
     try {
       await listeningService.edit(slug, {
         name: name.trim(), description: description.trim(), difficulty,
-        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })) })) },
+        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map(normalizeListeningBlank) })) },
       });
       const preview = audioPreviews[passage.id];
       const audioBase64 = preview?.url.split(",")[1];
