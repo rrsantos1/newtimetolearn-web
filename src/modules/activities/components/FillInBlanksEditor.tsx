@@ -29,10 +29,10 @@ function toDraft(blank: FillInBlanksBlank): BlankDraft {
   return { ...blank, answersText: blank.answers.join(", "), optionsText: blank.options.join(", ") };
 }
 
-function toContent(text: string, instructions: string, blanks: BlankDraft[]): FillInBlanksContent {
+function toContent(text: string, instructions: string, blanks: BlankDraft[], defaultInstructions: string): FillInBlanksContent {
   return {
     language: "pt-BR",
-    instructions: instructions.trim() || "Complete as lacunas do texto.",
+    instructions: instructions.trim() || defaultInstructions,
     text,
     blanks: blanks.map(({ id, startOffset, endOffset, answersText, optionsText }) => ({
       id,
@@ -253,7 +253,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
       setNotice(copy.generatedNotice(generatedBlanks.length));
       aiButtonRef.current?.focus();
     } catch (caught: unknown) {
-      setError(getApiError(caught).message);
+      setError(getApiError(caught, copy.operationFailed).message);
     } finally {
       setLoading(false);
     }
@@ -266,7 +266,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
     if (!name.trim()) missing.push("name");
     if (!text.trim()) missing.push("text");
     if (blanks.length === 0) missing.push("blanks");
-    const content = toContent(text, instructions, blanks);
+    const content = toContent(text, instructions, blanks, copy.defaultInstructions);
     content.blanks.forEach((blank) => {
       if (blank.answers.length === 0) missing.push(`answer:${blank.id}`);
     });
@@ -302,7 +302,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         await router.push(`/teacher/activities/fill-in-blanks/${encodeURIComponent(created.activity.slug)}/edit`);
       }
     } catch (caught: unknown) {
-      const apiError = getApiError(caught);
+      const apiError = getApiError(caught, copy.operationFailed);
       setError(apiError.message);
       if (apiError.field) {
         const field = apiError.field.toLocaleLowerCase("pt-BR");
