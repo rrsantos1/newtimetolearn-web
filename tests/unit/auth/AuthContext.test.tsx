@@ -20,6 +20,7 @@ vi.mock("@/lib/api", () => ({
   },
   renewAccessToken: vi.fn(),
   AUTH_TOKEN_KEY: "timetolearn_access_token",
+  AUTH_SESSION_HINT_KEY: "timetolearn_session_hint",
 }));
 
 const user: AuthUser = {
@@ -82,6 +83,7 @@ function resolvedProfile() {
 describe("AuthContext", () => {
   beforeEach(() => {
     window.sessionStorage.clear();
+    window.localStorage.clear();
     vi.mocked(useRouter).mockReturnValue({
       pathname: "/dashboard",
       replace: replaceMock,
@@ -99,7 +101,20 @@ describe("AuthContext", () => {
     renderAuthProvider();
 
     expect(await screen.findByText("Não autenticado")).toBeInTheDocument();
+    expect(renewAccessToken).not.toHaveBeenCalled();
     expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it("restores a previous session only when the session hint exists", async () => {
+    window.localStorage.setItem("timetolearn_session_hint", "1");
+    vi.mocked(renewAccessToken).mockResolvedValue("renewed-token");
+    vi.mocked(api.get).mockResolvedValue(resolvedProfile() as never);
+
+    renderAuthProvider();
+
+    expect(await screen.findByText("Ana Silva")).toBeInTheDocument();
+    expect(renewAccessToken).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledWith("/users/me");
   });
 
   it("does not attempt refresh when the login page is opened without a session", async () => {
