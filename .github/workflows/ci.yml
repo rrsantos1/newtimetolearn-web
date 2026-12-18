@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/drag-drop-activities
+      - feature/fill-in-blanks
       - feature/public-activity-catalogue-filters
       - feat/marketplace-preview-worker
   pull_request:
