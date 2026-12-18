@@ -1,0 +1,97 @@
+import api from "@/lib/api";
+
+export interface FillInBlanksBlank {
+  id: string;
+  startOffset: number;
+  endOffset: number;
+  answers: string[];
+  options: string[];
+}
+
+export interface FillInBlanksContent {
+  language: string;
+  instructions: string;
+  text: string;
+  blanks: FillInBlanksBlank[];
+}
+
+export interface FillInBlanksInput {
+  name: string;
+  description: string;
+  difficulty: "EASY" | "MEDIUM" | "HARD";
+  content: FillInBlanksContent;
+}
+
+export interface FillInBlanksGeneratedText {
+  title: string;
+  text: string;
+  blanks: Array<{ answer: string; alternatives: string[] }>;
+}
+
+export interface FillInBlanksExecution {
+  slug: string;
+  type: string;
+  version: {
+    versionNumber: number;
+    name: string;
+    description: string | null;
+    content: {
+      language: string;
+      instructions: string;
+      text: string;
+      blanks: Array<{ id: string; startOffset: number; endOffset: number; choices: string[] }>;
+    };
+  };
+}
+
+export interface FillInBlanksSession {
+  sessionToken: string;
+  expiresAt: string;
+  versionNumber: number;
+  totalItems: number;
+}
+
+export interface FillInBlanksResult {
+  attempt: { id: string; score: number; totalItems: number; correctCount: number; createdAt: string };
+  corrections: Array<{ itemId: string; selectedId: string | null; expectedId: string; isCorrect: boolean }>;
+  ranking: Array<{ position: number; studentName: string; score: number; createdAt: string }>;
+  isInRanking: boolean;
+}
+
+interface ApiResponse<T> { success: true; data: T }
+
+export const fillInBlanksService = {
+  async generateText(input: { topic: string; wordCount: number; objective: string; difficulty: "easy" | "medium" | "hard"; gradeLevel?: string }): Promise<FillInBlanksGeneratedText> {
+    const response = await api.post<ApiResponse<FillInBlanksGeneratedText & { activityType: "fill_in_blanks" }>>(
+      "/activities/ai/suggestions",
+      { activityType: "fill_in_blanks", ...input },
+      { timeout: 60_000 },
+    );
+    return response.data.data;
+  },
+  async create(input: FillInBlanksInput): Promise<void> {
+    await api.post("/activities/fill-in-blanks", input);
+  },
+  async get(slug: string): Promise<{ name: string; description: string | null; difficulty: FillInBlanksInput["difficulty"]; content: FillInBlanksContent }> {
+    const response = await api.get<ApiResponse<{ version: { name: string; description: string | null; difficulty: FillInBlanksInput["difficulty"]; content: FillInBlanksContent } }>>(`/activities/${encodeURIComponent(slug)}`);
+    return response.data.data.version;
+  },
+  async edit(slug: string, input: FillInBlanksInput): Promise<void> {
+    await api.patch(`/activities/${encodeURIComponent(slug)}/fill-in-blanks`, input);
+  },
+  async getExecution(slug: string): Promise<FillInBlanksExecution> {
+    const response = await api.get<ApiResponse<FillInBlanksExecution>>(`/activities/${encodeURIComponent(slug)}`);
+    return response.data.data;
+  },
+  async startSession(slug: string, participant: { participantId?: string; studentName?: string }): Promise<FillInBlanksSession> {
+    const response = await api.post<ApiResponse<FillInBlanksSession>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/session`, participant);
+    return response.data.data;
+  },
+  async finishSession(slug: string, token: string, answers: Array<{ itemId: string; selectedId: string }>, participantId?: string): Promise<FillInBlanksResult> {
+    const response = await api.post<ApiResponse<FillInBlanksResult>>(
+      `/activities/${encodeURIComponent(slug)}/fill-in-blanks/session/${encodeURIComponent(token)}/finish`,
+      { answers, ...(participantId ? { participantId } : {}) },
+    );
+    return response.data.data;
+  },
+};
