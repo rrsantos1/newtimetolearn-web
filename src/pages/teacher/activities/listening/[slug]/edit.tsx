@@ -274,7 +274,7 @@ export default function EditListeningPage() {
     try {
       await listeningService.edit(slug, {
         name: name.trim(), description: description.trim(), difficulty,
-        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks })) },
+        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })) })) },
       });
       const dataUrl = await readAudioFile(file);
       const audioBase64 = dataUrl.split(",")[1];
@@ -296,7 +296,7 @@ export default function EditListeningPage() {
     try {
       await listeningService.edit(slug, {
         name: name.trim(), description: description.trim(), difficulty,
-        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks })) },
+        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })) })) },
       });
       const preview = audioPreviews[passage.id];
       const audioBase64 = preview?.url.split(",")[1];
