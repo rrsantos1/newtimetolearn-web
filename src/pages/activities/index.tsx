@@ -87,7 +87,7 @@ function getPlayHref(activity: ListedActivity): string {
     quiz: "quiz",
     crossword: "crossword",
     memory: "memory",
-    listening: "listening",
+    listening: "listening",\n    fill_in_blanks: "fill-in-blanks",
     multiple_choice: "multiple-choice",
     word_matching: "word-matching",
     sentence_completion: "sentence-completion",
