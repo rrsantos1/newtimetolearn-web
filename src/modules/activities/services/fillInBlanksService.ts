@@ -19,6 +19,7 @@ export interface FillInBlanksInput {
   name: string;
   description: string;
   difficulty: "EASY" | "MEDIUM" | "HARD";
+  coverMediaAssetId: string | null;
   content: FillInBlanksContent;
 }
 
@@ -62,6 +63,18 @@ interface ApiResponse<T> { success: true; data: T }
 
 export interface FillInBlanksCreateResponse { activity: { id: string; slug: string; type: string; status: string }; version: { id: string; versionNumber: number; status: string; revision: number } }
 
+export interface FillInBlanksDetails {
+  coverMediaAssetId: string | null;
+  coverImageUrl: string | null;
+  coverAltText: string | null;
+  version: {
+    name: string;
+    description: string | null;
+    difficulty: FillInBlanksInput["difficulty"];
+    content: FillInBlanksContent;
+  };
+}
+
 export const fillInBlanksService = {
   async generateText(input: { topic: string; wordCount: number; objective: string; difficulty: "easy" | "medium" | "hard"; gradeLevel?: string }): Promise<FillInBlanksGeneratedText> {
     const response = await api.post<ApiResponse<FillInBlanksGeneratedText & { activityType: "fill_in_blanks" }>>(
@@ -75,9 +88,9 @@ export const fillInBlanksService = {
     const response = await api.post<ApiResponse<FillInBlanksCreateResponse>>("/activities/fill-in-blanks", input);
     return response.data.data;
   },
-  async get(slug: string): Promise<{ name: string; description: string | null; difficulty: FillInBlanksInput["difficulty"]; content: FillInBlanksContent }> {
-    const response = await api.get<ApiResponse<{ version: { name: string; description: string | null; difficulty: FillInBlanksInput["difficulty"]; content: FillInBlanksContent } }>>(`/activities/${encodeURIComponent(slug)}`);
-    return response.data.data.version;
+  async get(slug: string): Promise<FillInBlanksDetails> {
+    const response = await api.get<ApiResponse<FillInBlanksDetails>>(`/activities/${encodeURIComponent(slug)}`);
+    return response.data.data;
   },
   async edit(slug: string, input: FillInBlanksInput): Promise<void> {
     await api.patch(`/activities/${encodeURIComponent(slug)}/fill-in-blanks`, input);
