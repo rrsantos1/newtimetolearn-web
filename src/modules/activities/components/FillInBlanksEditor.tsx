@@ -393,7 +393,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
 
         {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {notice && <p role="status" className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
-        <div className="mt-6 flex justify-end"><button type="button" disabled={saving} onClick={() => void save()} className={buttonClass}>{saving ? "{copy.saving}" : slug ? "{copy.saveChanges}" : "{copy.createActivity}"}</button></div>
+        <div className="mt-6 flex justify-end"><button type="button" disabled={saving} onClick={() => void save()} className={buttonClass}>{saving ? copy.saving : slug ? copy.saveChanges : copy.createActivity}</button></div>
       </main>
 
       {showAiModal && (
@@ -405,7 +405,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
                 <h2 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">{copy.aiTitle}</h2>
                 <p className="mt-1 text-sm leading-6 text-muted">{copy.aiDescription}</p>
               </div>
-              <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} aria-label="{copy.closeAi}" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50"><X size={20} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} aria-label={copy.closeAi} className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50"><X size={20} aria-hidden="true" /></button>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
