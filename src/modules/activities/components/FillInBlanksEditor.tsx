@@ -69,13 +69,9 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    const activitySlug = slug;
-    if (!activitySlug || !router.isReady) return;
-    let cancelled = false;
-    async function load(): Promise<void> {
+    async function load(activitySlug: string): Promise<void> {
       try {
         const data = await fillInBlanksService.get(activitySlug);
-        if (cancelled) return;
         setName(data.name);
         setDescription(data.description ?? "");
         setDifficulty(data.difficulty);
@@ -83,12 +79,12 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         setText(data.content.text);
         setBlanks(data.content.blanks.map(toDraft));
       } catch (caught: unknown) {
-        if (!cancelled) setError(axios.isAxiosError(caught) ? (caught.response?.data as { error?: { message?: string } } | undefined)?.error?.message ?? "Não foi possível carregar a atividade." : "Não foi possível carregar a atividade.");
+        setError(axios.isAxiosError(caught) ? (caught.response?.data as { error?: { message?: string } } | undefined)?.error?.message ?? "Não foi possível carregar a atividade." : "Não foi possível carregar a atividade.");
       }
     }
-    void load();
-    return () => { cancelled = true; };
+    if (typeof slug === "string" && router.isReady) void load(slug);
   }, [router.isReady, slug]);
+
 
   function handleTextChange(value: string): void {
     setText(value);
