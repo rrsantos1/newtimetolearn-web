@@ -84,7 +84,11 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
 
   function focusFirstInvalidAnswer(): void {
     const invalid = blanks.find((blank) => !blank.answersText.split(",").some((answer) => answer.trim()));
-    if (invalid) focusInvalidField("answer");
+    if (invalid) {
+      const target = answerRefs.current[invalid.id];
+      target?.focus();
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
 
   useEffect(() => {
