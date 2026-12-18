@@ -32,7 +32,7 @@ function toDraft(blank: FillInBlanksBlank): BlankDraft {
 function toContent(text: string, instructions: string, blanks: BlankDraft[]): FillInBlanksContent {
   return {
     language: "pt-BR",
-    instructions: instructions.trim() || copy.defaultInstructions,
+    instructions: instructions.trim() || "Complete as lacunas do texto.",
     text,
     blanks: blanks.map(({ id, startOffset, endOffset, answersText, optionsText }) => ({
       id,
@@ -86,7 +86,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("MEDIUM");
-  const [instructions, setInstructions] = useState("Complete as lacunas do texto.");
+  const [instructions, setInstructions] = useState(copy.defaultInstructions);
   const [text, setText] = useState("");
   const [blanks, setBlanks] = useState<BlankDraft[]>([]);
   const [selection, setSelection] = useState({ start: 0, end: 0, value: "" });
@@ -316,11 +316,21 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   }
 
   return (
-    <RoleBasedLayout area="teacher" allowedRoles={["TEACHER", "ADMIN"]} title={slug ? "Editar Fill in the Blanks" : "Nova atividade Fill in the Blanks"} description="Crie textos com lacunas para seus alunos completarem.">
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
-        <div className="mb-5 flex justify-end">
-          <Link href="/teacher/activities" className="text-sm font-semibold text-primary underline">Voltar às atividades</Link>
-        </div>
+    <RoleBasedLayout
+      area="teacher"
+      allowedRoles={["TEACHER", "ADMIN"]}
+      title={slug ? copy.editTitle : copy.newTitle}
+      description={copy.description}
+      titleActions={
+        <Link
+          href="/teacher/activities"
+          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-dark transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        >
+          {copy.backToActivities}
+        </Link>
+      }
+    >
+      <main className="w-full px-0 py-2">
 
         <section className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6">
           <div>
@@ -413,7 +423,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
               <div>
                 <label htmlFor="fill-blanks-ai-difficulty" className="block text-sm font-medium text-dark">Dificuldade</label>
                 <select id="fill-blanks-ai-difficulty" value={aiDifficulty} onChange={(event) => setAiDifficulty(event.target.value as AiDifficulty)} className={fieldClass}>
-                  <option value="easy">Fácil</option><option value="medium">Média</option><option value="hard">Difícil</option>
+                  <option value="easy">{copy.easy}</option><option value="medium">{copy.medium}</option><option value="hard">{copy.hard}</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
