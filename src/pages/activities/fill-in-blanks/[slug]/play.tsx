@@ -22,6 +22,33 @@ function getError(error: unknown): string {
   return error instanceof Error ? error.message : "Ocorreu um erro inesperado.";
 }
 
+function sanitizeExecution(data: FillInBlanksExecution): FillInBlanksExecution {
+  const text = data.version.content.text;
+  const rawBlanks = data.version.content.blanks;
+  let maskedText = text;
+  for (const blank of [...rawBlanks].sort((first, second) => second.startOffset - first.startOffset)) {
+    if (blank.startOffset >= 0 && blank.endOffset > blank.startOffset && blank.endOffset <= maskedText.length) {
+      maskedText = maskedText.slice(0, blank.startOffset) + " ".repeat(blank.endOffset - blank.startOffset) + maskedText.slice(blank.endOffset);
+    }
+  }
+  return {
+    ...data,
+    version: {
+      ...data.version,
+      content: {
+        ...data.version.content,
+        text: maskedText,
+        blanks: rawBlanks.map((blank) => ({
+          id: blank.id,
+          startOffset: blank.startOffset,
+          endOffset: blank.endOffset,
+          choices: blank.choices ?? (blank.options?.length ? [...(blank.answers ?? []), ...blank.options] : []),
+        })),
+      },
+    },
+  };
+}
+
 export default function PlayFillInBlanksPage() {
   const router = useRouter();
   const { user } = useAuth();
