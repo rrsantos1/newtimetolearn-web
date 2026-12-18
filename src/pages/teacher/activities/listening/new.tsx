@@ -166,6 +166,7 @@ export default function NewListeningPage() {
   ]);
   const [voice, setVoice] = useState<ListeningVoice>("coral");
   const [savedSlug, setSavedSlug] = useState("");
+  const [selectedAudioFiles, setSelectedAudioFiles] = useState<Record<string, File>>({});
   const [saving, setSaving] = useState(false);
   const [cover, setCover] = useState<ActivityCoverSelection | null>(null);
   const [, setCoverGenerationState] =
@@ -320,6 +321,21 @@ export default function NewListeningPage() {
       const previewErrors: string[] = [];
 
       for (const passage of passages) {
+        const selectedFile = selectedAudioFiles[passage.id];
+        if (selectedFile) {
+          try {
+            const dataUrl = await readAudioFile(selectedFile);
+            const audioBase64 = dataUrl.split(",")[1];
+            if (!audioBase64) throw new Error("Não foi possível ler o arquivo de áudio.");
+            const audioResult = await listeningService.generateAudio(result.activity.slug, passage.id, voice, audioBase64, "UPLOAD");
+            updatePassage(passage.id, (current) => ({ ...current, audio: audioResult.audio }));
+            savedPreviewCount += 1;
+            continue;
+          } catch {
+            previewErrors.push(passage.title.trim() || t("activity.listening.untitled"));
+            continue;
+          }
+        }
         const preview = audioPreviews[passage.id];
         if (!preview) continue;
 
@@ -365,6 +381,7 @@ export default function NewListeningPage() {
         );
       } else if (savedPreviewCount > 0) {
         setAudioPreviews({});
+        setSelectedAudioFiles({});
         setNotice(
           t("activity.listening.audioSavedCount").replace(
             "{count}",
@@ -410,6 +427,17 @@ export default function NewListeningPage() {
     } finally {
       setPreviewingId("");
     }
+  }
+
+  function handleSelectAudioFile(passageId: string, file: File | undefined): void {
+    if (!file) return;
+    if ((file.type !== "audio/mpeg" && file.type !== "") || !file.name.toLowerCase().endsWith(".mp3") || file.size > 20 * 1024 * 1024) {
+      setError("Envie um arquivo MP3 de até 20 MB.");
+      return;
+    }
+    setSelectedAudioFiles((current) => ({ ...current, [passageId]: file }));
+    setError("");
+    setNotice("MP3 selecionado. O arquivo será enviado ao salvar a atividade.");
   }
 
   async function handleUploadAudio(passage: PassageDraft, file: File | undefined): Promise<void> {
@@ -908,6 +936,11 @@ export default function NewListeningPage() {
                       ))}
                     </select>
                   </div>
+                  <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-3 text-sm font-semibold text-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
+                    <FileAudio aria-hidden="true" size={16} /> Enviar MP3 (até 20 MB)
+                    <input type="file" accept=".mp3,audio/mpeg" className="sr-only" aria-label={`Selecionar áudio para ${passage.title || `texto ${index + 1}`}`} onChange={(event) => { handleSelectAudioFile(passage.id, event.target.files?.[0]); event.currentTarget.value = ""; }} />
+                  </label>
+                  {selectedAudioFiles[passage.id] && <span className="max-w-full truncate text-xs text-muted">{selectedAudioFiles[passage.id].name}</span>}
                   <button
                     type="button"
                     onClick={() => void handlePreviewAudio(passage)}
