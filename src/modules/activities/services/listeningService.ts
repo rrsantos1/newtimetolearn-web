@@ -307,10 +307,11 @@ export const listeningService = {
     passageId: string,
     voice: ListeningVoice,
     audioBase64?: string,
+    audioSource?: "UPLOAD",
   ): Promise<GenerateListeningAudioResponse["data"]> {
     const response = await api.post<GenerateListeningAudioResponse>(
       `/activities/${encodeURIComponent(slug)}/listening/passages/${encodeURIComponent(passageId)}/audio`,
-      { voice, ...(audioBase64 ? { audioBase64 } : {}) },
+      { voice, ...(audioBase64 ? { audioBase64 } : {}), ...(audioSource ? { audioSource } : {}) },
       { timeout: 120_000 },
     );
     return response.data.data;
