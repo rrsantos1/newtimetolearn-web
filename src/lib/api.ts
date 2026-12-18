@@ -14,6 +14,22 @@ const api = axios.create({
 export const AUTH_TOKEN_KEY = "timetolearn_access_token";
 export const AUTH_SESSION_HINT_KEY = "timetolearn_session_hint";
 
+export function getAccessTokenExpirationMs(token: string): number | null {
+  const payload = token.split(".")[1];
+  if (!payload) return null;
+
+  try {
+    const normalizedPayload = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const decodedPayload = window.atob(normalizedPayload.padEnd(Math.ceil(normalizedPayload.length / 4) * 4, "="));
+    const claims = JSON.parse(decodedPayload) as { exp?: unknown };
+    return typeof claims.exp === "number" && Number.isFinite(claims.exp)
+      ? claims.exp * 1000
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 let refreshPromise: Promise<string> | null = null;
 
 interface RefreshResponse {
