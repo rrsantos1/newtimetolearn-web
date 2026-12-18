@@ -264,7 +264,7 @@ export default function EditListeningPage() {
 
   async function handleUploadAudio(passage: PassageDraft, file: File | undefined): Promise<void> {
     if (!file) return;
-    if (file.type !== "audio/mpeg" || !file.name.toLowerCase().endsWith(".mp3") || file.size > 20 * 1024 * 1024) {
+    if ((file.type !== "audio/mpeg" && file.type !== "") || !file.name.toLowerCase().endsWith(".mp3") || file.size > 20 * 1024 * 1024) {
       setError("Envie um arquivo MP3 de até 20 MB.");
       return;
     }
