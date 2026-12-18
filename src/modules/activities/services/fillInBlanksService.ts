@@ -71,8 +71,9 @@ export const fillInBlanksService = {
     );
     return response.data.data;
   },
-  async create(input: FillInBlanksInput): Promise<void> {
-    await api.post("/activities/fill-in-blanks", input);
+  async create(input: FillInBlanksInput): Promise<FillInBlanksCreateResponse> {
+    const response = await api.post<ApiResponse<FillInBlanksCreateResponse>>("/activities/fill-in-blanks", input);
+    return response.data.data;
   },
   async get(slug: string): Promise<{ name: string; description: string | null; difficulty: FillInBlanksInput["difficulty"]; content: FillInBlanksContent }> {
     const response = await api.get<ApiResponse<{ version: { name: string; description: string | null; difficulty: FillInBlanksInput["difficulty"]; content: FillInBlanksContent } }>>(`/activities/${encodeURIComponent(slug)}`);
