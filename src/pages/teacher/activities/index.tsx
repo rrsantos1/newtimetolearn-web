@@ -158,6 +158,8 @@ function getEditHref(activity: ListedActivity): string {
     return "/teacher/activities/memory/" + slug + "/edit";
   if (activity.type === "listening")
     return "/teacher/activities/listening/" + slug + "/edit";
+  if (activity.type === "fill_in_blanks")
+    return "/teacher/activities/fill-in-blanks/" + slug + "/edit";
   if (activity.type === "word_matching")
     return "/teacher/activities/word-matching/" + slug + "/edit";
   if (activity.type === "sentence_completion")
