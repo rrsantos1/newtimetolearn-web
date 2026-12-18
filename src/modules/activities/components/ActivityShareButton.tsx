@@ -16,6 +16,7 @@ const executionRoutes: Partial<Record<ActivityType, string>> = {
   quiz: "quiz",
   memory: "memory",
   listening: "listening",
+  fill_in_blanks: "fill-in-blanks",
   word_matching: "word-matching",
   sentence_completion: "sentence-completion",
   sentence_order: "sentence-order",
