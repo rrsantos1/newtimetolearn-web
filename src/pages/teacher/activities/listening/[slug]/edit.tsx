@@ -57,7 +57,7 @@ function makeSuggestedBlanks(text: string, suggestions: string[]): ListeningBlan
       startOffset,
       endOffset,
       expectedAnswer: text.slice(startOffset, endOffset),
-      alternatives: [],
+      alternatives: [text.slice(startOffset, endOffset)],
       options: [],
       grammarCategory: null,
     });
@@ -175,7 +175,7 @@ export default function EditListeningPage() {
       setError(t("activity.listening.overlapError"));
       return;
     }
-    const blank: ListeningBlankInput = { id: crypto.randomUUID(), startOffset, endOffset, expectedAnswer, alternatives: [], options: [], grammarCategory: null };
+    const blank: ListeningBlankInput = { id: crypto.randomUUID(), startOffset, endOffset, expectedAnswer, alternatives: [expectedAnswer], options: [], grammarCategory: null };
     updatePassage(passage.id, (current) => ({ ...current, blanks: [...current.blanks, blank].sort((a, b) => a.startOffset - b.startOffset) }));
     setError("");
     setNotice(`Lacuna adicionada: “${expectedAnswer}”.`);
@@ -204,7 +204,7 @@ export default function EditListeningPage() {
         coverMediaAssetId: coverChanged ? cover?.id ?? null : undefined,
         content: {
           language, instructions: instructions.trim(),
-          passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks })),
+          passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map((blank) => ({ ...blank, alternatives: blank.alternatives.filter(Boolean), options: (blank.options ?? []).filter((option) => option.trim().length > 0) })) })),
         },
       });
       let savedPreviewCount = 0;
