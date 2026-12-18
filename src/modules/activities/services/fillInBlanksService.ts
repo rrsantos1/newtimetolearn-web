@@ -39,7 +39,7 @@ export interface FillInBlanksExecution {
       language: string;
       instructions: string;
       text: string;
-      blanks: Array<{ id: string; startOffset: number; endOffset: number; choices: string[] }>;
+      blanks: Array<{ id: string; startOffset: number; endOffset: number; choices?: string[]; answers?: string[]; options?: string[] }>;
     };
   };
 }
