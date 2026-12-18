@@ -4,7 +4,6 @@ import axios from "axios";
 import Link from "next/link";
 import { Sparkles, Trash2 } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
-import { useTranslation } from "@/hooks/useTranslation";
 import { fillInBlanksService } from "@/modules/activities/services/fillInBlanksService";
 import type { FillInBlanksBlank, FillInBlanksContent } from "@/modules/activities/services/fillInBlanksService";
 
@@ -50,7 +49,6 @@ function findOccurrences(text: string, answer: string, used: Array<{ startOffset
 }
 
 export function FillInBlanksEditor({ slug }: Readonly<Props>) {
-  const { t } = useTranslation();
   const router = useRouter();
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [name, setName] = useState("");
