@@ -137,6 +137,7 @@ describe("AuthContext", () => {
     renderAuthProvider();
 
     expect(await screen.findByText("Ana Silva")).toBeInTheDocument();
+    expect(window.localStorage.getItem("timetolearn_session_hint")).toBe("1");
     expect(api.get).toHaveBeenCalledWith("/users/me");
   });
 
