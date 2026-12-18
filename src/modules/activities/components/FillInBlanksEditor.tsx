@@ -58,7 +58,7 @@ function findOccurrences(text: string, answer: string, used: Array<{ startOffset
   return null;
 }
 
-function getApiError(error: unknown): { message: string; field?: string } {
+function getApiError(error: unknown, fallbackMessage: string): { message: string; field?: string } {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as {
       error?: { message?: string; details?: Array<{ field?: string; message?: string }> };
@@ -70,7 +70,7 @@ function getApiError(error: unknown): { message: string; field?: string } {
       ...(detail?.field ? { field: detail.field } : {}),
     };
   }
-  return { message: error instanceof Error ? error.message : "Não foi possível concluir a operação." };
+  return { message: error instanceof Error ? error.message : fallbackMessage };
 }
 
 export function FillInBlanksEditor({ slug }: Readonly<Props>) {
@@ -117,7 +117,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
           ? { id: data.coverMediaAssetId, publicUrl: data.coverImageUrl, altText: data.coverAltText ?? data.version.name }
           : null);
       } catch (caught: unknown) {
-        setError(getApiError(caught).message);
+        setError(getApiError(caught, copy.operationFailed).message);
       }
     }
     if (typeof slug === "string" && router.isReady) void load(slug);
@@ -421,7 +421,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
                 <input id="fill-blanks-ai-words" type="number" min={50} max={600} step={10} value={wordCount} onChange={(event) => setWordCount(Number(event.target.value))} className={fieldClass} />
               </div>
               <div>
-                <label htmlFor="fill-blanks-ai-difficulty" className="block text-sm font-medium text-dark">Dificuldade</label>
+                <label htmlFor="fill-blanks-ai-difficulty" className="block text-sm font-medium text-dark">{copy.difficulty}</label>
                 <select id="fill-blanks-ai-difficulty" value={aiDifficulty} onChange={(event) => setAiDifficulty(event.target.value as AiDifficulty)} className={fieldClass}>
                   <option value="easy">{copy.easy}</option><option value="medium">{copy.medium}</option><option value="hard">{copy.hard}</option>
                 </select>
