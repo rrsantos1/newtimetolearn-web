@@ -60,7 +60,7 @@ export interface FillInBlanksResult {
 
 interface ApiResponse<T> { success: true; data: T }
 
-export const fillInBlanksService = {
+export interface FillInBlanksCreateResponse { activity: { id: string; slug: string; type: string; status: string }; version: { id: string; versionNumber: number; status: string; revision: number } }\n\nexport const fillInBlanksService = {
   async generateText(input: { topic: string; wordCount: number; objective: string; difficulty: "easy" | "medium" | "hard"; gradeLevel?: string }): Promise<FillInBlanksGeneratedText> {
     const response = await api.post<ApiResponse<FillInBlanksGeneratedText & { activityType: "fill_in_blanks" }>>(
       "/activities/ai/suggestions",
