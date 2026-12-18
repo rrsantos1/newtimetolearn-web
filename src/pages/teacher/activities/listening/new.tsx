@@ -20,6 +20,7 @@ import {
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { listeningService } from "@/modules/activities/services/listeningService";
 import { ListeningAiTextGenerator } from "@/modules/activities/components/ListeningAiTextGenerator";
+import { ListeningPassagePreview } from "@/modules/activities/components/ListeningPassagePreview";
 import type {
   ListeningBlankInput,
   ListeningPassageInput,
@@ -829,6 +830,7 @@ export default function NewListeningPage() {
                   className="mt-1 w-full rounded-xl border border-border bg-background p-3 leading-7 text-dark"
                   placeholder={t("activity.listening.passageTextPlaceholder")}
                 />
+                <ListeningPassagePreview text={passage.text} blanks={passage.blanks} />
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
