@@ -13,6 +13,7 @@ export interface FillInBlanksCopy {
   textChanged: string; operationFailed: string; defaultInstructions: string;
   characterCount: (length: number, blanks: number) => string;
   generatedNotice: (count: number) => string;
+  previewBlanks: string; confirmGeneratedText: string; regenerateOrCancel: string;
 }
 const messages: Record<"en" | "pt-BR", FillInBlanksCopy> = {
   en: {
@@ -40,6 +41,7 @@ const messages: Record<"en" | "pt-BR", FillInBlanksCopy> = {
     operationFailed: "Unable to complete the operation.", defaultInstructions: "Complete the blanks in the text.",
     characterCount: (length, blanks) => `${length}/4096 characters · ${blanks} blanks`,
     generatedNotice: (count) => `Text generated with ${count} blanks. Review the answers before saving.`,
+    previewBlanks: "Suggested blanks", confirmGeneratedText: "Use this text", regenerateOrCancel: "Discard and generate again",
   },
   "pt-BR": {
     newTitle: "Nova atividade Fill in the Blanks", editTitle: "Editar Fill in the Blanks",
@@ -66,6 +68,7 @@ const messages: Record<"en" | "pt-BR", FillInBlanksCopy> = {
     operationFailed: "Não foi possível concluir a operação.", defaultInstructions: "Complete as lacunas do texto.",
     characterCount: (length, blanks) => `${length}/4096 caracteres · ${blanks} lacunas`,
     generatedNotice: (count) => `Texto gerado com ${count} lacunas. Revise as respostas antes de salvar.`,
+    previewBlanks: "Lacunas sugeridas", confirmGeneratedText: "Usar este texto", regenerateOrCancel: "Descartar e gerar novamente",
   },
 };
 export function getFillInBlanksCopy(locale: string): FillInBlanksCopy {

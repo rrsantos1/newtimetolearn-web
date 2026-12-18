@@ -97,6 +97,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const [gradeLevel, setGradeLevel] = useState("");
   const [aiDifficulty, setAiDifficulty] = useState<AiDifficulty>("medium");
   const [showAiModal, setShowAiModal] = useState(false);
+  const [generatedDraft, setGeneratedDraft] = useState<{ title: string; text: string; blanks: BlankDraft[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -197,6 +198,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   function openAiModal(): void {
     setError("");
     setInvalidFields([]);
+    setGeneratedDraft(null);
     setShowAiModal(true);
   }
 
@@ -231,7 +233,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         const found = findOccurrences(generated.text, suggestion.answer, generatedBlanks);
         if (!found) continue;
         const expected = generated.text.slice(found.startOffset, found.endOffset);
-        const answers = [...new Map([expected, ...suggestion.alternatives].map((answer) => [answer.trim().toLocaleLowerCase("pt-BR"), answer.trim()] as const)).values()];
+        const answers = [expected];
         generatedBlanks.push({
           id: crypto.randomUUID(),
           ...found,
@@ -245,18 +247,24 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
         setError(copy.aiNoBlanks);
         return;
       }
-      setName((current) => current || generated.title);
-      setText(generated.text);
-      setBlanks(generatedBlanks.sort((a, b) => a.startOffset - b.startOffset));
-      setInvalidFields([]);
-      setShowAiModal(false);
-      setNotice(copy.generatedNotice(generatedBlanks.length));
-      aiButtonRef.current?.focus();
+      setGeneratedDraft({ title: generated.title, text: generated.text, blanks: generatedBlanks.sort((a, b) => a.startOffset - b.startOffset) });
     } catch (caught: unknown) {
       setError(getApiError(caught, copy.operationFailed).message);
     } finally {
       setLoading(false);
     }
+  }
+
+  function applyGeneratedText(): void {
+    if (!generatedDraft) return;
+    setName((current) => current || generatedDraft.title);
+    setText(generatedDraft.text);
+    setBlanks(generatedDraft.blanks);
+    setInvalidFields([]);
+    setGeneratedDraft(null);
+    setShowAiModal(false);
+    setNotice(copy.generatedNotice(generatedDraft.blanks.length));
+    aiButtonRef.current?.focus();
   }
 
   async function save(): Promise<void> {
@@ -431,6 +439,26 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
                 <input id="fill-blanks-ai-grade" value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} maxLength={80} className={fieldClass} />
               </div>
             </div>
+            {generatedDraft && (
+              <div className="mt-5 rounded-xl border border-amber-200 bg-white p-4 sm:p-5">
+                <h3 className="font-semibold text-dark">{generatedDraft.title}</h3>
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-dark">{generatedDraft.text}</p>
+                <div className="mt-4 rounded-lg bg-amber-50 p-3">
+                  <p className="text-sm font-semibold text-dark">{copy.previewBlanks}</p>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {generatedDraft.blanks.map((blank, index) => (
+                      <li key={blank.id} className="rounded-full border border-amber-200 bg-white px-3 py-1 text-sm text-dark">
+                        {index + 1}. {generatedDraft.text.slice(blank.startOffset, blank.endOffset)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                  <button type="button" onClick={() => setGeneratedDraft(null)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-white px-5 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-focus-ring">{copy.regenerateOrCancel}</button>
+                  <button type="button" onClick={applyGeneratedText} className={buttonClass}>{copy.confirmGeneratedText}</button>
+                </div>
+              </div>
+            )}
             {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-white px-5 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-50">{copy.cancel}</button>
