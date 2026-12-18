@@ -60,7 +60,9 @@ export interface FillInBlanksResult {
 
 interface ApiResponse<T> { success: true; data: T }
 
-export interface FillInBlanksCreateResponse { activity: { id: string; slug: string; type: string; status: string }; version: { id: string; versionNumber: number; status: string; revision: number } }\n\nexport const fillInBlanksService = {
+export interface FillInBlanksCreateResponse { activity: { id: string; slug: string; type: string; status: string }; version: { id: string; versionNumber: number; status: string; revision: number } }
+
+export const fillInBlanksService = {
   async generateText(input: { topic: string; wordCount: number; objective: string; difficulty: "easy" | "medium" | "hard"; gradeLevel?: string }): Promise<FillInBlanksGeneratedText> {
     const response = await api.post<ApiResponse<FillInBlanksGeneratedText & { activityType: "fill_in_blanks" }>>(
       "/activities/ai/suggestions",
@@ -83,7 +85,11 @@ export interface FillInBlanksCreateResponse { activity: { id: string; slug: stri
     const response = await api.get<ApiResponse<FillInBlanksExecution>>(`/activities/${encodeURIComponent(slug)}`);
     return response.data.data;
   },
-  async getRanking(slug: string): Promise<FillInBlanksResult["ranking"]> {\n    const response = await api.get<ApiResponse<{ ranking: FillInBlanksResult["ranking"] }>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/ranking`);\n    return response.data.data.ranking;\n  },\n  async startSession(slug: string, participant: { participantId?: string; studentName?: string }): Promise<FillInBlanksSession> {
+  async getRanking(slug: string): Promise<FillInBlanksResult["ranking"]> {
+    const response = await api.get<ApiResponse<{ ranking: FillInBlanksResult["ranking"] }>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/ranking`);
+    return response.data.data.ranking;
+  },
+  async startSession(slug: string, participant: { participantId?: string; studentName?: string }): Promise<FillInBlanksSession> {
     const response = await api.post<ApiResponse<FillInBlanksSession>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/session`, participant);
     return response.data.data;
   },
