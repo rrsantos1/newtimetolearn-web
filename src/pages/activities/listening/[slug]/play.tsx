@@ -95,7 +95,12 @@ function PassageText({
           <button
             type="button"
             aria-label={`Lacuna ${blankIndex + 1}: ${answers[answerKey(passage.id, blank.id)] || "vazia"}`}
-            onClick={() => selectedWord ? assignWord(blank, selectedWord) : setSelectedWord(answers[answerKey(passage.id, blank.id)] ?? "")}
+            onClick={() => {
+              const key = answerKey(passage.id, blank.id);
+              const currentAnswer = answers[key] ?? "";
+              if (selectedWord) assignWord(blank, selectedWord);
+              else if (currentAnswer) onAnswerChange(key, "");
+            }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => { event.preventDefault(); assignWord(blank, event.dataTransfer.getData("text/plain")); }}
             disabled={disabled}
@@ -154,7 +159,7 @@ function PassageText({
         <aside className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:sticky lg:top-4">
           <h3 className="text-sm font-semibold text-dark">{t("activities.play.fillInBlanks.wordBank")}</h3>
           <p className="mt-1 text-sm text-muted">{t("activities.play.fillInBlanks.dragInstructions")}</p>
-          <div className={`mt-4 grid grid-cols-1 gap-3 ${wordBank.length >= 12 ? "sm:grid-cols-2" : ""}`}>
+          <div className="mt-4 grid grid-cols-2 gap-3">
             {wordBank.map((word, wordIndex) => {
               const normalizedWord = word.toLocaleLowerCase("pt-BR");
               const used = (assignedWordCounts.get(normalizedWord) ?? 0) >= wordBank.filter((item) => item.toLocaleLowerCase("pt-BR") === normalizedWord).length;
@@ -168,7 +173,7 @@ function PassageText({
                   onClick={() => setSelectedWord((current) => current === word ? "" : word)}
                   disabled={disabled || used}
                   aria-pressed={selected}
-                  className={`min-h-14 rounded-xl border p-3 text-left text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 text-dark ring-2 ring-orange-300/60" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}
+                  className={`min-h-14 min-w-0 break-words rounded-xl border p-3 text-left text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 text-dark ring-2 ring-orange-300/60" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}
                 >
                   {word}
                 </button>
