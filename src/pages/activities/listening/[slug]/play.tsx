@@ -136,11 +136,14 @@ function PassageText({
     </span>,
   );
 
-  const assignedWords = new Set(passage.blanks
-    .map((blank) => answers[answerKey(passage.id, blank.id)] ?? "")
-    .filter((value) => value.trim().length > 0)
-    .map((value) => value.toLocaleLowerCase("pt-BR")));
-  const wordBank = passage.wordBank ?? [...new Map(passage.blanks.flatMap((blank) => [blank.expectedAnswer, ...(blank.alternatives ?? [])]).filter((word): word is string => typeof word === "string" && word.trim().length > 0).map((word) => [word.toLocaleLowerCase("pt-BR"), word] as const)).values()];
+  const assignedWordCounts = passage.blanks.reduce((counts, blank) => {
+    const value = (answers[answerKey(passage.id, blank.id)] ?? "").trim().toLocaleLowerCase("pt-BR");
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    return counts;
+  }, new Map<string, number>());
+  const wordBank = passage.wordBank ?? passage.blanks
+    .map((blank) => blank.expectedAnswer)
+    .filter((word): word is string => typeof word === "string" && word.trim().length > 0);
 
   return (
     <div>
@@ -149,11 +152,12 @@ function PassageText({
         <div className="mt-5 rounded-xl border border-border bg-background p-4">
           <p className="mb-3 text-sm font-semibold text-dark">Banco de palavras</p>
           <div className="flex flex-wrap gap-2">
-            {wordBank.map((word) => {
-              const used = assignedWords.has(word.toLocaleLowerCase("pt-BR"));
+            {wordBank.map((word, wordIndex) => {
+              const normalizedWord = word.toLocaleLowerCase("pt-BR");
+              const used = (assignedWordCounts.get(normalizedWord) ?? 0) >= wordBank.filter((item) => item.toLocaleLowerCase("pt-BR") === normalizedWord).length;
               return (
                 <button
-                  key={word}
+                  key={`${word}-${wordIndex}`}
                   type="button"
                   draggable={!disabled && !used}
                   onDragStart={(event) => event.dataTransfer.setData("text/plain", word)}
