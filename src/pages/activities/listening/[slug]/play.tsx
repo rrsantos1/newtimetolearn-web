@@ -140,7 +140,7 @@ function PassageText({
     .map((blank) => answers[answerKey(passage.id, blank.id)] ?? "")
     .filter((value) => value.trim().length > 0)
     .map((value) => value.toLocaleLowerCase("pt-BR")));
-  const wordBank = passage.wordBank ?? [];
+  const wordBank = passage.wordBank ?? [...new Map(passage.blanks.flatMap((blank) => [blank.expectedAnswer, ...(blank.alternatives ?? [])]).filter((word): word is string => typeof word === "string" && word.trim().length > 0).map((word) => [word.toLocaleLowerCase("pt-BR"), word] as const)).values()];
 
   return (
     <div>
