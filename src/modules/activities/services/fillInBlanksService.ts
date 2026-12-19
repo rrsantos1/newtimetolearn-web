@@ -51,9 +51,11 @@ export interface FillInBlanksExecution {
         id: string;
         title: string;
         text: string;
-        blanks: Array<{ id: string; startOffset: number; endOffset: number; choices: string[] }>;
+        blanks: Array<{ id: string; startOffset: number; endOffset: number; choices: string[]; answers?: string[]; options?: string[] }>;
         wordBank?: string[];
       }>;
+      text?: string;
+      blanks?: Array<{ id: string; startOffset: number; endOffset: number; choices?: string[]; answers?: string[]; options?: string[] }>;
     };
   };
 }
