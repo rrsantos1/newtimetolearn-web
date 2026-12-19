@@ -676,6 +676,7 @@ export default function TeacherActivitiesPage() {
                         activity.type === "quiz" ||
                         activity.type === "memory" ||
                         activity.type === "listening" ||
+                        activity.type === "fill_in_blanks" ||
                         activity.type === "word_matching" ||
                         activity.type === "sentence_order" ||
                         activity.type === "sentence_completion" ||
@@ -698,6 +699,7 @@ export default function TeacherActivitiesPage() {
                         activity.type === "quiz" ||
                         activity.type === "memory" ||
                         activity.type === "listening" ||
+                        activity.type === "fill_in_blanks" ||
                         activity.type === "word_matching" ||
                         activity.type === "sentence_order" ||
                         activity.type === "sentence_completion" ||
@@ -716,10 +718,12 @@ export default function TeacherActivitiesPage() {
                                   ? `/activities/memory/${encodeURIComponent(activity.slug)}/play`
                                   : activity.type === "listening"
                                     ? `/activities/listening/${encodeURIComponent(activity.slug)}/play`
-                                    : activity.type === "word_matching"
-                                      ? `/activities/word-matching/${encodeURIComponent(activity.slug)}/play`
-                                      : activity.type === "sentence_completion"
-                                        ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
+                                    : activity.type === "fill_in_blanks"
+                                      ? `/activities/fill-in-blanks/${encodeURIComponent(activity.slug)}/play`
+                                      : activity.type === "word_matching"
+                                        ? `/activities/word-matching/${encodeURIComponent(activity.slug)}/play`
+                                        : activity.type === "sentence_completion"
+                                          ? `/activities/sentence-completion/${encodeURIComponent(activity.slug)}/play`
                                         : activity.type === "sentence_order"
                                           ? `/activities/sentence-order/${encodeURIComponent(activity.slug)}/play`
                                           : activity.type === "multiple_choice"
@@ -753,6 +757,7 @@ export default function TeacherActivitiesPage() {
                           activity.type === "quiz" ||
                           activity.type === "memory" ||
                           activity.type === "listening" ||
+                          activity.type === "fill_in_blanks" ||
                           activity.type === "word_matching" ||
                           activity.type === "sentence_order" ||
                           activity.type === "sentence_completion" ||

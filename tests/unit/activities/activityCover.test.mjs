@@ -23,6 +23,8 @@ test("uses the default image for each supported activity type", () => {
     ["mole_hit", "/images/activities/mole.png"],
     ["hangman", "/images/activities/hangman.png"],
     ["roulette", "/images/activities/roulette.png"],
+    ["board_game", "/images/activities/board-game.png"],
+    ["fill_in_blanks", "/images/activities/fill-in-blank.png"],
   ]);
 
   for (const [type, image] of expected) {
@@ -62,5 +64,12 @@ test("uses the default cover when the optional URL is null", () => {
   assert.equal(
     getActivityCoverImage("roulette", null),
     "/images/activities/roulette.png",
+  );
+});
+
+test("uses the default cover when the optional URL is null", () => {
+  assert.equal(
+    getActivityCoverImage("fill_in_blanks", null),
+    "/images/activities/fill-in-blank.png",
   );
 });
