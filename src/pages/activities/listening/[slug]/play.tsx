@@ -46,9 +46,10 @@ function getAudioUrl(passage: ListeningExecutionPassage): string | null {
 }
 
 function getBlankChoices(blank: ListeningExecutionBlank): string[] {
+  if (!blank.options?.some((option) => option.trim())) return [];
   const source = blank.choices?.length
     ? blank.choices
-    : [...(blank.expectedAnswer ? [blank.expectedAnswer] : []), ...(blank.options ?? [])];
+    : [...(blank.expectedAnswer ? [blank.expectedAnswer] : []), ...blank.options];
   const seen = new Set<string>();
 
   return source.filter((option) => {
