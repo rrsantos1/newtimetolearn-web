@@ -330,7 +330,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
               </div>
             </section>
           ))}
-          {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {error && !showAiModal && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           {notice && <p role="status" className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>}
           <div className="mt-6 flex justify-end"><button type="button" disabled={saving} onClick={() => void save()} className={buttonClass}>{saving ? copy.saving : slug ? copy.saveChanges : copy.createActivity}</button></div>
         </main>
@@ -350,6 +350,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
           </div>
           <label htmlFor="fill-blanks-ai-grade" className="mt-3 block text-sm font-medium text-dark">{copy.gradeLevel}</label>
           <input id="fill-blanks-ai-grade" value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)} className={fieldClass} />
+          {error && <p role="alert" aria-live="assertive" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} className="min-h-11 rounded-xl border border-border px-5 text-sm font-semibold text-dark">{copy.cancel}</button>
             <button type="button" onClick={() => void generateText()} disabled={loading} className={buttonClass}>{loading ? <><LoaderCircle size={16} className="animate-spin" />{copy.generating}</> : <><Sparkles size={16} />{copy.generateText}</>}</button>
