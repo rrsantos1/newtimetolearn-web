@@ -27,9 +27,8 @@ interface RouletteResponse {
   };
 }
 const COLORS = [
-  "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40",
-  "#FFCD56", "#C9CBCF", "#DD5E05", "#FF5733", "#33FF57", "#3357FF",
-  "#FF33A1", "#A133FF", "#33FFA1", "#5733FF", "#FF33B5", "#B533FF",
+  "#1E3A8A", "#4338CA", "#0F766E", "#6D28D9", "#0E7490", "#9D174D",
+  "#1D4ED8", "#7C2D12", "#312E81", "#047857", "#5B21B6", "#155E75",
 ];
 function getMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
@@ -105,7 +104,9 @@ export default function RoulettePlayPage() {
     if (index < 0) return;
     const sector = 360 / availableTopics.length;
     const sectorCenter = (index + 0.5) * sector;
-    const alignment = (360 - (((rotation % 360) + sectorCenter) % 360)) % 360;
+    const pointerAngle = 270;
+    const alignment =
+      (pointerAngle - ((rotation % 360) + sectorCenter) % 360 + 360) % 360;
     setRemaining(availableTopics);
     setSelected(topic ?? "");
     startActivitySpinSound();
@@ -196,7 +197,7 @@ export default function RoulettePlayPage() {
                 })}
                 <div
                   aria-hidden="true"
-                  className="absolute -left-5 top-1/2 z-30 -translate-y-1/2 border-y-16 border-r-28 border-y-transparent border-r-yellow-400 drop-shadow-md"
+                  className="absolute -left-5 top-1/2 z-30 -translate-y-1/2 border-y-16 border-l-28 border-y-transparent border-l-yellow-400 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
                 />
                 <div
                   onTransitionEnd={(event) => {
@@ -242,7 +243,7 @@ export default function RoulettePlayPage() {
                       </span>
                     );
                   })}
-                  <div className="absolute inset-[44%] flex items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-pink-500 to-purple-600 text-xl text-white shadow-lg sm:text-2xl">
+                  <div className="absolute inset-[45%] flex items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-indigo-700 to-violet-800 text-lg text-white shadow-lg sm:text-xl">
                     🎡
                   </div>
                 </div>
