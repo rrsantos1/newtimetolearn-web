@@ -27,12 +27,9 @@ interface RouletteResponse {
   };
 }
 const COLORS = [
-  "#FDE68A",
-  "#BFDBFE",
-  "#BBF7D0",
-  "#FBCFE8",
-  "#DDD6FE",
-  "#FED7AA",
+  "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40",
+  "#FFCD56", "#C9CBCF", "#DD5E05", "#FF5733", "#33FF57", "#3357FF",
+  "#FF33A1", "#A133FF", "#33FFA1", "#5733FF", "#FF33B5", "#B533FF",
 ];
 function getMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
@@ -179,9 +176,27 @@ export default function RoulettePlayPage() {
                 <strong className="text-dark">{remaining.length}</strong>
               </p>
               <div className="relative mt-4 aspect-square w-full max-w-180">
+                {Array.from({ length: 20 }, (_, index) => {
+                  const angle = (360 / 20) * index;
+                  const radians = (angle * Math.PI) / 180;
+                  const offset = 49 * Math.cos(radians);
+                  const verticalOffset = 49 * Math.sin(radians);
+                  return (
+                    <span
+                      key={angle}
+                      aria-hidden="true"
+                      className={`absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500 shadow-[0_0_9px_rgba(249,115,22,0.9)] sm:size-3.5 ${spinning ? "animate-pulse" : "opacity-100"}`}
+                      style={{
+                        left: `calc(50% + ${offset}%)`,
+                        top: `calc(50% + ${verticalOffset}%)`,
+                        animationDelay: `${index * 50}ms`,
+                      }}
+                    />
+                  );
+                })}
                 <div
                   aria-hidden="true"
-                  className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow"
+                  className="absolute -left-5 top-1/2 z-30 -translate-y-1/2 border-y-16 border-r-28 border-y-transparent border-r-yellow-400 drop-shadow-md"
                 />
                 <div
                   onTransitionEnd={(event) => {
@@ -189,7 +204,7 @@ export default function RoulettePlayPage() {
                   }}
                   role="img"
                   aria-label={t("activities.play.roulette.wheelLabel")}
-                  className="pointer-events-none absolute inset-0 rounded-full border-8 border-dark shadow-xl"
+                  className="pointer-events-none absolute inset-0 rounded-full border-8 border-white shadow-[0_8px_30px_rgba(30,41,59,0.35)]"
                   style={{
                     background: gradient,
                     transform: `rotate(${rotation}deg)`,
@@ -215,7 +230,7 @@ export default function RoulettePlayPage() {
                         style={{ transform: `rotate(${angle}deg)` }}
                       >
                         <span
-                          className={`absolute left-1/2 top-[13%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-[#1F2937]`}
+                          className={`absolute left-1/2 top-[13%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]`}
                           style={{
                             width: `${labelWidth}%`,
                             transform: `rotate(${labelRotation}deg)`,
@@ -227,8 +242,8 @@ export default function RoulettePlayPage() {
                       </span>
                     );
                   })}
-                  <div className="absolute inset-[38%] flex items-center justify-center rounded-full border-4 border-dark bg-surface text-dark">
-                    <Sparkles size={28} aria-hidden="true" />
+                  <div className="absolute inset-[38%] flex items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-pink-500 to-purple-600 text-3xl text-white shadow-lg">
+                    🎡
                   </div>
                 </div>
               </div>
