@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
@@ -151,27 +152,35 @@ export default function PlayFillInBlanksPage() {
   }
 
   return (
-    <PublicActivityLayout title="Fill in the Blanks" description="Complete as lacunas do texto.">
-      <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-        <div className="mb-5 flex items-center justify-between gap-3"><Link href="/" className="text-sm font-semibold text-primary underline">Voltar</Link><span className="text-xs text-muted">Fill in the Blanks</span></div>
+    <PublicActivityLayout
+      immersive
+      title={activity?.version.name ?? "Fill in the Blanks"}
+      description={activity?.version.description ?? "Complete as lacunas do texto."}
+      titleActions={(
+        <Link href={!user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities"} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+          <ArrowLeft size={16} aria-hidden="true" />Voltar
+        </Link>
+      )}
+    >
+      <main className="mx-auto w-full px-0 py-1 sm:px-0">
         {loading ? <p className="py-12 text-center text-muted">Carregando atividade...</p> : activity ? <>
-          <header className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
+          <header className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-indigo-50 p-5 shadow-sm sm:p-7">
             <h1 className="text-2xl font-bold text-dark">{activity.version.name}</h1>
             {activity.version.description && <p className="mt-2 text-sm leading-6 text-muted">{activity.version.description}</p>}
             <p className="mt-3 text-sm text-muted">{activity.version.content.instructions}</p>
           </header>
-          {phase === "ready" && ranking.length > 0 && <section className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-7"><h2 className="font-semibold text-dark">Ranking</h2><ol className="mt-3 divide-y divide-border rounded-xl border border-border">{ranking.map((entry) => <li key={`${entry.position}-${entry.createdAt}`} className="flex justify-between gap-3 px-3 py-3 text-sm"><span>{entry.position}. {entry.studentName}</span><strong>{entry.score} pts</strong></li>)}</ol></section>}
-          {phase === "ready" && <section className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-7">
+          {phase === "ready" && ranking.length > 0 && <section className="mt-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 shadow-sm sm:p-7"><h2 className="flex items-center gap-2 font-semibold text-amber-950"><span aria-hidden="true">🏆</span>Ranking</h2><ol className="mt-3 divide-y divide-border rounded-xl border border-border">{ranking.map((entry) => <li key={`${entry.position}-${entry.createdAt}`} className="flex justify-between gap-3 px-3 py-3 text-sm"><span>{entry.position}. {entry.studentName}</span><strong>{entry.score} pts</strong></li>)}</ol></section>}
+          {phase === "ready" && <section className="mt-5 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm sm:p-7">
             {!user && <div className="mb-4"><AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} /></div>}
             <p className="text-sm text-muted">{blanks.length} lacunas para completar.</p>
-            <button type="button" onClick={() => void start()} disabled={!participant.isNameValid} className="mt-4 min-h-11 w-full rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50">Iniciar</button>
+            <button type="button" onClick={() => void start()} disabled={!participant.isNameValid} className="mt-4 min-h-11 w-full rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50">Iniciar</button>
           </section>}
-          {phase === "playing" && <section className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-7">
+          {phase === "playing" && <section className="mt-5 rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-sky-50 p-5 shadow-sm sm:p-7">
             <div className="mb-4 flex items-center justify-between text-sm text-muted"><span>Respondidas: {answeredCount}/{blanks.length}</span><span>{Math.round((answeredCount / blanks.length) * 100)}%</span></div>
             {renderText()}
-            <button type="button" onClick={() => void finish()} disabled={submitting} className="mt-6 min-h-11 w-full rounded-xl bg-primary px-5 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50">{submitting ? "Corrigindo..." : "Finalizar atividade"}</button>
+            <button type="button" onClick={() => void finish()} disabled={submitting} className="mt-6 min-h-11 w-full rounded-xl bg-cyan-700 px-5 py-3 font-semibold text-white hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50">{submitting ? "Corrigindo..." : "Finalizar atividade"}</button>
           </section>}
-          {phase === "finished" && result && <section className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-7">
+          {phase === "finished" && result && <section className="mt-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-5 shadow-sm sm:p-7">
             <h2 className="text-xl font-bold text-dark">Atividade concluída!</h2>
             <p className="mt-2 text-3xl font-bold text-primary">{result.attempt.score} pontos</p>
             <p className="mt-1 text-sm text-muted">{result.attempt.correctCount} de {result.attempt.totalItems} respostas corretas.</p>
