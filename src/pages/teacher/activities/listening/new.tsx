@@ -210,6 +210,7 @@ export default function NewListeningPage() {
   const [difficulty, setDifficulty] = useState<"EASY" | "MEDIUM" | "HARD">(
     "MEDIUM",
   );
+  const [answerMode, setAnswerMode] = useState<"TRADITIONAL" | "WORD_BANK">("TRADITIONAL");
   const [instructions, setInstructions] = useState(
     t("activity.listening.instructionsDefault"),
   );
@@ -357,6 +358,7 @@ export default function NewListeningPage() {
         difficulty,
         coverMediaAssetId: cover?.id ?? null,
         content: {
+          answerMode,
           language: "pt-BR",
           instructions: instructions.trim(),
           passages: passages.map(({ id, title, text, blanks }) => ({
@@ -804,6 +806,20 @@ export default function NewListeningPage() {
             </div>
           </section>
 
+          <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-dark">Modelo de resposta</h2>
+            <p className="mt-1 text-sm text-muted">Escolha como os alunos preencherão as lacunas desta atividade.</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${answerMode === "TRADITIONAL" ? "border-primary bg-primary/5" : "border-border"}`}>
+                <input type="radio" name="listening-answer-mode" value="TRADITIONAL" checked={answerMode === "TRADITIONAL"} onChange={() => setAnswerMode("TRADITIONAL")} className="mt-1 size-4 accent-primary" />
+                <span><strong className="block text-sm text-dark">Tradicional</strong><span className="mt-1 block text-sm text-muted">Com opções extras, o aluno escolhe em uma lista. Sem opções extras, digita a resposta.</span></span>
+              </label>
+              <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${answerMode === "WORD_BANK" ? "border-primary bg-primary/5" : "border-border"}`}>
+                <input type="radio" name="listening-answer-mode" value="WORD_BANK" checked={answerMode === "WORD_BANK"} onChange={() => setAnswerMode("WORD_BANK")} className="mt-1 size-4 accent-primary" />
+                <span><strong className="block text-sm text-dark">Banco de palavras</strong><span className="mt-1 block text-sm text-muted">As respostas corretas formam um banco embaralhado. O aluno arrasta ou seleciona uma palavra e toca na lacuna. Cada texto tem seu próprio banco.</span></span>
+              </label>
+            </div>
+          </section>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-dark">
@@ -1055,8 +1071,8 @@ export default function NewListeningPage() {
                             "activity.listening.alternativePlaceholder",
                           )}
                         />
-                        <label htmlFor={`blank-options-${blank.id}`} className="mt-3 block text-xs font-medium text-muted">{t("activity.listening.options")}</label>
-                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder={t("activity.listening.optionsPlaceholder")} />
+                        {answerMode === "TRADITIONAL" && <><label htmlFor={`blank-options-${blank.id}`} className="mt-3 block text-xs font-medium text-muted">{t("activity.listening.options")}</label>
+                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder={t("activity.listening.optionsPlaceholder")} /></>}
                       </div>
                       <button
                         type="button"
