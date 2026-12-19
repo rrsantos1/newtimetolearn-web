@@ -66,6 +66,7 @@ export interface CreateListeningInput {
   difficulty: "EASY" | "MEDIUM" | "HARD";
   coverMediaAssetId?: string | null;
   content: {
+    answerMode: "TRADITIONAL" | "WORD_BANK";
     language: string;
     instructions: string;
     passages: ListeningPassageInput[];
@@ -136,6 +137,7 @@ export interface ListeningExecutionPassage {
   title: string;
   text: string;
   blanks: ListeningExecutionBlank[];
+  wordBank?: string[];
   audio: {
     storageKey: string | null;
     publicUrl: string | null;
@@ -154,6 +156,7 @@ export interface ListeningExecutionActivity {
     name: string;
     description: string | null;
     content: {
+      answerMode: "TRADITIONAL" | "WORD_BANK";
       language: string;
       instructions: string;
       passages: ListeningExecutionPassage[];
