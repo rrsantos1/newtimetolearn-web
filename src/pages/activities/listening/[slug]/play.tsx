@@ -66,23 +66,44 @@ function PassageText({
   answers,
   onAnswerChange,
   disabled,
+  answerMode,
 }: Readonly<{
   passage: ListeningExecutionPassage;
   passageIndex: number;
   answers: Answers;
   onAnswerChange: (key: string, value: string) => void;
   disabled: boolean;
+  answerMode: "TRADITIONAL" | "WORD_BANK";
 }>) {
   const { t } = useTranslation();
+  const [selectedWord, setSelectedWord] = useState("");
   const content: ReactNode[] = [];
   let cursor = 0;
+  const assignWord = (blank: ListeningExecutionBlank, value: string): void => {
+    if (!disabled) {
+      onAnswerChange(answerKey(passage.id, blank.id), value);
+      setSelectedWord("");
+    }
+  };
 
   passage.blanks.forEach((blank: ListeningExecutionBlank, blankIndex: number) => {
     if (blank.startOffset < cursor || blank.endOffset > passage.text.length) return;
     content.push(
       <Fragment key={`text-${blank.id}`}>
         <span className="whitespace-pre-wrap">{passage.text.slice(cursor, blank.startOffset)}</span>
-        {getBlankChoices(blank).length > 0 ? (
+        {answerMode === "WORD_BANK" ? (
+          <button
+            type="button"
+            aria-label={`Lacuna ${blankIndex + 1}: ${answers[answerKey(passage.id, blank.id)] || "vazia"}`}
+            onClick={() => selectedWord ? assignWord(blank, selectedWord) : setSelectedWord(answers[answerKey(passage.id, blank.id)] ?? "")}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => { event.preventDefault(); assignWord(blank, event.dataTransfer.getData("text/plain")); }}
+            disabled={disabled}
+            className="mx-1 inline-flex min-h-10 min-w-24 max-w-full items-center justify-center rounded-lg border border-primary/50 bg-background px-3 text-center text-sm font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-80"
+          >
+            {answers[answerKey(passage.id, blank.id)] || "________"}
+          </button>
+        ) : getBlankChoices(blank).length > 0 ? (
           <select
             aria-label={t("activities.play.listening.blankLabel", { index: blankIndex + 1, title: passage.title || passageIndex + 1 })}
             value={answers[answerKey(passage.id, blank.id)] ?? ""}
@@ -115,7 +136,42 @@ function PassageText({
     </span>,
   );
 
-  return <p className="text-base leading-10 text-dark sm:text-lg">{content}</p>;
+  const assignedWords = new Set(Object.entries(answers)
+    .filter(([key, value]) => key.startsWith(`[${JSON.stringify(passage.id).slice(1,-1)},`) && value.trim())
+    .map(([, value]) => value.toLocaleLowerCase("pt-BR")));
+  const wordBank = passage.wordBank ?? [];
+
+  return (
+    <div>
+      <p className="text-base leading-10 text-dark sm:text-lg">{content}</p>
+      {answerMode === "WORD_BANK" && (
+        <div className="mt-5 rounded-xl border border-border bg-background p-4">
+          <p className="mb-3 text-sm font-semibold text-dark">Banco de palavras</p>
+          <div className="flex flex-wrap gap-2">
+            {wordBank.map((word) => {
+              const used = assignedWords.has(word.toLocaleLowerCase("pt-BR"));
+              return (
+                <button
+                  key={word}
+                  type="button"
+                  draggable={!disabled && !used}
+                  onDragStart={(event) => event.dataTransfer.setData("text/plain", word)}
+                  onClick={() => setSelectedWord((current) => current === word ? "" : word)}
+                  disabled={disabled || used}
+                  aria-pressed={selectedWord === word}
+                  className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 ${selectedWord === word ? "border-primary bg-primary text-white" : "border-border bg-surface text-dark"}`}
+                >
+                  {word}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-muted">Arraste uma palavra até uma lacuna ou selecione-a e toque na lacuna desejada.</p>
+          {selectedWord && <button type="button" onClick={() => setSelectedWord("")} className="mt-2 text-xs font-semibold text-primary underline">Cancelar seleção</button>}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function RankingList({ ranking }: Readonly<{ ranking: ListeningAttemptResult["ranking"] }>) {
@@ -389,7 +445,7 @@ export default function PlayListeningPage() {
                       ) : (
                         <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t("play.audioUnavailable")}</p>
                       )}
-                      <PassageText passage={passage} passageIndex={passageIndex + 1} answers={answers} onAnswerChange={updateAnswer} disabled={false} />
+                      <PassageText passage={passage} passageIndex={passageIndex + 1} answers={answers} onAnswerChange={updateAnswer} disabled={false} answerMode={activity.version.content.answerMode ?? "TRADITIONAL"} />
                     </article>
                   );
                 })}
