@@ -1038,7 +1038,7 @@ export default function NewListeningPage() {
                           htmlFor={`blank-alternatives-${blank.id}`}
                           className="mt-2 block text-xs font-medium text-muted"
                         >
-                          {t("activity.listening.alternativeAnswers")}
+                          {t("activity.listening.correctAlternatives")}
                         </label>
                         <input
                           id={`blank-alternatives-${blank.id}`}
@@ -1055,8 +1055,8 @@ export default function NewListeningPage() {
                             "activity.listening.alternativePlaceholder",
                           )}
                         />
-                        <label htmlFor={`blank-options-${blank.id}`} className="mt-3 block text-xs font-medium text-muted">Opções do select (separadas por ponto e vírgula)</label>
-                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder="Ex.: was; were; did" />
+                        <label htmlFor={`blank-options-${blank.id}`} className="mt-3 block text-xs font-medium text-muted">{t("activity.listening.options")}</label>
+                        <input id={`blank-options-${blank.id}`} value={(blank.options ?? []).join("; ")} onChange={(event) => updatePassage(passage.id, (current) => ({ ...current, blanks: current.blanks.map((item) => item.id === blank.id ? { ...item, options: event.target.value.split(";").map((value) => value.trim()) } : item) }))} className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-dark" placeholder={t("activity.listening.optionsPlaceholder")} />
                       </div>
                       <button
                         type="button"
