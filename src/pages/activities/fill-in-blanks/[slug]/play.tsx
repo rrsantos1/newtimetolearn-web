@@ -166,7 +166,13 @@ export default function PlayFillInBlanksPage() {
         {activity?.version.content.answerMode === "WORD_BANK" ? (
           <button type="button" disabled={phase !== "playing"} onDragOver={(event) => event.preventDefault()}
             onDrop={(event: DragEvent<HTMLButtonElement>) => { event.preventDefault(); const word = event.dataTransfer.getData("text/plain"); if (word) assignWord(textId, blank.id, word); }}
-            onClick={() => { const selected = selectedWords[textId]; if (selected) assignWord(textId, blank.id, selected); }}
+            onClick={() => {
+              const selected = selectedWords[textId];
+              if (selected) assignWord(textId, blank.id, selected);
+              else if (answers[blank.id]) {
+                setAnswers((current) => ({ ...current, [blank.id]: "" }));
+              }
+            }}
             aria-label={label} className="mx-1 inline-flex min-h-10 min-w-24 items-center justify-center rounded-lg border border-primary/50 bg-background px-3 text-base text-dark focus-visible:outline-2 focus-visible:outline-focus-ring">
             {answers[blank.id] || "_____"}
           </button>
@@ -219,7 +225,7 @@ export default function PlayFillInBlanksPage() {
                 {activity.version.content.answerMode === "WORD_BANK" && item.wordBank && <aside className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:sticky lg:top-4">
                   <h3 className="text-sm font-semibold text-dark">{t("activities.play.fillInBlanks.wordBank")}</h3>
                   <p className="mt-1 text-sm text-muted">{t("activities.play.fillInBlanks.dragInstructions")}</p>
-                  <div className={`mt-4 grid grid-cols-1 gap-3 ${item.wordBank.length >= 12 ? "sm:grid-cols-2" : ""}`}>
+                  <div className="mt-4 grid grid-cols-2 gap-3">
                     {item.wordBank.map((word, wordIndex) => {
                       const used = item.blanks.some((blank) => answers[blank.id] === word);
                       const selected = selectedWords[item.id] === word;
@@ -227,7 +233,7 @@ export default function PlayFillInBlanksPage() {
                         disabled={used || phase !== "playing"} onDragStart={(event) => event.dataTransfer.setData("text/plain", word)}
                         onClick={() => setSelectedWords((current) => ({ ...current, [item.id]: current[item.id] === word ? "" : word }))}
                         aria-pressed={selected}
-                        className={`min-h-14 rounded-xl border p-3 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 ring-2 ring-orange-300/60 text-dark" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}>
+                        className={`min-h-14 min-w-0 break-words rounded-xl border p-3 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 ring-2 ring-orange-300/60 text-dark" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}>
                         {word}
                       </button>;
                     })}
