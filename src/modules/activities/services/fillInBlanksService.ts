@@ -8,11 +8,18 @@ export interface FillInBlanksBlank {
   options: string[];
 }
 
+export interface FillInBlanksText {
+  id: string;
+  title: string;
+  text: string;
+  blanks: FillInBlanksBlank[];
+}
+
 export interface FillInBlanksContent {
   language: string;
   instructions: string;
-  text: string;
-  blanks: FillInBlanksBlank[];
+  answerMode: "TRADITIONAL" | "WORD_BANK";
+  texts: FillInBlanksText[];
 }
 
 export interface FillInBlanksInput {
@@ -39,8 +46,14 @@ export interface FillInBlanksExecution {
     content: {
       language: string;
       instructions: string;
-      text: string;
-      blanks: Array<{ id: string; startOffset: number; endOffset: number; choices: string[]; answers?: string[]; options?: string[] }>;
+      answerMode: "TRADITIONAL" | "WORD_BANK";
+      texts: Array<{
+        id: string;
+        title: string;
+        text: string;
+        blanks: Array<{ id: string; startOffset: number; endOffset: number; choices: string[] }>;
+        wordBank?: string[];
+      }>;
     };
   };
 }
