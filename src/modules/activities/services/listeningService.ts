@@ -129,6 +129,7 @@ export interface ListeningExecutionBlank {
   endOffset: number;
   choices?: string[];
   expectedAnswer?: string;
+  alternatives?: string[];
   options?: string[];
   grammarCategory?: string | null;
 }
