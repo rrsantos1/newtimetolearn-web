@@ -97,6 +97,7 @@ export interface ListeningActivityDetailsResponse {
       difficulty: "EASY" | "MEDIUM" | "HARD";
       status: string;
       content: {
+        answerMode?: "TRADITIONAL" | "WORD_BANK";
         language: string;
         instructions: string;
         passages: ListeningPassageInput[];
