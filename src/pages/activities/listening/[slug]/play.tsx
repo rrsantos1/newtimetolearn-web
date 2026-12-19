@@ -146,15 +146,19 @@ function PassageText({
     .filter((word): word is string => typeof word === "string" && word.trim().length > 0);
 
   return (
-    <div>
-      <p className="text-base leading-10 text-dark sm:text-lg">{content}</p>
+    <div className={answerMode === "WORD_BANK" ? "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)]" : "space-y-4"}>
+      <article className="min-w-0 rounded-xl border border-emerald-200 bg-white p-4 sm:p-5">
+        <p className="text-base leading-10 text-dark sm:text-lg">{content}</p>
+      </article>
       {answerMode === "WORD_BANK" && (
-        <div className="mt-5 rounded-xl border border-border bg-background p-4">
-          <p className="mb-3 text-sm font-semibold text-dark">Banco de palavras</p>
-          <div className="flex flex-wrap gap-2">
+        <aside className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:sticky lg:top-4">
+          <h3 className="text-sm font-semibold text-dark">{t("activities.play.fillInBlanks.wordBank")}</h3>
+          <p className="mt-1 text-sm text-muted">{t("activities.play.fillInBlanks.dragInstructions")}</p>
+          <div className={`mt-4 grid grid-cols-1 gap-3 ${wordBank.length >= 12 ? "sm:grid-cols-2" : ""}`}>
             {wordBank.map((word, wordIndex) => {
               const normalizedWord = word.toLocaleLowerCase("pt-BR");
               const used = (assignedWordCounts.get(normalizedWord) ?? 0) >= wordBank.filter((item) => item.toLocaleLowerCase("pt-BR") === normalizedWord).length;
+              const selected = selectedWord === word;
               return (
                 <button
                   key={`${word}-${wordIndex}`}
@@ -163,17 +167,20 @@ function PassageText({
                   onDragStart={(event) => event.dataTransfer.setData("text/plain", word)}
                   onClick={() => setSelectedWord((current) => current === word ? "" : word)}
                   disabled={disabled || used}
-                  aria-pressed={selectedWord === word}
-                  className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 ${selectedWord === word ? "border-primary bg-primary text-white" : "border-border bg-surface text-dark"}`}
+                  aria-pressed={selected}
+                  className={`min-h-14 rounded-xl border p-3 text-left text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 text-dark ring-2 ring-orange-300/60" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}
                 >
                   {word}
                 </button>
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-muted">Arraste uma palavra até uma lacuna ou selecione-a e toque na lacuna desejada.</p>
-          {selectedWord && <button type="button" onClick={() => setSelectedWord("")} className="mt-2 text-xs font-semibold text-primary underline">Cancelar seleção</button>}
-        </div>
+          {selectedWord && (
+            <button type="button" onClick={() => setSelectedWord("")} className="mt-3 text-xs font-semibold text-primary underline">
+              {t("activities.play.fillInBlanks.cancelSelection")}
+            </button>
+          )}
+        </aside>
       )}
     </div>
   );
