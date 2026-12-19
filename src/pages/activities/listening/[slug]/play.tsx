@@ -175,11 +175,6 @@ function PassageText({
               );
             })}
           </div>
-          {selectedWord && (
-            <button type="button" onClick={() => setSelectedWord("")} className="mt-3 text-xs font-semibold text-primary underline">
-              {t("activities.play.fillInBlanks.cancelSelection")}
-            </button>
-          )}
         </aside>
       )}
     </div>
