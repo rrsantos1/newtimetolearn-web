@@ -41,18 +41,45 @@ function shuffle<T>(items: T[]): T[] {
   return values;
 }
 function sanitizeExecution(data: FillInBlanksExecution): FillInBlanksExecution {
+  const rawContent = data.version.content;
+  const answerMode = rawContent.answerMode ?? "TRADITIONAL";
+  const rawTexts = rawContent.texts ?? [{
+    id: "text-1",
+    title: "",
+    text: rawContent.text ?? "",
+    blanks: rawContent.blanks ?? [],
+  }];
   return {
     ...data,
     version: {
       ...data.version,
       content: {
-        ...data.version.content,
-        texts: data.version.content.texts.map((item) => ({
-          ...item,
-          text: maskText(item.text, item.blanks),
-          blanks: item.blanks.map((blank) => ({ ...blank, choices: shuffle(blank.choices ?? []) })),
-          ...(item.wordBank ? { wordBank: shuffle(item.wordBank) } : {}),
-        })),
+        ...rawContent,
+        answerMode,
+        texts: rawTexts.map((item) => {
+          const rawBlanks = item.blanks;
+          const text = item.text;
+          const blanks = rawBlanks.map((blank) => ({
+            id: blank.id,
+            startOffset: blank.startOffset,
+            endOffset: blank.endOffset,
+            choices: blank.choices?.length
+              ? shuffle(blank.choices)
+              : answerMode === "TRADITIONAL" && (blank.options?.length ?? 0) > 0
+                ? shuffle([...(blank.answers ?? []), ...(blank.options ?? [])])
+                : [],
+          }));
+          const wordBank = item.wordBank ?? (answerMode === "WORD_BANK"
+            ? [...new Map(rawBlanks.flatMap((blank) => blank.answers ?? [])
+                .map((answer) => [answer.toLocaleLowerCase("pt-BR"), answer] as const)).values()]
+            : undefined);
+          return {
+            ...item,
+            text: maskText(text, rawBlanks),
+            blanks,
+            ...(wordBank ? { wordBank: shuffle(wordBank) } : {}),
+          };
+        }),
       },
     },
   };
