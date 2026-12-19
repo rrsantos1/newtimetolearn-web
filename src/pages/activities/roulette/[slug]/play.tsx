@@ -231,7 +231,7 @@ export default function RoulettePlayPage() {
                         style={{ transform: `rotate(${angle}deg)` }}
                       >
                         <span
-                          className={`absolute left-1/2 top-[13%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]`}
+                          className={`absolute left-1/2 top-[15%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center ${labelFontClass} font-bold leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]`}
                           style={{
                             width: `${labelWidth}%`,
                             transform: `rotate(${labelRotation}deg)`,
