@@ -168,7 +168,7 @@ export default function PlayFillInBlanksPage() {
             onDrop={(event: DragEvent<HTMLButtonElement>) => { event.preventDefault(); const word = event.dataTransfer.getData("text/plain"); if (word) assignWord(textId, blank.id, word); }}
             onClick={() => { const selected = selectedWords[textId]; if (selected) assignWord(textId, blank.id, selected); }}
             aria-label={label} className="mx-1 inline-flex min-h-10 min-w-24 items-center justify-center rounded-lg border border-primary/50 bg-background px-3 text-base text-dark focus-visible:outline-2 focus-visible:outline-focus-ring">
-            {answers[blank.id] || (selectedWords[textId] ? (t("activities.play.fillInBlanks.select") || "Selecionar") : "_____")}
+            {answers[blank.id] || "_____"}
           </button>
         ) : blank.choices.length > 0 ? (
           <select aria-label={label} disabled={phase !== "playing"} value={answers[blank.id] ?? ""}
@@ -190,8 +190,8 @@ export default function PlayFillInBlanksPage() {
   }
 
   return (
-    <PublicActivityLayout immersive title={activity?.version.name ?? "Fill in the Blanks"}
-      description={activity?.version.description ?? "Complete as lacunas dos textos."}
+    <PublicActivityLayout immersive title={activity?.version.name ?? t("activities.play.fillInBlanks.title")}
+      description={activity?.version.description ?? t("activities.play.fillInBlanks.description")}
       titleActions={<Link href={!user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities"}
         className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted hover:text-dark">
         <ArrowLeft size={16} aria-hidden="true" />{!user ? t("play.home") : t("play.back")}
@@ -199,23 +199,23 @@ export default function PlayFillInBlanksPage() {
       <main className="mx-auto w-full px-0 py-1">
         {loading ? <p className="py-12 text-center text-muted">{t("play.loading")}</p> : activity ? <>
           {phase === "ready" && ranking.length > 0 && <section className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-            <h2 className="font-semibold text-amber-950">🏆 Ranking</h2><ol className="mt-3 divide-y divide-border rounded-xl border border-border">
+            <h2 className="font-semibold text-amber-950">🏆 {t("play.ranking")}</h2><ol className="mt-3 divide-y divide-border rounded-xl border border-border">
               {ranking.map((entry) => <li key={`${entry.position}-${entry.createdAt}`} className="flex justify-between gap-3 px-3 py-3 text-sm"><span>{entry.position}. {entry.studentName}</span><strong>{entry.score} pts</strong></li>)}
             </ol></section>}
           {phase === "ready" && <section className="mt-5 rounded-2xl border border-violet-200 bg-violet-50 p-5 sm:p-7">
             {!user && <div className="mb-4"><AnonymousParticipantField value={participant.studentName} onChange={participant.setStudentName} /></div>}
-            <p className="text-sm text-muted">{t("activities.play.fillInBlanks.blankCount", { count: blanks.length })} · {texts.length} {texts.length === 1 ? "texto" : "textos"}</p>
+            <p className="text-sm text-muted">{t("activities.play.fillInBlanks.blankCount", { count: blanks.length })} · {t("activities.play.fillInBlanks.textCount", { count: texts.length })}</p>
             {activity.version.content.instructions && <p className="mt-3 text-sm leading-6 text-violet-950">{activity.version.content.instructions}</p>}
-            <button type="button" onClick={() => void start()} disabled={!participant.isNameValid} className="mt-4 min-h-11 w-full rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white disabled:opacity-50">Iniciar</button>
+            <button type="button" onClick={() => void start()} disabled={!participant.isNameValid} className="mt-4 min-h-11 w-full rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white disabled:opacity-50">{t("play.start")}</button>
           </section>}
           {phase === "playing" && <section className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-5 sm:p-7">
             <div className="mb-4 flex justify-between text-sm text-muted"><span>{t("activities.play.fillInBlanks.progress", { answered: answeredCount, total: blanks.length })}</span><span>{Math.round((answeredCount / blanks.length) * 100)}%</span></div>
             <div className="space-y-7">
               {texts.map((item, index) => <article key={item.id} className="rounded-xl border border-cyan-200 bg-white p-4 sm:p-5">
-                <h2 className="mb-3 font-semibold text-dark">{item.title || `Texto ${index + 1}`}</h2>
+                <h2 className="mb-3 font-semibold text-dark">{item.title || t("activities.play.fillInBlanks.textTitle", { index: index + 1 })}</h2>
                 {renderPassage(item.id, item.text, item.blanks)}
                 {activity.version.content.answerMode === "WORD_BANK" && item.wordBank && <div className="mt-5 border-t border-border pt-4">
-                  <h3 className="mb-3 text-sm font-semibold text-dark">Banco de palavras</h3>
+                  <h3 className="mb-3 text-sm font-semibold text-dark">{t("activities.play.fillInBlanks.wordBank")}</h3>
                   <div className="flex flex-wrap gap-2">
                     {item.wordBank.map((word, wordIndex) => {
                       const used = item.blanks.some((blank) => answers[blank.id] === word);
@@ -228,7 +228,7 @@ export default function PlayFillInBlanksPage() {
                       </button>;
                     })}
                   </div>
-                  <p className="mt-2 text-xs text-muted">Arraste uma palavra até a lacuna ou selecione a palavra e toque na lacuna.</p>
+                  <p className="mt-2 text-xs text-muted">{t("activities.play.fillInBlanks.dragInstructions")}</p>
                 </div>}
               </article>)}
             </div>
