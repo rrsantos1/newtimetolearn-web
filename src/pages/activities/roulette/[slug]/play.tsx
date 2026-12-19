@@ -172,13 +172,13 @@ export default function RoulettePlayPage() {
         </p>
       ) : activity ? (
         <section className="relative z-0 w-full rounded-2xl border border-border bg-surface p-4 sm:p-8">
-          <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,800px)_minmax(260px,320px)] lg:justify-center">
+          <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,720px)_minmax(260px,320px)] lg:justify-center">
             <div className="flex min-w-0 flex-col items-center">
               <p className="text-sm text-muted">
                 {t("activities.play.roulette.remainingTopics")}:{" "}
                 <strong className="text-dark">{remaining.length}</strong>
               </p>
-              <div className="relative mt-4 aspect-square w-full max-w-[min(100%,800px)]">
+              <div className="relative mt-4 aspect-square w-full max-w-180">
                 <div
                   aria-hidden="true"
                   className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow"
