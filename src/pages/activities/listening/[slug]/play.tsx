@@ -136,9 +136,10 @@ function PassageText({
     </span>,
   );
 
-  const assignedWords = new Set(Object.entries(answers)
-    .filter(([key, value]) => key.startsWith(`[${JSON.stringify(passage.id).slice(1,-1)},`) && value.trim())
-    .map(([, value]) => value.toLocaleLowerCase("pt-BR")));
+  const assignedWords = new Set(passage.blanks
+    .map((blank) => answers[answerKey(passage.id, blank.id)] ?? "")
+    .filter((value) => value.trim().length > 0)
+    .map((value) => value.toLocaleLowerCase("pt-BR")));
   const wordBank = passage.wordBank ?? [];
 
   return (
