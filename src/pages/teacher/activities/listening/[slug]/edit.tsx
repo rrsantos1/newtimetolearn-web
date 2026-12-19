@@ -230,7 +230,7 @@ export default function EditListeningPage() {
         name: name.trim(), description: description.trim(), difficulty,
         coverMediaAssetId: coverChanged ? cover?.id ?? null : undefined,
         content: {
-          language, instructions: instructions.trim(),
+          answerMode, language, instructions: instructions.trim(),
           passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map(normalizeListeningBlank) })),
         },
       });
@@ -323,7 +323,7 @@ export default function EditListeningPage() {
     try {
       await listeningService.edit(slug, {
         name: name.trim(), description: description.trim(), difficulty,
-        content: { language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map(normalizeListeningBlank) })) },
+        content: { answerMode, language, instructions: instructions.trim(), passages: passages.map(({ id, title, text, blanks }) => ({ id, title: title.trim(), text, blanks: blanks.map(normalizeListeningBlank) })) },
       });
       const preview = audioPreviews[passage.id];
       const audioBase64 = preview?.url.split(",")[1];
