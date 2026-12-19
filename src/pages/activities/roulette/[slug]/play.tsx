@@ -124,14 +124,16 @@ export default function RoulettePlayPage() {
   const longestTopicLength = Math.max(0, ...wheelTopics.map((topic) => topic.length));
   const labelFontClass =
     longestTopicLength > 80
-      ? "text-[10px] sm:text-xs"
-      : wheelTopics.length > 20
-        ? "text-sm sm:text-[15px]"
-        : wheelTopics.length > 14
-          ? "text-[15px] sm:text-base"
-          : wheelTopics.length > 8
-            ? "text-base sm:text-lg"
-            : "text-lg sm:text-xl";
+      ? "text-[9px] sm:text-[10px]"
+      : wheelTopics.length > 24
+        ? "text-[9px] sm:text-[10px]"
+        : wheelTopics.length > 18
+          ? "text-[10px] sm:text-xs"
+          : wheelTopics.length > 12
+            ? "text-xs sm:text-sm"
+            : wheelTopics.length > 8
+              ? "text-sm sm:text-base"
+              : "text-base sm:text-lg";
   const gradient =
     wheelTopics.length > 0
       ? `conic-gradient(${wheelTopics.map((_, index) => `${COLORS[index % COLORS.length]} ${(index / wheelTopics.length) * 100}% ${((index + 1) / wheelTopics.length) * 100}%`).join(", ")})`
@@ -170,13 +172,13 @@ export default function RoulettePlayPage() {
         </p>
       ) : activity ? (
         <section className="relative z-0 w-full rounded-2xl border border-border bg-surface p-4 sm:p-8">
-          <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,720px)_minmax(260px,320px)] lg:justify-center">
+          <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,800px)_minmax(260px,320px)] lg:justify-center">
             <div className="flex min-w-0 flex-col items-center">
               <p className="text-sm text-muted">
                 {t("activities.play.roulette.remainingTopics")}:{" "}
                 <strong className="text-dark">{remaining.length}</strong>
               </p>
-              <div className="relative mt-4 aspect-square w-full max-w-180">
+              <div className="relative mt-4 aspect-square w-full max-w-[min(100%,800px)]">
                 <div
                   aria-hidden="true"
                   className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-16 border-t-28 border-x-transparent border-t-primary drop-shadow"
@@ -200,7 +202,7 @@ export default function RoulettePlayPage() {
                     const angle = (index + 0.5) * (360 / wheelTopics.length);
                     const labelWidth = Math.max(
                       18,
-                      Math.min(34, 95 * Math.sin(Math.PI / wheelTopics.length)),
+                      Math.min(42, 110 * Math.sin(Math.PI / wheelTopics.length)),
                     );
                     const normalizedAngle = angle % 360;
                     const labelRotation =
