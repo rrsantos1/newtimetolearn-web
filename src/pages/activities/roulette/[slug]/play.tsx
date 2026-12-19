@@ -185,7 +185,7 @@ export default function RoulettePlayPage() {
                     <span
                       key={angle}
                       aria-hidden="true"
-                      className={`absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500 shadow-[0_0_9px_rgba(249,115,22,0.9)] sm:size-3.5 ${spinning ? "animate-pulse" : "opacity-100"}`}
+                      className={`absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-700 bg-orange-400 shadow-[0_0_0_2px_rgba(255,255,255,0.95),0_0_9px_rgba(249,115,22,0.95)] sm:size-3.5 ${spinning ? "animate-pulse" : "opacity-100"}`}
                       style={{
                         left: `calc(50% + ${offset}%)`,
                         top: `calc(50% + ${verticalOffset}%)`,
@@ -242,7 +242,7 @@ export default function RoulettePlayPage() {
                       </span>
                     );
                   })}
-                  <div className="absolute inset-[38%] flex items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-pink-500 to-purple-600 text-3xl text-white shadow-lg">
+                  <div className="absolute inset-[44%] flex items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-pink-500 to-purple-600 text-xl text-white shadow-lg sm:text-2xl">
                     🎡
                   </div>
                 </div>
