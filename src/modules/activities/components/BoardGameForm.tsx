@@ -159,7 +159,7 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="difficulty">{t("boardGame.form.difficulty")}</label>
-                  <Field as="select" id="difficulty" name="difficulty" className={inputClass} aria-invalid={hasError("difficulty")} />
+                  <Field as="select" id="difficulty" name="difficulty" className={inputClass} aria-invalid={hasError("difficulty")}>
                     <option value="EASY">{t("boardGame.form.easy")}</option>
                     <option value="MEDIUM">{t("boardGame.form.medium")}</option>
                     <option value="HARD">{t("boardGame.form.hard")}</option>
