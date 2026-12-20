@@ -228,6 +228,7 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
   const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "board_game" ? 30 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : activityType === "quiz" ? 20 : 10;
   const minQuantity = activityType === "board_game" ? 12 : activityType === "quiz" || activityType === "sentence_completion" ? 1 : activityType === "roulette" ? 2 : 3;
   const quantityIsInvalid = !Number.isInteger(quantity) || quantity < minQuantity || quantity > maxQuantity;
+  const topicIsInvalid = topic.trim().length < 2;
   const quantityRangeMessage = t("activity.ai.quantityValidation").replace("{min}", String(minQuantity)).replace("{max}", String(maxQuantity));
   const title = activityType === "word_search" ? t("activity.ai.generateIdeas")
     : activityType === "crossword" ? t("activity.ai.suggestCrossword") : activityType === "memory" ? t("activity.ai.suggestMemory") : activityType === "word_matching" ? t("activity.ai.suggestMatches") : activityType === "sentence_completion" ? t("activity.ai.suggestSentences") : activityType === "roulette" ? t("activity.ai.suggestTopics") : t("activity.ai.createQuestions");
@@ -260,7 +261,8 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="ai-topic" className="mb-2 block text-sm font-medium text-dark">{t("activity.ai.topic")} *</label>
-          <input id="ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={160} placeholder={t("activity.ai.topicPlaceholder")} className={fieldClass} />
+          <input id="ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={160} placeholder={t("activity.ai.topicPlaceholder")} aria-invalid={topicIsInvalid} aria-describedby="ai-topic-help" className={`${fieldClass} ${topicIsInvalid ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""}`} />
+          <p id="ai-topic-help" role={topicIsInvalid ? "alert" : undefined} className={`mt-1 text-xs ${topicIsInvalid ? "text-red-700" : "text-muted"}`}>{topicIsInvalid ? t("activity.ai.topicRequired") : t("activity.ai.topicPlaceholder")}</p>
         </div>
         <div>
           <label htmlFor="ai-quantity" className="mb-2 block text-sm font-medium text-dark">{t("activity.ai.quantity")}</label>
@@ -287,7 +289,7 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
         )}
       </div>
 
-      <button type="button" onClick={() => void generateSuggestions()} disabled={loading || topic.trim().length < 2 || quantity < minQuantity || quantity > maxQuantity}
+      <button type="button" onClick={() => void generateSuggestions()} disabled={loading || topicIsInvalid || quantityIsInvalid}
         className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 disabled:cursor-not-allowed disabled:opacity-50">
         <Sparkles aria-hidden="true" size={17} /> {loading ? t("activity.ai.generating")  : t("activity.ai.generate")}
       </button>
