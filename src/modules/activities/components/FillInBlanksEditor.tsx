@@ -53,7 +53,7 @@ function findOccurrences(text: string, answer: string, used: BlankDraft[]): { st
 
 export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const router = useRouter();
-  const { locale } = useTranslation();
+  const { t, locale } = useTranslation();
   const copy = getFillInBlanksCopy(locale);
   const isPortuguese = locale === "pt-BR";
   const [name, setName] = useState("");
