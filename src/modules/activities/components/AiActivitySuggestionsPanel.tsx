@@ -225,8 +225,10 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
     onClose();
   }
 
-  const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "board_game" ? 30 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : 10;
+  const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "board_game" ? 30 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : activityType === "quiz" ? 20 : 10;
   const minQuantity = activityType === "board_game" ? 12 : activityType === "quiz" || activityType === "sentence_completion" ? 1 : activityType === "roulette" ? 2 : 3;
+  const quantityIsInvalid = !Number.isInteger(quantity) || quantity < minQuantity || quantity > maxQuantity;
+  const quantityRangeMessage = t("activity.ai.quantityRange").replace("{min}", String(minQuantity)).replace("{max}", String(maxQuantity));
   const title = activityType === "word_search" ? t("activity.ai.generateIdeas")
     : activityType === "crossword" ? t("activity.ai.suggestCrossword") : activityType === "memory" ? t("activity.ai.suggestMemory") : activityType === "word_matching" ? t("activity.ai.suggestMatches") : activityType === "sentence_completion" ? t("activity.ai.suggestSentences") : activityType === "roulette" ? t("activity.ai.suggestTopics") : t("activity.ai.createQuestions");
 
@@ -262,7 +264,8 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
         </div>
         <div>
           <label htmlFor="ai-quantity" className="mb-2 block text-sm font-medium text-dark">{t("activity.ai.quantity")}</label>
-          <input id="ai-quantity" type="number" min={minQuantity} max={maxQuantity} value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} className={fieldClass} />
+          <input id="ai-quantity" type="number" min={minQuantity} max={maxQuantity} value={quantity} onChange={(event) => setQuantity(event.target.value === "" ? 0 : Number(event.target.value))} aria-invalid={quantityIsInvalid} aria-describedby="ai-quantity-help" className={`${fieldClass} ${quantityIsInvalid ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""}`} />
+          <p id="ai-quantity-help" className={`mt-1 text-xs ${quantityIsInvalid ? "text-red-700" : "text-muted"}`} role={quantityIsInvalid ? "alert" : undefined}>{quantityRangeMessage}</p>
         </div>
         <div>
           <label htmlFor="ai-difficulty" className="mb-2 block text-sm font-medium text-dark">{t("activity.ai.difficulty")}</label>
