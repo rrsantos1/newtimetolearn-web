@@ -70,13 +70,13 @@ export function ActivityShareButton({
         aria-label={label}
         title={label}
         className={compact
-          ? "inline-flex size-9 items-center justify-center rounded-lg border border-border text-muted transition hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          ? "inline-flex size-11 items-center justify-center rounded-xl border border-border text-muted transition hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"}
       >
         {status === "copied" ? (
-          <Check size={16} aria-hidden="true" />
+          <Check size={19} aria-hidden="true" />
         ) : (
-          <Copy size={16} aria-hidden="true" />
+          <Copy size={19} aria-hidden="true" />
         )}
         {!compact && label}
       </button>
