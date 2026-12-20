@@ -60,10 +60,10 @@ function resolveImageUrl(storageKey: string, publicUrl?: string): string | undef
   return publicBaseUrl ? `${publicBaseUrl}/${storageKey}` : undefined;
 }
 
-export function MemoryItemEditor({ name, value, onChange, title, invalid }: Readonly<{
-  name: string; value: MemoryItemValue; title: string; invalid: boolean; onChange: (item: MemoryItemValue) => void;
+export function MemoryItemEditor({ name, value, onChange, title, invalid, error }: Readonly<{
+  name: string; value: MemoryItemValue; title: string; invalid: boolean; error?: string; onChange: (item: MemoryItemValue) => void;
 }>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const { containerRef, setUploading: setFormUploadPending } = useBlockSubmitDuringUpload(() => setUploadError(t("activity.form.uploading")));
@@ -98,7 +98,7 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
       {value.type === "text" ? (
         <div className="mt-3">
           <label htmlFor={`${name}-text`} className={labelClass}>{t("activity.form.pairText")}</label>
-          <textarea id={`${name}-text`} value={value.value} aria-invalid={invalid} maxLength={300} rows={3} onChange={(event) => onChange({ type: "text", value: event.target.value })} className={inputClass} placeholder={t("activity.form.enterTerm")} />
+          <textarea id={`${name}-text`} value={value.value} aria-invalid={invalid} aria-describedby={error ? `${name}-error` : undefined} maxLength={300} rows={3} onChange={(event) => onChange({ type: "text", value: event.target.value })} className={`${inputClass} ${invalid ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""}`} placeholder={t("activity.form.enterTerm")} />
         </div>
       ) : (
         <div className="mt-3 space-y-3">
@@ -142,6 +142,7 @@ export function MemoryItemEditor({ name, value, onChange, title, invalid }: Read
           ) : <p className="text-xs text-muted">{t("activity.form.noImage")}</p>}
         </div>
       )}
+      {error && <p id={`${name}-error`} role="alert" className="mt-2 text-sm text-red-600">{translateValidationMessage(error, locale)}</p>}
     </div>
   );
 }
@@ -169,9 +170,9 @@ export function MemoryForm({ onSubmit, submitError, initialValues: suppliedIniti
             </div>
             <div className="mt-5 grid gap-5">
               <div><label htmlFor="name" className={labelClass}>{t("activity.form.title")} *</label><Field id="name" name="name" maxLength={120} className={inputClass} aria-required="true" aria-invalid={Boolean(getIn(errors, "name") && (getIn(touched, "name") || submitCount > 0))} />{getIn(errors, "name") && (getIn(touched, "name") || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, "name")), locale)}</p>}</div>
-              <div><label htmlFor="description" className={labelClass}>{t("activity.form.description")}</label><Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} /></div>
+              <div><label htmlFor="description" className={labelClass}>{t("activity.form.description")}</label><Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={`${inputClass} ${getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0) ? "border-red-500" : ""}`} aria-invalid={Boolean(getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0))} />{getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, "description")), locale)}</p>}</div>
               <div className="grid gap-5 sm:grid-cols-2">
-                <div><label htmlFor="difficulty" className={labelClass}>{t("activity.form.difficulty")}</label><Field as="select" id="difficulty" name="difficulty" className={inputClass}><option value="EASY">{t("activity.form.easy")}</option><option value="MEDIUM">{t("activity.form.medium")}</option><option value="HARD">{t("activity.form.hard")}</option></Field></div>
+                <div><label htmlFor="difficulty" className={labelClass}>{t("activity.form.difficulty")}</label><Field as="select" id="difficulty" name="difficulty" aria-invalid={Boolean(getIn(errors, "difficulty") && (getIn(touched, "difficulty") || submitCount > 0))} className={`${inputClass} ${getIn(errors, "difficulty") && (getIn(touched, "difficulty") || submitCount > 0) ? "border-red-500" : ""}`}><option value="EASY">{t("activity.form.easy")}</option><option value="MEDIUM">{t("activity.form.medium")}</option><option value="HARD">{t("activity.form.hard")}</option></Field>{getIn(errors, "difficulty") && (getIn(touched, "difficulty") || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, "difficulty")), locale)}</p>}</div>
               </div>
             </div>
           </section>
@@ -182,8 +183,8 @@ export function MemoryForm({ onSubmit, submitError, initialValues: suppliedIniti
                 {values.content.pairs.map((pair, index) => <fieldset key={pair.id} className="rounded-2xl border border-border p-4 sm:p-5">
                   <legend className="px-1 text-sm font-semibold text-dark">{t("activity.form.pair")} {index + 1}</legend>
                   <div className="grid gap-4 md:grid-cols-2">
-                    <MemoryItemEditor name={`pair-${index}-first`} title={t("activity.form.firstSide")} value={pair.first} invalid={Boolean(getIn(errors, `content.pairs.${index}.first`) && submitCount > 0)} onChange={(item) => void setFieldValue(`content.pairs.${index}.first`, item)} />
-                    <MemoryItemEditor name={`pair-${index}-second`} title={t("activity.form.secondSide")} value={pair.second} invalid={Boolean(getIn(errors, `content.pairs.${index}.second`) && submitCount > 0)} onChange={(item) => void setFieldValue(`content.pairs.${index}.second`, item)} />
+                    <MemoryItemEditor name={`pair-${index}-first`} title={t("activity.form.firstSide")} value={pair.first} invalid={Boolean(getIn(errors, `content.pairs.${index}.first`) && submitCount > 0)} error={typeof getIn(errors, `content.pairs.${index}.first`) === "string" ? String(getIn(errors, `content.pairs.${index}.first`)) : undefined} onChange={(item) => void setFieldValue(`content.pairs.${index}.first`, item)} />
+                    <MemoryItemEditor name={`pair-${index}-second`} title={t("activity.form.secondSide")} value={pair.second} invalid={Boolean(getIn(errors, `content.pairs.${index}.second`) && submitCount > 0)} error={typeof getIn(errors, `content.pairs.${index}.second`) === "string" ? String(getIn(errors, `content.pairs.${index}.second`)) : undefined} onChange={(item) => void setFieldValue(`content.pairs.${index}.second`, item)} />
                   </div>
                   {([pair.first, pair.second].some((item) => item.type === "text" && !item.value.trim()) || [pair.first, pair.second].some((item) => item.type === "image" && !item.storageKey)) && submitCount > 0 && <p role="alert" className="mt-3 text-sm text-red-600">{t("activity.form.fillBothSides")}</p>}
                   <button type="button" onClick={() => remove(index)} disabled={values.content.pairs.length <= 3} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-40"><Trash2 aria-hidden="true" size={15} /> {t("activity.form.removePair")}</button>
