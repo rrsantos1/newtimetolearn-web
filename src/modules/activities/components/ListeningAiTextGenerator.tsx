@@ -116,9 +116,10 @@ export function ListeningAiTextGenerator({ open, onClose, onApply }: Readonly<Pr
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="listening-ai-topic" className="block text-sm font-medium text-dark">{t("activity.ai.textTopic")} *</label>
-            <input id="listening-ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={160} required className={fieldClass} placeholder={t("activity.ai.topicPlaceholder")} />
+          <div className="sm:col-span-2">
+            <label htmlFor="listening-ai-topic" className="block text-sm font-medium text-dark">{t("activity.ai.promptLabel")} *</label>
+            <textarea id="listening-ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} rows={5} maxLength={4000} required aria-describedby="listening-ai-topic-help" className={`${fieldClass} min-h-32 resize-y`} placeholder={t("activity.ai.promptPlaceholder")} />
+            <p id="listening-ai-topic-help" className="mt-1 text-xs text-muted">{t("activity.ai.promptHint")}</p>
           </div>
           <div>
             <label htmlFor="listening-ai-objective" className="block text-sm font-medium text-dark">{t("activity.ai.practiceObjective")} *</label>
