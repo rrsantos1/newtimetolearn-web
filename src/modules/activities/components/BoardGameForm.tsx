@@ -159,11 +159,12 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="difficulty">{t("boardGame.form.difficulty")}</label>
-                  <Field as="select" id="difficulty" name="difficulty" className={inputClass}>
+                  <Field as="select" id="difficulty" name="difficulty" className={inputClass} aria-invalid={hasError("difficulty")} />
                     <option value="EASY">{t("boardGame.form.easy")}</option>
                     <option value="MEDIUM">{t("boardGame.form.medium")}</option>
                     <option value="HARD">{t("boardGame.form.hard")}</option>
                   </Field>
+                  {errorText("difficulty") && <p role="alert" className="mt-1 text-xs text-red-600">{errorText("difficulty")}</p>}
                 </div>
               </div>
               <div className="mt-4">
@@ -240,7 +241,8 @@ export function BoardGameForm({ onSubmit, submitError, initialValues: suppliedIn
                       </div>
                       <div className="mt-4">
                         <label className={labelClass} htmlFor={`explanation-${questionIndex}`}>{t("boardGame.form.explanation")}</label>
-                        <Field as="textarea" id={`explanation-${questionIndex}`} name={`content.questions.${questionIndex}.explanation`} rows={2} maxLength={2000} className={inputClass} />
+                        <Field as="textarea" id={`explanation-${questionIndex}`} name={`content.questions.${questionIndex}.explanation`} rows={2} maxLength={2000} className={inputClass} aria-invalid={hasError(`content.questions.${questionIndex}.explanation`)} />
+                        {errorText(`content.questions.${questionIndex}.explanation`) && <p role="alert" className="mt-1 text-xs text-red-600">{errorText(`content.questions.${questionIndex}.explanation`)}</p>}
                       </div>
                     </article>
                   ))}
