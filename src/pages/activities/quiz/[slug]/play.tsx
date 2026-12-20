@@ -260,7 +260,7 @@ export default function PlayQuizPage() {
       } else {
         void finishQuiz(answers);
       }
-    }, 6000);
+    }, 5000);
 
     return () => window.clearTimeout(timeoutId);
   }, [answers, currentIndex, finishQuiz, mode, phase, questions]);
@@ -412,17 +412,17 @@ export default function PlayQuizPage() {
                   </div>
 
                   {mode === "question" && currentQuestion ? (
-                    <section className="flex h-[calc(100dvh-13rem)] min-h-0 flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 shadow-sm sm:p-5">
+                    <section className="grid h-[calc(100dvh-13rem)] min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 shadow-sm sm:p-5">
                       <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-primary">{t("play.question")} {currentIndex + 1}</p>
                       <h2 className="mt-2 line-clamp-3 shrink-0 whitespace-pre-wrap text-base font-bold leading-6 text-dark sm:text-lg">{currentQuestion.statement}</h2>
-                      <div className={`mt-3 min-h-0 flex-1 ${currentQuestion.images.length > 0 ? "flex flex-col gap-3 lg:flex-row" : "relative"}`}>
+                      <div className={`mt-3 h-full min-h-0 ${currentQuestion.images.length > 0 ? "flex flex-col gap-3 lg:flex-row" : "relative"}`}>
                         {currentQuestion.images.length > 0 && (
                           <div className="min-h-0 shrink-0 overflow-hidden lg:w-2/5">
                             <ImageList images={currentQuestion.images} />
                           </div>
                         )}
                         <div
-                          className={`grid min-h-0 w-full grid-cols-1 gap-4 sm:gap-5 ${currentQuestion.images.length > 0 ? "flex-1 lg:w-3/5" : "absolute inset-0 sm:grid-cols-2"}`}
+                          className={`grid h-full min-h-0 w-full grid-cols-1 gap-4 sm:gap-5 ${currentQuestion.images.length > 0 ? "flex-1 lg:w-3/5" : "absolute inset-0 sm:grid-cols-2"}`}
                           style={{ gridTemplateRows: `repeat(${currentQuestion.options.length}, minmax(0, 1fr))` }}
                         >
                           {currentQuestion.options.map((option, index) => {
