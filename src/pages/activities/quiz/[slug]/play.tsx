@@ -251,7 +251,8 @@ export default function PlayQuizPage() {
   }, [activity, canParticipateInRanking, phase, questions, sessionToken, submitting, t, participant]);
 
   useEffect(() => {
-    if (phase !== "playing" || mode !== "question" || !currentQuestion || !answers[currentQuestion.id]) return;
+    const activeQuestion = questions[currentIndex];
+    if (phase !== "playing" || mode !== "question" || !activeQuestion || !answers[activeQuestion.id]) return;
 
     const timeoutId = window.setTimeout(() => {
       if (currentIndex < questions.length - 1) {
@@ -262,7 +263,7 @@ export default function PlayQuizPage() {
     }, 6000);
 
     return () => window.clearTimeout(timeoutId);
-  }, [answers, currentIndex, currentQuestion, finishQuiz, mode, phase, questions.length]);
+  }, [answers, currentIndex, finishQuiz, mode, phase, questions]);
 
   async function retrySubmission(): Promise<void> {
     if (!activity || submitting) return;
