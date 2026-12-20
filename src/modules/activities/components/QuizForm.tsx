@@ -173,6 +173,7 @@ function createQuestion(alternativeLabel: string) {
 
 export function QuizForm({ onSubmit, submitError, initialValues: suppliedInitialValues, submitLabel }: Readonly<QuizFormProps>) {
   const { t } = useTranslation();
+  const effectiveSubmitLabel = submitLabel ?? t("activity.form.saveDraft");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [aiSuggestionsOpen, setAiSuggestionsOpen] = useState(false);
   const defaultInitialValues = useMemo<CreateQuizFormValues>(() => ({
@@ -357,9 +358,8 @@ export function QuizForm({ onSubmit, submitError, initialValues: suppliedInitial
           {submitError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{submitError}</div>}
           <div className="flex justify-end">
             <button type="submit" disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dark px-6 py-3 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
-              style={{ color: "var(--primary-foreground)" }}>
-              {isSubmitting ? t("activity.form.saving") : submitLabel}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60">
+              {isSubmitting ? t("activity.form.saving") : effectiveSubmitLabel}
             </button>
           </div>
         </Form>
