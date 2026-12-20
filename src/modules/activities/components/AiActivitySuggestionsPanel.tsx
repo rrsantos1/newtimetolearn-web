@@ -228,7 +228,7 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
   const maxQuantity = activityType === "word_search" ? 25 : activityType === "crossword" ? 20 : activityType === "board_game" ? 30 : activityType === "memory" || activityType === "word_matching" ? 50 : activityType === "sentence_completion" ? 20 : activityType === "roulette" ? 30 : activityType === "quiz" ? 20 : 10;
   const minQuantity = activityType === "board_game" ? 12 : activityType === "quiz" || activityType === "sentence_completion" ? 1 : activityType === "roulette" ? 2 : 3;
   const quantityIsInvalid = !Number.isInteger(quantity) || quantity < minQuantity || quantity > maxQuantity;
-  const quantityRangeMessage = t("activity.ai.quantityRange").replace("{min}", String(minQuantity)).replace("{max}", String(maxQuantity));
+  const quantityRangeMessage = t("activity.ai.quantityValidation").replace("{min}", String(minQuantity)).replace("{max}", String(maxQuantity));
   const title = activityType === "word_search" ? t("activity.ai.generateIdeas")
     : activityType === "crossword" ? t("activity.ai.suggestCrossword") : activityType === "memory" ? t("activity.ai.suggestMemory") : activityType === "word_matching" ? t("activity.ai.suggestMatches") : activityType === "sentence_completion" ? t("activity.ai.suggestSentences") : activityType === "roulette" ? t("activity.ai.suggestTopics") : t("activity.ai.createQuestions");
 
