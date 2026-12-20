@@ -27,8 +27,10 @@ interface RouletteResponse {
   };
 }
 const COLORS = [
-  "#1E3A8A", "#4338CA", "#0F766E", "#6D28D9", "#0E7490", "#9D174D",
-  "#1D4ED8", "#7C2D12", "#312E81", "#047857", "#5B21B6", "#155E75",
+  "#1D4ED8", "#6D28D9", "#0F766E", "#BE185D",
+  "#9A3412", "#4338CA", "#0369A1", "#6B21A8",
+  "#047857", "#9F1239", "#1E40AF", "#7C2D12",
+  "#115E59", "#5B21B6", "#334155", "#854D0E",
 ];
 function getMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
@@ -186,7 +188,7 @@ export default function RoulettePlayPage() {
                     <span
                       key={angle}
                       aria-hidden="true"
-                      className={`absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-700 bg-orange-400 shadow-[0_0_0_2px_rgba(255,255,255,0.95),0_0_9px_rgba(249,115,22,0.95)] sm:size-3.5 ${spinning ? "animate-pulse" : "opacity-100"}`}
+                      className={`absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-900 bg-amber-300 shadow-[0_0_0_2px_rgba(255,255,255,0.95),0_0_9px_rgba(245,158,11,0.9)] sm:size-3.5 ${spinning ? "animate-pulse" : "opacity-100"}`}
                       style={{
                         left: `calc(50% + ${offset}%)`,
                         top: `calc(50% + ${verticalOffset}%)`,
@@ -197,7 +199,7 @@ export default function RoulettePlayPage() {
                 })}
                 <div
                   aria-hidden="true"
-                  className="absolute -left-5 top-1/2 z-30 -translate-y-1/2 border-y-16 border-l-28 border-y-transparent border-l-yellow-400 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
+                  className="absolute -left-5 top-1/2 z-30 -translate-y-1/2 border-y-16 border-l-28 border-y-transparent border-l-amber-400 drop-shadow-[0_2px_4px_rgba(15,23,42,0.55)]"
                 />
                 <div
                   onTransitionEnd={(event) => {
@@ -205,7 +207,7 @@ export default function RoulettePlayPage() {
                   }}
                   role="img"
                   aria-label={t("activities.play.roulette.wheelLabel")}
-                  className="pointer-events-none absolute inset-0 rounded-full border-8 border-white shadow-[0_8px_30px_rgba(30,41,59,0.35)]"
+                  className="pointer-events-none absolute inset-0 rounded-full border-[10px] border-slate-900 shadow-[0_10px_32px_rgba(15,23,42,0.3)] sm:border-[12px]"
                   style={{
                     background: gradient,
                     transform: `rotate(${rotation}deg)`,
@@ -243,7 +245,7 @@ export default function RoulettePlayPage() {
                       </span>
                     );
                   })}
-                  <div className="absolute inset-[45%] flex items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-indigo-700 to-violet-800 text-lg text-white shadow-lg sm:text-xl">
+                  <div className="absolute inset-[44%] flex items-center justify-center rounded-full border-4 border-amber-300 bg-linear-to-br from-slate-900 to-indigo-950 text-lg text-amber-200 shadow-[0_4px_14px_rgba(15,23,42,0.45)] sm:text-xl">
                     🎡
                   </div>
                 </div>
@@ -253,7 +255,7 @@ export default function RoulettePlayPage() {
                   type="button"
                   onClick={spin}
                   disabled={spinning}
-                  className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-dark px-8 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-8 py-3 text-base font-bold text-white shadow-md shadow-indigo-900/20 transition hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <RotateCw size={19} aria-hidden="true" />
                   {spinning
@@ -284,12 +286,12 @@ export default function RoulettePlayPage() {
             {selected && !spinning && (
               <div
                 aria-live="polite"
-                className="w-full rounded-2xl border border-primary/30 bg-primary/10 p-5 text-left lg:mt-12"
+                className="w-full rounded-2xl border border-indigo-200 bg-linear-to-br from-indigo-50 to-sky-50 p-5 text-left shadow-sm lg:mt-12"
               >
-                <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">
                   {t("activities.play.roulette.selectedTopic")}
                 </p>
-                <h2 className="mt-2 text-2xl font-bold text-dark">
+                <h2 className="mt-2 text-2xl font-bold text-slate-900">
                   {selected}
                 </h2>
               </div>
