@@ -173,7 +173,7 @@ export default function PlayFillInBlanksPage() {
                 setAnswers((current) => ({ ...current, [blank.id]: "" }));
               }
             }}
-            aria-label={label} className="mx-1 inline-flex min-h-10 min-w-24 items-center justify-center rounded-lg border border-primary/50 bg-background px-3 text-base text-dark focus-visible:outline-2 focus-visible:outline-focus-ring">
+            aria-label={label} className="mx-1 inline-flex min-h-10 min-w-24 items-center justify-center rounded-lg border border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 px-3 text-base font-medium text-dark shadow-sm focus-visible:outline-2 focus-visible:outline-focus-ring">
             {answers[blank.id] || "_____"}
           </button>
         ) : blank.choices.length > 0 ? (
