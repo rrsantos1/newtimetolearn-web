@@ -421,21 +421,24 @@ export default function PlayQuizPage() {
                             <ImageList images={currentQuestion.images} />
                           </div>
                         )}
-                        <div className={`grid min-h-0 flex-1 grid-cols-1 gap-2 ${currentQuestion.images.length > 0 ? "lg:w-3/5" : "sm:grid-cols-2"}`} style={{ gridTemplateRows: `repeat(${currentQuestion.options.length}, minmax(0, 1fr))` }}>
-                          {currentQuestion.options.map((option, index) => (
-                            <button
-                              key={option.id}
-                              type="button"
-                              aria-pressed={answers[currentQuestion.id] === option.id}
-                              onClick={() => chooseAnswer(currentQuestion.id, option.id)}
-                              disabled={Boolean(answers[currentQuestion.id])}
-                              className={`flex min-h-0 w-full items-center gap-3 overflow-hidden rounded-xl border p-3 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-default ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400 hover:bg-sky-50"}`}
-                            >
-                              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{String.fromCharCode(65 + index)}</span>
-                              <span className="min-w-0 flex-1 overflow-hidden whitespace-pre-wrap text-sm font-semibold leading-5 text-dark">{option.text}</span>
-                              {answers[currentQuestion.id] && option.id === currentQuestion.correctOptionId && <CheckCircle2 aria-label="Resposta correta" className="size-5 shrink-0 text-emerald-700 motion-safe:animate-bounce" />}
-                            </button>
-                          ))}
+                        <div className={`grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-2 ${currentQuestion.images.length > 0 ? "lg:w-3/5" : "sm:grid-cols-2"}`} style={{ gridTemplateRows: `repeat(${currentQuestion.options.length}, minmax(0, 1fr))` }}>
+                          {currentQuestion.options.map((option, index) => {
+                            const optionFontSize = Math.max(1.2, 2.2 - option.text.length * 0.008);
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                aria-pressed={answers[currentQuestion.id] === option.id}
+                                onClick={() => chooseAnswer(currentQuestion.id, option.id)}
+                                disabled={Boolean(answers[currentQuestion.id])}
+                                className={`flex h-full min-h-0 w-full items-center justify-center gap-4 overflow-hidden rounded-xl border p-4 text-center transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-default sm:p-6 ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400 hover:bg-sky-50"}`}
+                              >
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-bold text-primary sm:size-12 sm:text-lg">{String.fromCharCode(65 + index)}</span>
+                                <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-bold leading-tight text-dark" style={{ fontSize: `clamp(1rem, ${optionFontSize}vw, 1.75rem)` }}>{option.text}</span>
+                                {answers[currentQuestion.id] && option.id === currentQuestion.correctOptionId && <CheckCircle2 aria-label="Resposta correta" className="size-6 shrink-0 text-emerald-700 motion-safe:animate-bounce sm:size-7" />}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </section>
