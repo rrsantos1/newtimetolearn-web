@@ -84,7 +84,7 @@ function ValidationErrorSummary() {
 
 function ActivityDetailsFields() {
   const { t, locale } = useTranslation();
-  const { errors, submitCount } = useFormikContext<DragDropBaseValues>();
+  const { errors, touched, submitCount } = useFormikContext<DragDropBaseValues>();
   return (
     <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
       <h2 className="text-lg font-semibold text-dark">{t("activity.form.info")}</h2>
@@ -96,14 +96,16 @@ function ActivityDetailsFields() {
         </div>
         <div>
           <label htmlFor="description" className={labelClass}>{t("activity.form.instructions")}</label>
-          <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} />
+          <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} aria-invalid={Boolean(getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0))} />
+          {getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, "description")), locale)}</p>}
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="difficulty" className={labelClass}>{t("activity.form.difficulty")}</label>
-            <Field as="select" id="difficulty" name="difficulty" className={inputClass}>
+            <Field as="select" id="difficulty" name="difficulty" className={inputClass} aria-invalid={Boolean(getIn(errors, "difficulty") && (getIn(touched, "difficulty") || submitCount > 0))}>
               <option value="EASY">{t("activity.form.easy")}</option><option value="MEDIUM">{t("activity.form.medium")}</option><option value="HARD">{t("activity.form.hard")}</option>
             </Field>
+            {getIn(errors, "difficulty") && (getIn(touched, "difficulty") || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, "difficulty")), locale)}</p>}
           </div>
         </div>
       </div>
@@ -242,7 +244,8 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                               {sentence.parts.map((part, partIndex) => part.type === "text" ? (
                                 <div key={part.id} className="min-w-0 flex-[1_1_0%] rounded-xl border border-sky-200 bg-sky-50/60 p-3">
                                   <label htmlFor={`sentence-${sentenceIndex}-part-${partIndex}`} className={labelClass}>{t("activity.form.addSegment")} {partIndex + 1}</label>
-                                  <Field as="textarea" id={`sentence-${sentenceIndex}-part-${partIndex}`} name={`content.sentences.${sentenceIndex}.parts.${partIndex}.value`} rows={2} maxLength={2000} className={inputClass} />
+                                  <Field as="textarea" id={`sentence-${sentenceIndex}-part-${partIndex}`} name={`content.sentences.${sentenceIndex}.parts.${partIndex}.value`} rows={2} maxLength={2000} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0))} />
+                                  {getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`)), locale)}</p>}
                                   <div className="mt-2 flex flex-wrap gap-2">
                                     <button type="button" onClick={() => insert(partIndex + 1, { id: createDragDropId("blank"), type: "blank", expectedWordId: "" } satisfies SentencePartValue)} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800"><Plus size={14} aria-hidden="true" /> {t("activity.form.insertBlank")}</button>
                                     <button type="button" onClick={() => removePart(partIndex)} disabled={sentence.parts.length <= 2} className="inline-flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-40"><Trash2 size={14} aria-hidden="true" /> {t("activity.form.removeBlank")}</button>
@@ -255,6 +258,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                                     <option value="">{t("activity.form.select")}</option>
                                     {values.content.words.filter((word) => word.text.trim()).map((word) => <option key={word.id} value={word.id}>{word.text}</option>)}
                                   </select>
+                                  {getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`)), locale)}</p>}
                                   <button type="button" onClick={() => removePart(partIndex)} disabled={sentence.parts.length <= 2} className="mt-2 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-40"><Trash2 size={14} aria-hidden="true" /> {t("activity.form.removeBlank")}</button>
                                 </div>
                               ))}
