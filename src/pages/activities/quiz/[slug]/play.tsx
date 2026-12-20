@@ -415,15 +415,24 @@ export default function PlayQuizPage() {
                     <section className="flex h-[calc(100dvh-13rem)] min-h-0 flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 shadow-sm sm:p-5">
                       <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-primary">{t("play.question")} {currentIndex + 1}</p>
                       <h2 className="mt-2 line-clamp-3 shrink-0 whitespace-pre-wrap text-base font-bold leading-6 text-dark sm:text-lg">{currentQuestion.statement}</h2>
-                      <div className={`mt-3 flex min-h-0 flex-1 gap-3 ${currentQuestion.images.length > 0 ? "flex-col lg:flex-row" : "flex-col"}`}>
+                      <div className={`mt-3 min-h-0 flex-1 ${currentQuestion.images.length > 0 ? "flex flex-col gap-3 lg:flex-row" : "relative"}`}>
                         {currentQuestion.images.length > 0 && (
                           <div className="min-h-0 shrink-0 overflow-hidden lg:w-2/5">
                             <ImageList images={currentQuestion.images} />
                           </div>
                         )}
-                        <div className={`grid h-full min-h-0 w-full flex-1 grid-cols-1 gap-2 ${currentQuestion.images.length > 0 ? "lg:w-3/5" : "sm:grid-cols-2"}`} style={{ gridTemplateRows: `repeat(${currentQuestion.options.length}, minmax(0, 1fr))` }}>
+                        <div
+                          className={`grid min-h-0 w-full grid-cols-1 gap-4 sm:gap-5 ${currentQuestion.images.length > 0 ? "flex-1 lg:w-3/5" : "absolute inset-0 sm:grid-cols-2"}`}
+                          style={{ gridTemplateRows: `repeat(${currentQuestion.options.length}, minmax(0, 1fr))` }}
+                        >
                           {currentQuestion.options.map((option, index) => {
                             const optionFontSize = Math.max(1.2, 2.2 - option.text.length * 0.008);
+                            const optionPalette = [
+                              "border-sky-300 bg-sky-100 hover:border-sky-400 hover:bg-sky-200",
+                              "border-violet-300 bg-violet-100 hover:border-violet-400 hover:bg-violet-200",
+                              "border-amber-300 bg-amber-100 hover:border-amber-400 hover:bg-amber-200",
+                              "border-emerald-300 bg-emerald-100 hover:border-emerald-400 hover:bg-emerald-200",
+                            ] as const;
                             return (
                               <button
                                 key={option.id}
@@ -431,9 +440,9 @@ export default function PlayQuizPage() {
                                 aria-pressed={answers[currentQuestion.id] === option.id}
                                 onClick={() => chooseAnswer(currentQuestion.id, option.id)}
                                 disabled={Boolean(answers[currentQuestion.id])}
-                                className={`flex h-full min-h-0 w-full items-center justify-center gap-4 overflow-hidden rounded-xl border p-4 text-center transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-default sm:p-6 ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400 hover:bg-sky-50"}`}
+                                className={`flex h-full min-h-0 w-full items-center justify-center gap-4 overflow-hidden rounded-xl border p-4 text-center transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-default sm:p-6 ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-slate-200 bg-slate-100") : optionPalette[index % optionPalette.length]}`}
                               >
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-bold text-primary sm:size-12 sm:text-lg">{String.fromCharCode(65 + index)}</span>
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/80 text-base font-bold text-slate-800 sm:size-12 sm:text-lg">{String.fromCharCode(65 + index)}</span>
                                 <span className="min-w-0 flex-1 whitespace-pre-wrap break-words font-bold leading-tight text-dark" style={{ fontSize: `clamp(1rem, ${optionFontSize}vw, 1.75rem)` }}>{option.text}</span>
                                 {answers[currentQuestion.id] && option.id === currentQuestion.correctOptionId && <CheckCircle2 aria-label="Resposta correta" className="size-6 shrink-0 text-emerald-700 motion-safe:animate-bounce sm:size-7" />}
                               </button>
