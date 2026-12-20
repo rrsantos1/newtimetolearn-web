@@ -279,13 +279,9 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor="ai-topic" className="mb-2 block text-sm font-medium text-dark">{activityType === "quiz" ? t("activity.ai.quizPrompt") : t("activity.ai.topic")} *</label>
-          {activityType === "quiz" ? (
-            <textarea id="ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} rows={5} maxLength={4000} placeholder={t("activity.ai.quizPromptPlaceholder")} aria-invalid={topicIsInvalid} aria-describedby="ai-topic-help" className={`${fieldClass} min-h-32 resize-y ${topicIsInvalid ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""}`} />
-          ) : (
-            <input id="ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={160} placeholder={t("activity.ai.topicPlaceholder")} aria-invalid={topicIsInvalid} aria-describedby="ai-topic-help" className={`${fieldClass} ${topicIsInvalid ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""}`} />
-          )}
-          <p id="ai-topic-help" role={topicIsInvalid ? "alert" : undefined} className={`mt-1 text-xs ${topicIsInvalid ? "text-red-700" : "text-muted"}`}>{topicIsInvalid ? (activityType === "quiz" ? t("activity.ai.quizPromptRequired") : t("activity.ai.topicRequired")) : (activityType === "quiz" ? t("activity.ai.quizPromptHint") : t("activity.ai.topicPlaceholder"))}</p>
+          <label htmlFor="ai-topic" className="mb-2 block text-sm font-medium text-dark">{t("activity.ai.promptLabel")} *</label>
+          <textarea id="ai-topic" value={topic} onChange={(event) => setTopic(event.target.value)} rows={5} maxLength={4000} placeholder={t("activity.ai.promptPlaceholder")} aria-invalid={topicIsInvalid} aria-describedby="ai-topic-help" className={`${fieldClass} min-h-32 resize-y ${topicIsInvalid ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""}`} />
+          <p id="ai-topic-help" role={topicIsInvalid ? "alert" : undefined} className={`mt-1 text-xs ${topicIsInvalid ? "text-red-700" : "text-muted"}`}>{topicIsInvalid ? t("activity.ai.promptRequired") : t("activity.ai.promptHint")}</p>
         </div>
         <div>
           <label htmlFor="ai-quantity" className="mb-2 block text-sm font-medium text-dark">{t("activity.ai.quantity")}</label>
