@@ -250,6 +250,20 @@ export default function PlayQuizPage() {
     }
   }, [activity, canParticipateInRanking, phase, questions, sessionToken, submitting, t, participant]);
 
+  useEffect(() => {
+    if (phase !== "playing" || mode !== "question" || !currentQuestion || !answers[currentQuestion.id]) return;
+
+    const timeoutId = window.setTimeout(() => {
+      if (currentIndex < questions.length - 1) {
+        setCurrentIndex((index) => index + 1);
+      } else {
+        void finishQuiz(answers);
+      }
+    }, 6000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [answers, currentIndex, currentQuestion, finishQuiz, mode, phase, questions.length]);
+
   async function retrySubmission(): Promise<void> {
     if (!activity || submitting) return;
     setSubmitting(true);
@@ -303,11 +317,15 @@ export default function PlayQuizPage() {
     }
   }
   function chooseAnswer(questionId: string, optionId: string): void {
+    if (phase !== "playing" || (mode === "question" && answers[questionId])) return;
     const question = questions.find((item) => item.id === questionId);
-    if (question?.correctOptionId === optionId && answers[questionId] !== optionId) {
-      playActivitySound("applause");
+    if (question) {
+      playActivitySound(question.correctOptionId === optionId ? "applause" : "error");
     }
-    setAnswers((previous) => ({ ...previous, [questionId]: optionId }));
+    setAnswers((previous) => {
+      if (mode === "question" && previous[questionId]) return previous;
+      return { ...previous, [questionId]: optionId };
+    });
   }
   function abandonQuiz(): void {
     if (window.confirm(t("activities.play.abandonQuiz"))) {
@@ -403,7 +421,7 @@ export default function PlayQuizPage() {
                         <div className={currentQuestion.images.length > 0 ? "min-w-0 space-y-3" : "grid gap-3 sm:grid-cols-2"}>
                           {currentQuestion.options.map((option, index) => (
                             <label key={option.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-300 ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400"}`}>
-                              <input type="radio" name={currentQuestion.id} value={option.id} checked={answers[currentQuestion.id] === option.id} onChange={() => chooseAnswer(currentQuestion.id, option.id)} className="mt-1 size-4 shrink-0 accent-accent" />
+                              <input type="radio" name={currentQuestion.id} value={option.id} checked={answers[currentQuestion.id] === option.id} onChange={() => chooseAnswer(currentQuestion.id, option.id)} disabled={Boolean(answers[currentQuestion.id])} className="mt-1 size-4 shrink-0 accent-accent disabled:cursor-not-allowed" />
                               <span className="min-w-0 flex-1"><span className="font-semibold text-muted">{String.fromCharCode(65 + index)}.</span>{option.text && <span className="ml-2 whitespace-pre-wrap text-sm leading-6 text-dark">{option.text}</span>}</span>
                               {answers[currentQuestion.id] && option.id === currentQuestion.correctOptionId && <CheckCircle2 aria-label="Resposta correta" className="size-5 shrink-0 text-emerald-700 motion-safe:animate-bounce" />}
                             </label>
@@ -411,9 +429,9 @@ export default function PlayQuizPage() {
                         </div>
                       </div>
                       <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <button type="button" onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))} disabled={currentIndex === 0} className="min-h-11 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-dark disabled:cursor-not-allowed disabled:opacity-40">Anterior</button>
+                        <button type="button" onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))} disabled={currentIndex === 0 || Boolean(answers[currentQuestion.id])} className="min-h-11 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-dark disabled:cursor-not-allowed disabled:opacity-40">Anterior</button>
                         {currentIndex < questions.length - 1 ? (
-                          <button type="button" onClick={() => setCurrentIndex((index) => index + 1)} disabled={!answers[currentQuestion.id]} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40" style={{ color: "var(--primary-foreground)" }}>{t("play.answerAndNext")}</button>
+                          <button type="button" onClick={() => setCurrentIndex((index) => index + 1)} disabled={!answers[currentQuestion.id] || Boolean(answers[currentQuestion.id])} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40" style={{ color: "var(--primary-foreground)" }}>{t("play.answerAndNext")}</button>
                         ) : (
                           <button type="button" onClick={finishFromButton} disabled={!answers[currentQuestion.id]} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40" style={{ color: "var(--primary-foreground)" }}>{t("activities.play.finishQuiz")}</button>
                         )}
