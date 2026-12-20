@@ -78,7 +78,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const textRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const selectionRefs = useRef<Record<string, { start: number; end: number; value: string }>>({});
   const nameRef = useRef<HTMLInputElement>(null);
-  const aiTopicRef = useRef<HTMLInputElement>(null);
+  const aiTopicRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     async function load(activitySlug: string): Promise<void> {
@@ -340,8 +340,9 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
           <div className="flex items-center justify-between gap-3"><h2 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">{copy.aiTitle}</h2>
             <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} aria-label={copy.closeAi} className="rounded-lg p-2"><X size={20} /></button></div>
           <p className="mt-2 text-sm text-muted">{copy.aiDescription}</p>
-          <label htmlFor="fill-blanks-ai-topic" className="mt-4 block text-sm font-medium text-dark">{copy.topic}</label>
-          <input id="fill-blanks-ai-topic" ref={aiTopicRef} value={topic} onChange={(event) => setTopic(event.target.value)} className={fieldClass} />
+          <label htmlFor="fill-blanks-ai-topic" className="mt-4 block text-sm font-medium text-dark">{t("activity.ai.promptLabel")}</label>
+          <textarea id="fill-blanks-ai-topic" ref={aiTopicRef} value={topic} onChange={(event) => setTopic(event.target.value)} rows={5} maxLength={4000} aria-describedby="fill-blanks-ai-topic-help" placeholder={t("activity.ai.promptPlaceholder")} className={`${fieldClass} min-h-32 resize-y`} />
+          <p id="fill-blanks-ai-topic-help" className="mt-1 text-xs text-muted">{t("activity.ai.promptHint")}</p>
           <label htmlFor="fill-blanks-ai-objective" className="mt-3 block text-sm font-medium text-dark">{copy.objective}</label>
           <input id="fill-blanks-ai-objective" value={objective} onChange={(event) => setObjective(event.target.value)} className={fieldClass} />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
