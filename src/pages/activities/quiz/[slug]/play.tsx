@@ -303,6 +303,10 @@ export default function PlayQuizPage() {
     }
   }
   function chooseAnswer(questionId: string, optionId: string): void {
+    const question = questions.find((item) => item.id === questionId);
+    if (question?.correctOptionId === optionId && answers[questionId] !== optionId) {
+      playActivitySound("applause");
+    }
     setAnswers((previous) => ({ ...previous, [questionId]: optionId }));
   }
   function abandonQuiz(): void {
@@ -398,9 +402,10 @@ export default function PlayQuizPage() {
                         )}
                         <div className={currentQuestion.images.length > 0 ? "min-w-0 space-y-3" : "grid gap-3 sm:grid-cols-2"}>
                           {currentQuestion.options.map((option, index) => (
-                            <label key={option.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${answers[currentQuestion.id] === option.id ? "border-sky-500 bg-sky-100 ring-2 ring-sky-300/60" : "border-sky-200 bg-white hover:border-sky-400"}`}>
+                            <label key={option.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-300 ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400"}`}>
                               <input type="radio" name={currentQuestion.id} value={option.id} checked={answers[currentQuestion.id] === option.id} onChange={() => chooseAnswer(currentQuestion.id, option.id)} className="mt-1 size-4 shrink-0 accent-accent" />
                               <span className="min-w-0 flex-1"><span className="font-semibold text-muted">{String.fromCharCode(65 + index)}.</span>{option.text && <span className="ml-2 whitespace-pre-wrap text-sm leading-6 text-dark">{option.text}</span>}</span>
+                              {answers[currentQuestion.id] && option.id === currentQuestion.correctOptionId && <CheckCircle2 aria-label="Resposta correta" className="size-5 shrink-0 text-emerald-700 motion-safe:animate-bounce" />}
                             </label>
                           ))}
                         </div>
