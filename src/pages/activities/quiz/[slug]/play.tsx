@@ -412,32 +412,31 @@ export default function PlayQuizPage() {
                   </div>
 
                   {mode === "question" && currentQuestion ? (
-                    <section className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm sm:p-8">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("play.question")} {currentIndex + 1}</p>
-                      <h2 className="mt-3 whitespace-pre-wrap text-lg font-bold leading-7 text-dark sm:text-xl">{currentQuestion.statement}</h2>
-                      <div className={currentQuestion.images.length > 0 ? "mt-5 grid gap-6 lg:grid-cols-2 lg:items-start" : "mt-5"}>
+                    <section className="flex h-[calc(100dvh-13rem)] min-h-0 flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 shadow-sm sm:p-5">
+                      <p className="shrink-0 text-xs font-semibold uppercase tracking-wide text-primary">{t("play.question")} {currentIndex + 1}</p>
+                      <h2 className="mt-2 line-clamp-3 shrink-0 whitespace-pre-wrap text-base font-bold leading-6 text-dark sm:text-lg">{currentQuestion.statement}</h2>
+                      <div className={`mt-3 flex min-h-0 flex-1 gap-3 ${currentQuestion.images.length > 0 ? "flex-col lg:flex-row" : "flex-col"}`}>
                         {currentQuestion.images.length > 0 && (
-                          <div className="min-w-0">
+                          <div className="min-h-0 shrink-0 overflow-hidden lg:w-2/5">
                             <ImageList images={currentQuestion.images} />
                           </div>
                         )}
-                        <div className={currentQuestion.images.length > 0 ? "min-w-0 space-y-3" : "grid gap-3 sm:grid-cols-2"}>
+                        <div className={`grid min-h-0 flex-1 grid-cols-1 gap-2 ${currentQuestion.images.length > 0 ? "lg:w-3/5" : "sm:grid-cols-2"}`} style={{ gridTemplateRows: `repeat(${currentQuestion.options.length}, minmax(0, 1fr))` }}>
                           {currentQuestion.options.map((option, index) => (
-                            <label key={option.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-300 ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400"}`}>
-                              <input type="radio" name={currentQuestion.id} value={option.id} checked={answers[currentQuestion.id] === option.id} onChange={() => chooseAnswer(currentQuestion.id, option.id)} disabled={Boolean(answers[currentQuestion.id])} className="mt-1 size-4 shrink-0 accent-accent disabled:cursor-not-allowed" />
-                              <span className="min-w-0 flex-1"><span className="font-semibold text-muted">{String.fromCharCode(65 + index)}.</span>{option.text && <span className="ml-2 whitespace-pre-wrap text-sm leading-6 text-dark">{option.text}</span>}</span>
+                            <button
+                              key={option.id}
+                              type="button"
+                              aria-pressed={answers[currentQuestion.id] === option.id}
+                              onClick={() => chooseAnswer(currentQuestion.id, option.id)}
+                              disabled={Boolean(answers[currentQuestion.id])}
+                              className={`flex min-h-0 w-full items-center gap-3 overflow-hidden rounded-xl border p-3 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-default ${answers[currentQuestion.id] ? (option.id === currentQuestion.correctOptionId ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-300/60" : answers[currentQuestion.id] === option.id ? "border-red-400 bg-red-50 text-red-950 ring-2 ring-red-200/70" : "border-sky-200 bg-white") : "border-sky-200 bg-white hover:border-sky-400 hover:bg-sky-50"}`}
+                            >
+                              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{String.fromCharCode(65 + index)}</span>
+                              <span className="min-w-0 flex-1 overflow-hidden whitespace-pre-wrap text-sm font-semibold leading-5 text-dark">{option.text}</span>
                               {answers[currentQuestion.id] && option.id === currentQuestion.correctOptionId && <CheckCircle2 aria-label="Resposta correta" className="size-5 shrink-0 text-emerald-700 motion-safe:animate-bounce" />}
-                            </label>
+                            </button>
                           ))}
                         </div>
-                      </div>
-                      <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <button type="button" onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))} disabled={currentIndex === 0 || Boolean(answers[currentQuestion.id])} className="min-h-11 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-dark disabled:cursor-not-allowed disabled:opacity-40">Anterior</button>
-                        {currentIndex < questions.length - 1 ? (
-                          <button type="button" onClick={() => setCurrentIndex((index) => index + 1)} disabled={!answers[currentQuestion.id] || Boolean(answers[currentQuestion.id])} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40" style={{ color: "var(--primary-foreground)" }}>{t("play.answerAndNext")}</button>
-                        ) : (
-                          <button type="button" onClick={finishFromButton} disabled={!answers[currentQuestion.id]} className="min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40" style={{ color: "var(--primary-foreground)" }}>{t("activities.play.finishQuiz")}</button>
-                        )}
                       </div>
                     </section>
                   ) : (
