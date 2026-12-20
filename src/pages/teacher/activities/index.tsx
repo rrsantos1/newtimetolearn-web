@@ -13,6 +13,7 @@ import {
   Gamepad2,
   History,
   Plus,
+  Pencil,
   RefreshCw,
   Send,
   Trash2,
@@ -619,7 +620,7 @@ export default function TeacherActivitiesPage() {
                         : t("activities.executionMany")}
                     </span>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
                         onClick={async () => {
@@ -663,10 +664,10 @@ export default function TeacherActivitiesPage() {
                           activity.isFavorite
                             ? t("activities.teacher.removeFavorite")                            : t("activities.teacher.addFavorite")
                         }
-                        className={`inline-flex size-9 items-center justify-center rounded-lg border border-border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${activity.isFavorite ? "text-red-600" : "text-muted hover:text-red-600"}`}
+                        className={`inline-flex size-11 items-center justify-center rounded-xl border border-border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${activity.isFavorite ? "text-red-600" : "text-muted hover:text-red-600"}`}
                       >
                         <Heart
-                          size={16}
+                          size={19}
                           fill={activity.isFavorite ? "currentColor" : "none"}
                           aria-hidden="true"
                         />
@@ -688,9 +689,9 @@ export default function TeacherActivitiesPage() {
                           href={`/teacher/activities/${encodeURIComponent(activity.slug)}/attempts`}
                           title={t("activities.history")}
                           aria-label={`Ver histórico de ${getActivityName(activity, t)}`}
-                          className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                          className="inline-flex size-11 items-center justify-center rounded-xl border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         >
-                          <History size={16} aria-hidden="true" />
+                          <History size={19} aria-hidden="true" />
                         </Link>
                       )}
 
@@ -740,10 +741,10 @@ export default function TeacherActivitiesPage() {
                           }
                           title={t("activities.run")}
                           aria-label={`Executar ${getActivityName(activity, t)}`}
-                          className="inline-flex size-9 items-center justify-center rounded-lg bg-dark text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                          className="inline-flex size-11 items-center justify-center rounded-xl bg-dark text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                           style={{ color: "var(--primary-foreground)" }}
                         >
-                          <Gamepad2 size={16} aria-hidden="true" />
+                          <Gamepad2 size={19} aria-hidden="true" />
                         </Link>
                       )}
 
@@ -774,7 +775,7 @@ export default function TeacherActivitiesPage() {
                             disabled={Boolean(submittingSlug)}
                             title={t("activities.submitApproval")}
                             aria-label={`Enviar ${getActivityName(activity, t)} para aprovação`}
-                            className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex size-11 items-center justify-center rounded-xl bg-primary text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
                             style={{ color: "var(--primary-foreground)" }}
                           >
                             {submittingSlug === activity.slug ? (
@@ -784,7 +785,7 @@ export default function TeacherActivitiesPage() {
                                 aria-hidden="true"
                               />
                             ) : (
-                              <Send size={16} aria-hidden="true" />
+                              <Send size={19} aria-hidden="true" />
                             )}
                           </button>
                         )}
@@ -794,9 +795,9 @@ export default function TeacherActivitiesPage() {
                           href={getEditHref(activity)}
                           title={t("activities.edit")}
                           aria-label={`Editar ${getActivityName(activity, t)}`}
-                          className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                          className="inline-flex size-11 items-center justify-center rounded-xl border border-border text-dark transition hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         >
-                          <ClipboardList size={16} aria-hidden="true" />
+                          <Pencil size={19} aria-hidden="true" />
                         </Link>
                       )}
 
@@ -808,9 +809,9 @@ export default function TeacherActivitiesPage() {
                         }}
                         title={t("activities.delete")}
                         aria-label={`Excluir atividade ${getActivityName(activity, t)}`}
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-red-200 text-red-700 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        className="inline-flex size-11 items-center justify-center rounded-xl border border-red-200 text-red-700 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       >
-                        <Trash2 size={15} aria-hidden="true" />
+                        <Trash2 size={18} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
