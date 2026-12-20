@@ -233,7 +233,7 @@ export default function PlayFillInBlanksPage() {
                         disabled={used || phase !== "playing"} onDragStart={(event) => event.dataTransfer.setData("text/plain", word)}
                         onClick={() => setSelectedWords((current) => ({ ...current, [item.id]: current[item.id] === word ? "" : word }))}
                         aria-pressed={selected}
-                        className={`min-h-14 min-w-0 break-words rounded-xl border p-3 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 ring-2 ring-orange-300/60 text-dark" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}>
+                        className={`min-h-14 min-w-0 wrap-break-word rounded-xl border p-3 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${used ? "border-border bg-background text-muted" : selected ? "border-orange-500 bg-orange-200 ring-2 ring-orange-300/60 text-dark" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}>
                         {word}
                       </button>;
                     })}
