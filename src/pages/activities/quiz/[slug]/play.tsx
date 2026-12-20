@@ -320,8 +320,10 @@ export default function PlayQuizPage() {
   function chooseAnswer(questionId: string, optionId: string): void {
     if (phase !== "playing" || (mode === "question" && answers[questionId])) return;
     const question = questions.find((item) => item.id === questionId);
-    if (question) {
+    if (question && mode === "question") {
       playActivitySound(question.correctOptionId === optionId ? "applause" : "error");
+    } else if (question?.correctOptionId === optionId) {
+      playActivitySound("applause");
     }
     setAnswers((previous) => {
       if (mode === "question" && previous[questionId]) return previous;
