@@ -29,6 +29,15 @@ function answerKey(passageId: string, blankId: string): string {
   return JSON.stringify([passageId, blankId]);
 }
 
+function shuffle<T>(items: T[]): T[] {
+  const values = [...items];
+  for (let index = values.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(Math.random() * (index + 1));
+    [values[index], values[target]] = [values[target]!, values[index]!];
+  }
+  return values;
+}
+
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
@@ -104,7 +113,7 @@ function PassageText({
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => { event.preventDefault(); assignWord(blank, event.dataTransfer.getData("text/plain")); }}
             disabled={disabled}
-            className="mx-1 inline-flex min-h-10 min-w-24 max-w-full items-center justify-center rounded-lg border border-primary/50 bg-background px-3 text-center text-sm font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-80"
+            className="mx-1 inline-flex min-h-10 min-w-24 max-w-full items-center justify-center rounded-lg border border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 px-3 text-center text-sm font-semibold text-dark shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-80"
           >
             {answers[answerKey(passage.id, blank.id)] || "________"}
           </button>
@@ -278,7 +287,22 @@ export default function PlayListeningPage() {
         if (loaded.version.content.passages.some((passage) => passage.audio.status !== "READY" || !passage.audio.storageKey || passage.blanks.length === 0)) {
           throw new Error(t("activities.play.listening.notReady"));
         }
-        setActivity(loaded);
+        const shuffledActivity: ListeningExecutionActivity = {
+          ...loaded,
+          version: {
+            ...loaded.version,
+            content: {
+              ...loaded.version.content,
+              passages: loaded.version.content.passages.map((passage) => ({
+                ...passage,
+                wordBank: shuffle(passage.wordBank ?? passage.blanks
+                  .map((blank) => blank.expectedAnswer)
+                  .filter((word): word is string => typeof word === "string" && word.trim().length > 0)),
+              })),
+            },
+          },
+        };
+        setActivity(shuffledActivity);
         if (canParticipateInRanking) void loadRanking(loaded.slug);
       } catch (caught: unknown) {
         if (!cancelled) setLoadError(getErrorMessage(caught, t("activities.play.listening.loadError")));
