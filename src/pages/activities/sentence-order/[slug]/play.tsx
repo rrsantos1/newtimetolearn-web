@@ -15,6 +15,7 @@ import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { dragDropActivityService, type DragDropAnswer, type DragDropAttemptResult } from "@/modules/activities/services/dragDropActivityService";
 import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 interface Word { id: string; text: string }
 interface Sentence { id: string; words: Word[] }
@@ -53,6 +54,7 @@ export default function SentenceOrderPlayPage() {
   const participant = useActivityParticipant(user?.name);
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -182,9 +184,10 @@ export default function SentenceOrderPlayPage() {
       if (previewPoints === 800) playActivitySound("applause");
       return;
     }
+    const includeInRanking = confirmActivityRanking(isTeacherOrAdmin);
     setSubmitting(true);
     try {
-      const submitted = await dragDropActivityService.submit(activity.slug, "sentence-order", nextAnswers, sessionToken, participant.payload());
+      const submitted = await dragDropActivityService.submit(activity.slug, "sentence-order", nextAnswers, sessionToken, { ...participant.payload(), includeInRanking });
       setResult(submitted);
       if (submitted.attempt.score === 100) playActivitySound("applause");
       else if (submitted.attempt.correctCount > 0) playActivitySound("success");
