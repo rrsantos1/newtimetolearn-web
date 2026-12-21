@@ -33,10 +33,10 @@ export const moleHitGameSessionService = {
     return response.data.data;
   },
   async advance(slug: string, token: string, participantId?: string): Promise<MoleHitSessionView> {
-    const response = await api.post<ApiResponse<MoleHitSessionView>>(`/activities/${encodeURIComponent(slug)}/mole-hit/session/${encodeURIComponent(token)}/advance`, { participantId });
+    const response = await api.post<ApiResponse<MoleHitSessionView>>(`/activities/${encodeURIComponent(slug)}/mole-hit/session/${encodeURIComponent(token)}/advance`, { participantId, includeInRanking });
     return response.data.data;
   },
-  async finish(slug: string, token: string, participantId?: string): Promise<MoleHitAttemptResult> {
+  async finish(slug: string, token: string, participantId?: string, includeInRanking = true): Promise<MoleHitAttemptResult> {
     const response = await api.post<ApiResponse<MoleHitAttemptResult>>(`/activities/${encodeURIComponent(slug)}/mole-hit/session/${encodeURIComponent(token)}/finish`, { participantId });
     return response.data.data;
   },
