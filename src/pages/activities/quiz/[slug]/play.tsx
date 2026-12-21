@@ -236,7 +236,7 @@ export default function PlayQuizPage() {
         const optionId = finalAnswers[question.id];
         return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, { ...participant.payload(), includeInRanking });
+      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, { ...participant.payload(), includeInRanking: shouldIncludeInRanking });
       setAttemptResult(result);
       setRanking(result.ranking);
       const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
