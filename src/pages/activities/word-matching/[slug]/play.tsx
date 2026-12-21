@@ -282,7 +282,7 @@ export default function WordMatchingPlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, canParticipateInRanking, phase, sessionToken, submitting, t, participant],
+    [activity, canParticipateInRanking, isTeacherOrAdmin, phase, sessionToken, submitting, t, participant],
   );
 
   function assign(sourceId: string, targetId: string): void {
