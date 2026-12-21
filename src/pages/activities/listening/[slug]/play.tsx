@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import axios from "axios";
-import { ArrowLeft, CheckCircle2, Headphones, LoaderCircle, Play, Trophy, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Headphones, LoaderCircle, Play, Trophy, Undo2, XCircle } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
@@ -86,13 +86,25 @@ function PassageText({
 }>) {
   const { t } = useTranslation();
   const [selectedWord, setSelectedWord] = useState("");
+  const [undoHistory, setUndoHistory] = useState<Array<{ key: string; previousValue: string }>>([]);
   const content: ReactNode[] = [];
   let cursor = 0;
+  const changeAnswer = (key: string, value: string): void => {
+    if (disabled) return;
+    setUndoHistory((history) => [...history, { key, previousValue: answers[key] ?? "" }]);
+    onAnswerChange(key, value);
+    setSelectedWord("");
+  };
   const assignWord = (blank: ListeningExecutionBlank, value: string): void => {
-    if (!disabled) {
-      onAnswerChange(answerKey(passage.id, blank.id), value);
-      setSelectedWord("");
-    }
+    changeAnswer(answerKey(passage.id, blank.id), value);
+  };
+  const undoLastAction = (): void => {
+    if (disabled || undoHistory.length === 0) return;
+    const lastAction = undoHistory[undoHistory.length - 1];
+    if (!lastAction) return;
+    onAnswerChange(lastAction.key, lastAction.previousValue);
+    setUndoHistory((history) => history.slice(0, -1));
+    setSelectedWord("");
   };
 
   passage.blanks.forEach((blank: ListeningExecutionBlank, blankIndex: number) => {
@@ -108,7 +120,7 @@ function PassageText({
               const key = answerKey(passage.id, blank.id);
               const currentAnswer = answers[key] ?? "";
               if (selectedWord) assignWord(blank, selectedWord);
-              else if (currentAnswer) onAnswerChange(key, "");
+              else if (currentAnswer) changeAnswer(key, "");
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => { event.preventDefault(); assignWord(blank, event.dataTransfer.getData("text/plain")); }}
@@ -168,6 +180,10 @@ function PassageText({
         <aside className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:sticky lg:top-4">
           <h3 className="text-sm font-semibold text-dark">{t("activities.play.fillInBlanks.wordBank")}</h3>
           <p className="mt-1 text-sm text-muted">{t("activities.play.fillInBlanks.dragInstructions")}</p>
+          <button type="button" onClick={undoLastAction} disabled={disabled || undoHistory.length === 0}
+            className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-dark transition hover:bg-muted/20 disabled:cursor-not-allowed disabled:opacity-40">
+            <Undo2 size={16} aria-hidden="true" />{t("play.undo")}
+          </button>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {wordBank.map((word, wordIndex) => {
               const normalizedWord = word.toLocaleLowerCase("pt-BR");
