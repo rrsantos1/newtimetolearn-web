@@ -23,6 +23,7 @@ import type { MemoryItemValue } from "@/modules/activities/schemas/createMemoryS
 import { playActivitySound } from "@/modules/users/utils/activitySounds";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 interface Pair {
   id: string;
@@ -112,6 +113,7 @@ export default function MemoryGamePage() {
   const canParticipateInRanking =
     !user ||
     user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
@@ -215,6 +217,7 @@ export default function MemoryGamePage() {
         setSubmitError(t("activities.play.memory.endAfterMove"));
         return;
       }
+      const includeInRanking = confirmActivityRanking(isTeacherOrAdmin);
       setPhase("finished");
       setSubmitError("");
       if (!canParticipateInRanking) {
@@ -233,6 +236,7 @@ export default function MemoryGamePage() {
           activity.slug,
           sessionToken,
           participant.participantId || undefined,
+          includeInRanking,
         );
         setResult(submitted);
         setRanking(submitted.ranking);
@@ -247,6 +251,7 @@ export default function MemoryGamePage() {
     [
       activity,
       canParticipateInRanking,
+      isTeacherOrAdmin,
       openIds.length,
       participant.participantId,
       phase,
