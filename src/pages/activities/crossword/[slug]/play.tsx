@@ -144,7 +144,6 @@ export default function PlayCrosswordPage() {
       return;
     }
     const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
     if (attemptResult || submittingAttempt) return;
 
     setPendingAttempt({ answers });
