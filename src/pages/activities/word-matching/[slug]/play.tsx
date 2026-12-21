@@ -171,7 +171,6 @@ export default function WordMatchingPlayPage() {
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
 
   const assignedSources = useMemo(
     () => new Set(Object.keys(answers)),
@@ -245,7 +244,6 @@ export default function WordMatchingPlayPage() {
     async (finalAnswers: Record<string, string>) => {
       if (phase !== "playing" || !activity || submitting) return;
       const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
     setPhase("finished");
       setSubmitError("");
       if (!canParticipateInRanking) return;
