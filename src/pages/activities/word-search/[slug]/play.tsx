@@ -17,6 +17,7 @@ import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySou
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getWordSearchActivityService } from "@/modules/activities/services/wordSearch/getWordSearchActivityService";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 type GamePhase = "ready" | "playing" | "finished";
 
