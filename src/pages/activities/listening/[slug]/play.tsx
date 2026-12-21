@@ -380,7 +380,7 @@ export default function PlayListeningPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [activity, answers, canParticipateInRanking, passages, phase, participant.participantId, sessionToken, t, user]);
+  }, [activity, answers, canParticipateInRanking, isTeacherOrAdmin, passages, phase, participant.participantId, sessionToken, t, user]);
 
 
 
