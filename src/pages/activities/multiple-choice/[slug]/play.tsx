@@ -172,7 +172,6 @@ export default function MultipleChoicePlayPage() {
   const [ranking, setRanking] = useState<DragDropRankingEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const current = questions[currentIndex];
@@ -247,7 +246,6 @@ export default function MultipleChoicePlayPage() {
     async (finalAnswers: Record<string, string>) => {
       if (!activity || phase !== "playing" || submitting) return;
       const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
     setPhase("finished");
       if (!canParticipateInRanking) return;
       setSubmitting(true);
