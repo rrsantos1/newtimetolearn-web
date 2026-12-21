@@ -301,10 +301,11 @@ export const listeningService = {
     sessionToken: string,
     answers: ListeningAttemptAnswerInput[],
     participantId?: string,
+    includeInRanking = true,
   ): Promise<ListeningAttemptResult> {
     const response = await api.post<ListeningAttemptResponse>(
       `/activities/${encodeURIComponent(slug)}/listening/session/${encodeURIComponent(sessionToken)}/finish`,
-      { answers, ...(participantId ? { participantId } : {}) },
+      { answers, includeInRanking, ...(participantId ? { participantId } : {}) },
     );
     return response.data.data;
   },
