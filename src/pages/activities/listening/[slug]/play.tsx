@@ -10,6 +10,7 @@ import axios from "axios";
 import { ArrowLeft, CheckCircle2, Headphones, LoaderCircle, Play, Trophy, Undo2, XCircle } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
@@ -241,6 +242,7 @@ export default function PlayListeningPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -251,6 +253,7 @@ export default function PlayListeningPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<ListeningAttemptResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [submitError, setSubmitError] = useState("");
   const [sessionToken, setSessionToken] = useState("");
   const [previewNotice, setPreviewNotice] = useState("");
@@ -335,7 +338,9 @@ export default function PlayListeningPage() {
 
   const finishAttempt = useCallback(async (retry = false): Promise<void> => {
     if ((phase !== "playing" && !(retry && phase === "finished")) || submittedRef.current || !activity) return;
-    submittedRef.current = true;
+    const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
+        submittedRef.current = true;
     setPhase("finished");
     setSubmitting(canParticipateInRanking);
     setSubmitError("");
