@@ -93,7 +93,6 @@ export default function HangmanPlayPage() {
   const [result, setResult] = useState<HangmanAttemptResult | null>(null);
   const [submitError, setSubmitError] = useState("");
   const [scoreSaving, setScoreSaving] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [revealLost, setRevealLost] = useState(false);
   const [sessionToken, setSessionToken] = useState("");
   const [maskedLetters, setMaskedLetters] = useState<string[]>([]);
@@ -144,7 +143,6 @@ export default function HangmanPlayPage() {
       return;
     }
     const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
         setScoreSaving(true);
     try {
       const submitted = await hangmanGameSessionService.finish(activity.slug, sessionToken, participant.participantId || undefined, shouldIncludeInRanking);
