@@ -105,7 +105,6 @@ export default function MoleHitPlayPage() {
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
   const [scoreSaving, setScoreSaving] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
   const gameBoardRef = useRef<HTMLElement | null>(null);
   const countdownValueRef = useRef(3);
   const lastSpawnRef = useRef<number | null>(null);
@@ -180,7 +179,6 @@ export default function MoleHitPlayPage() {
       return;
     }
     const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
     try {
       const submitted = await moleHitGameSessionService.finish(activity.slug, sessionTokenRef.current, participant.participantId || undefined, shouldIncludeInRanking);
       setResult(submitted);
