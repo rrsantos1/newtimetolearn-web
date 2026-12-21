@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Undo2 } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
 import { AnonymousParticipantField } from "@/modules/activities/components/AnonymousParticipantField";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
@@ -101,6 +102,7 @@ export default function PlayFillInBlanksPage() {
   const [ranking, setRanking] = useState<FillInBlanksResult["ranking"]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -141,12 +143,14 @@ export default function PlayFillInBlanksPage() {
   }
   async function finish(): Promise<void> {
     if (!sessionToken) return;
-    setSubmitting(true);
+    const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
+        setSubmitting(true);
     setError("");
     try {
       const payload = Object.entries(answers).filter(([, value]) => value.trim().length > 0)
         .map(([itemId, selectedId]) => ({ itemId, selectedId: selectedId.trim() }));
-      const completed = await fillInBlanksService.finishSession(slug, sessionToken, payload, participant.participantId || undefined);
+      const completed = await fillInBlanksService.finishSession(slug, sessionToken, payload, participant.participantId || undefined, shouldIncludeInRanking);
       setResult(completed);
       setPhase("finished");
     } catch (caught: unknown) { setError(getError(caught)); }
