@@ -190,7 +190,7 @@ export default function MoleHitPlayPage() {
     } finally {
       setScoreSaving(false);
     }
-  }, [activity, canParticipateInRanking, participant.participantId, t]);
+  }, [activity, canParticipateInRanking, isTeacherOrAdmin, participant.participantId, t]);
 
   const spawnMole = useCallback(() => {
     if (phase !== "playing" || gameEndedRef.current) return;
