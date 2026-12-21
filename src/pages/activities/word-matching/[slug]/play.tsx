@@ -21,6 +21,7 @@ import {
 import type { DragDropAnswer } from "@/modules/activities/services/dragDropActivityService";
 
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 type DragItem =
   | { id?: string; type: "text"; value: string }
@@ -148,6 +149,7 @@ export default function WordMatchingPlayPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -169,6 +171,7 @@ export default function WordMatchingPlayPage() {
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
 
   const assignedSources = useMemo(
     () => new Set(Object.keys(answers)),
@@ -241,7 +244,9 @@ export default function WordMatchingPlayPage() {
   const finishActivity = useCallback(
     async (finalAnswers: Record<string, string>) => {
       if (phase !== "playing" || !activity || submitting) return;
-      setPhase("finished");
+      const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
+    setPhase("finished");
       setSubmitError("");
       if (!canParticipateInRanking) return;
       setSubmitting(true);
@@ -254,7 +259,7 @@ export default function WordMatchingPlayPage() {
           "word-matching",
           answersToSubmit,
           sessionToken,
-          participant.payload(),
+          { ...participant.payload(), includeInRanking: shouldIncludeInRanking },
         );
         setResult(submitted);
         setRanking(submitted.ranking);
