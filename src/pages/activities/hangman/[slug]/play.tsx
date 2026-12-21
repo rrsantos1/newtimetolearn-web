@@ -16,6 +16,7 @@ import { AnonymousParticipantField } from "@/modules/activities/components/Anony
 import { getHangmanRankingService, type HangmanRankingEntry } from "@/modules/activities/services/getHangmanRankingService";
 import { hangmanGameSessionService, type HangmanAttemptResult } from "@/modules/activities/services/hangmanGameSessionService";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 interface PublicHangmanWord { id: string; answer?: string; word?: string; answerLength?: number; clue: string; imageUrl: string | null; imageAlt: string; }
 interface ActivityResponse {
@@ -72,6 +73,7 @@ export default function HangmanPlayPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
@@ -91,6 +93,7 @@ export default function HangmanPlayPage() {
   const [result, setResult] = useState<HangmanAttemptResult | null>(null);
   const [submitError, setSubmitError] = useState("");
   const [scoreSaving, setScoreSaving] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [revealLost, setRevealLost] = useState(false);
   const [sessionToken, setSessionToken] = useState("");
   const [maskedLetters, setMaskedLetters] = useState<string[]>([]);
@@ -140,9 +143,11 @@ export default function HangmanPlayPage() {
       setSubmitError(t("activities.play.hangman.submitError"));
       return;
     }
-    setScoreSaving(true);
+    const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
+        setScoreSaving(true);
     try {
-      const submitted = await hangmanGameSessionService.finish(activity.slug, sessionToken, participant.participantId || undefined);
+      const submitted = await hangmanGameSessionService.finish(activity.slug, sessionToken, participant.participantId || undefined, shouldIncludeInRanking);
       setResult(submitted);
       setRanking(submitted.ranking);
       if (!lost && submitted.attempt.score > 0) playActivitySound("applause");
