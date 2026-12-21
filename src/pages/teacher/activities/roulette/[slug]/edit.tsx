@@ -7,6 +7,7 @@ import axios from "axios";
 import { FieldArray, Form, Formik } from "formik";
 import { ArrowLeft, CheckCircle2, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
+import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
 import { createRouletteSchema, type CreateRouletteFormValues } from "@/modules/activities/schemas/createRouletteSchema";
 import { submitActivityVersionService } from "@/modules/activities/services/wordSearch/submitActivityVersionService";
 import api from "@/lib/api";
@@ -14,6 +15,9 @@ import api from "@/lib/api";
 interface EditableRouletteActivity {
   slug: string;
   type: string;
+  coverMediaAssetId: string | null;
+  coverImageUrl: string | null;
+  coverAltText: string | null;
   version: { name: string; description: string | null; difficulty: CreateRouletteFormValues["difficulty"]; status: string; reviewFeedback: string | null; content: { topics: string[] } };
 }
 function getErrorMessage(error: unknown): string {
@@ -42,7 +46,7 @@ export default function EditRoulettePage() {
         const loaded = response.data.data;
         if (loaded.type !== "roulette") { setError("Esta atividade não é uma Roleta."); return; }
         setActivity(loaded);
-        setInitialValues({ name: loaded.version.name, description: loaded.version.description ?? "", difficulty: loaded.version.difficulty, content: { topics: [...loaded.version.content.topics] } });
+        setInitialValues({ coverMediaAssetId: loaded.coverMediaAssetId, coverImageUrl: loaded.coverImageUrl, coverAltText: loaded.coverAltText, name: loaded.version.name, description: loaded.version.description ?? "", difficulty: loaded.version.difficulty, content: { topics: [...loaded.version.content.topics] } });
       } catch (cause: unknown) { if (active) setError(getErrorMessage(cause)); }
       finally { if (active) setLoading(false); }
     })();
@@ -53,7 +57,7 @@ export default function EditRoulettePage() {
     setSubmitError(""); setNotice("");
     try {
       const response = await api.patch<{ success: true; data: { version: { status: string } } }>(`/activities/${encodeURIComponent(activity.slug)}/roulette`, {
-        name: values.name.trim(), description: values.description.trim() || null, difficulty: values.difficulty, content: { topics: values.content.topics.map((topic) => topic.trim()) },
+        name: values.name.trim(), description: values.description.trim() || null, difficulty: values.difficulty, coverMediaAssetId: values.coverMediaAssetId ?? null, content: { topics: values.content.topics.map((topic) => topic.trim()) },
       });
       setInitialValues(values);
       setActivity((current) => current ? { ...current, version: { ...current.version, ...values, status: response.data.data.version.status, reviewFeedback: null } } : current);
@@ -77,6 +81,7 @@ export default function EditRoulettePage() {
       {activity.version.reviewFeedback && <section className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4"><h2 className="font-semibold text-amber-900">{t("activity.roulette.reviewNotes")}</h2><p className="mt-2 whitespace-pre-wrap text-sm text-amber-800">{activity.version.reviewFeedback}</p></section>}
       <Formik initialValues={initialValues} enableReinitialize validationSchema={createRouletteSchema} onSubmit={async (values, helpers) => { await handleSubmit(values); helpers.setSubmitting(false); }}>
         {({ values, errors, touched, handleChange, setFieldValue, isSubmitting }) => <Form className="space-y-6">
+          <ActivityCoverField />
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7"><h2 className="text-lg font-semibold text-dark">{t("activity.roulette.details")}</h2>
             <label htmlFor="roulette-name" className="mt-5 block text-sm font-medium text-dark">{t("activity.form.title")}</label><input id="roulette-name" name="name" value={values.name} onChange={handleChange} maxLength={120} className="mt-1 min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />{touched.name && errors.name && <p className="mt-1 text-sm text-red-700">{translateValidationMessage(String(errors.name), locale)}</p>}
             <label htmlFor="roulette-description" className="mt-4 block text-sm font-medium text-dark">{t("activity.roulette.descriptionOptional")}</label><textarea id="roulette-description" name="description" value={values.description} onChange={handleChange} rows={3} maxLength={2000} className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm" />
