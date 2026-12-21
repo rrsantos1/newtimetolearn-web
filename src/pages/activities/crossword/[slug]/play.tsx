@@ -17,6 +17,7 @@ import { getCrosswordRankingService, type CrosswordRankingEntry } from "@/module
 import type { EditableCrosswordActivity } from "@/modules/activities/types/crossword.types";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 import { getCrosswordService } from "@/modules/activities/services/crossword/getCrosswordService";
 
 type CrosswordGrid = (string | null)[][];
@@ -103,6 +104,7 @@ export default function PlayCrosswordPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableCrosswordActivity | null>(null);
@@ -138,7 +140,9 @@ export default function PlayCrosswordPage() {
   const handleComplete = useCallback(async (answers: CrosswordAnswerInput[]): Promise<void> => {
     if (!activity) return;
     if (!canParticipateInRanking) {
-      setPhase("finished");
+      const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+      setIncludeInRanking(shouldIncludeInRanking);
+            setPhase("finished");
       return;
     }
     if (attemptResult || submittingAttempt) return;
