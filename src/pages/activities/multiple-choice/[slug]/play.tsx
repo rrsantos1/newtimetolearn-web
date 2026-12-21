@@ -1,6 +1,7 @@
 import { getPublicActivityExecutionService } from "@/modules/activities/services/getPublicActivityExecutionService";
 import Image from "next/image";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
@@ -146,6 +147,7 @@ export default function MultipleChoicePlayPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
@@ -170,6 +172,7 @@ export default function MultipleChoicePlayPage() {
   const [ranking, setRanking] = useState<DragDropRankingEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const current = questions[currentIndex];
@@ -243,7 +246,9 @@ export default function MultipleChoicePlayPage() {
   const finish = useCallback(
     async (finalAnswers: Record<string, string>) => {
       if (!activity || phase !== "playing" || submitting) return;
-      setPhase("finished");
+      const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
+    setPhase("finished");
       if (!canParticipateInRanking) return;
       setSubmitting(true);
       setSubmitError("");
@@ -259,7 +264,7 @@ export default function MultipleChoicePlayPage() {
           "multiple-choice",
           payload,
           sessionToken,
-          participant.payload(),
+          { ...participant.payload(), includeInRanking: shouldIncludeInRanking },
         );
         setResult(submitted);
         setRanking(submitted.ranking);
