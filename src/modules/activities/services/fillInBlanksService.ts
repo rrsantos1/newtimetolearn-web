@@ -122,10 +122,10 @@ export const fillInBlanksService = {
     const response = await api.post<ApiResponse<FillInBlanksSession>>(`/activities/${encodeURIComponent(slug)}/fill-in-blanks/session`, participant);
     return response.data.data;
   },
-  async finishSession(slug: string, token: string, answers: Array<{ itemId: string; selectedId: string }>, participantId?: string): Promise<FillInBlanksResult> {
+  async finishSession(slug: string, token: string, answers: Array<{ itemId: string; selectedId: string }>, participantId?: string, includeInRanking = true): Promise<FillInBlanksResult> {
     const response = await api.post<ApiResponse<FillInBlanksResult>>(
       `/activities/${encodeURIComponent(slug)}/fill-in-blanks/session/${encodeURIComponent(token)}/finish`,
-      { answers, ...(participantId ? { participantId } : {}) },
+      { answers, includeInRanking, ...(participantId ? { participantId } : {}) },
     );
     return response.data.data;
   },
