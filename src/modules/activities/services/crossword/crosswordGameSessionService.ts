@@ -68,10 +68,11 @@ export const submitCrosswordAttemptService = {
     sessionToken: string,
     answers: CrosswordAnswerInput[],
     participantId?: string,
+    includeInRanking = true,
   ): Promise<CrosswordAttemptResult> {
     const response = await api.post<FinishCrosswordSessionResponse>(
       `/activities/${encodeURIComponent(slug)}/crossword/session/${encodeURIComponent(sessionToken)}/finish`,
-      { answers, ...(participantId ? { participantId } : {}) },
+      { answers, includeInRanking, ...(participantId ? { participantId } : {}) },
     );
     return response.data.data;
   },
