@@ -17,6 +17,7 @@ import { moleHitGameSessionService, type MoleHitAttemptResult } from "@/modules/
 import { getMoleHitRankingService } from "@/modules/activities/services/getMoleHitRankingService";
 import type { MoleHitRankingEntry } from "@/modules/activities/services/getMoleHitRankingService";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 interface ActivityResponse {
   success: true;
@@ -84,6 +85,7 @@ export default function MoleHitPlayPage() {
   const participant = useActivityParticipant(user?.name);
   const getParticipantPayload = participant.payload;
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
@@ -103,6 +105,7 @@ export default function MoleHitPlayPage() {
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
   const [scoreSaving, setScoreSaving] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
   const gameBoardRef = useRef<HTMLElement | null>(null);
   const countdownValueRef = useRef(3);
   const lastSpawnRef = useRef<number | null>(null);
@@ -176,8 +179,10 @@ export default function MoleHitPlayPage() {
       setSubmitError(t("activities.play.moleHit.submitError"));
       return;
     }
+    const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
     try {
-      const submitted = await moleHitGameSessionService.finish(activity.slug, sessionTokenRef.current, participant.participantId || undefined);
+      const submitted = await moleHitGameSessionService.finish(activity.slug, sessionTokenRef.current, participant.participantId || undefined, shouldIncludeInRanking);
       setResult(submitted);
       setRanking(submitted.ranking);
     } catch (error: unknown) {
