@@ -253,7 +253,6 @@ export default function PlayListeningPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<ListeningAttemptResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [submitError, setSubmitError] = useState("");
   const [sessionToken, setSessionToken] = useState("");
   const [previewNotice, setPreviewNotice] = useState("");
@@ -339,7 +338,6 @@ export default function PlayListeningPage() {
   const finishAttempt = useCallback(async (retry = false): Promise<void> => {
     if ((phase !== "playing" && !(retry && phase === "finished")) || submittedRef.current || !activity) return;
     const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
         submittedRef.current = true;
     setPhase("finished");
     setSubmitting(canParticipateInRanking);
