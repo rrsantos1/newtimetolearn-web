@@ -159,6 +159,7 @@ export default function PlayCrosswordPage() {
         sessionToken,
         answers,
         user ? undefined : participant.participantId,
+        shouldIncludeInRanking,
       );
       setAttemptResult(result);
       setRanking(result.ranking);
