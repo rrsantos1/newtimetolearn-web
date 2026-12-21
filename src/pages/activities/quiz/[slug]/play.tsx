@@ -16,6 +16,7 @@ import { submitQuizAttemptService, type QuizAttemptResult } from "@/modules/acti
 import { getQuizRankingService, type QuizRankingEntry } from "@/modules/activities/services/getQuizRankingService";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 interface QuizImage {
   storageKey: string;
@@ -144,6 +145,7 @@ export default function PlayQuizPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher" : user.roles.includes("ADMIN") ? "/admin" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const [activity, setActivity] = useState<EditableQuizActivity | null>(null);
@@ -159,6 +161,7 @@ export default function PlayQuizPage() {
   const [rankingLoading, setRankingLoading] = useState(false);
   const [rankingError, setRankingError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [starting, setStarting] = useState(false);
   const [sessionToken, setSessionToken] = useState("");
   const [submitError, setSubmitError] = useState("");
@@ -222,6 +225,8 @@ export default function PlayQuizPage() {
 
   const finishQuiz = useCallback(async (finalAnswers: Record<string, string>): Promise<void> => {
     if (!activity || phase !== "playing" || submitting) return;
+    const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
     setPhase("finished");
     setSubmitError("");
     if (!canParticipateInRanking) return;
@@ -231,7 +236,7 @@ export default function PlayQuizPage() {
         const optionId = finalAnswers[question.id];
         return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, participant.payload());
+      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, { ...participant.payload(), includeInRanking });
       setAttemptResult(result);
       setRanking(result.ranking);
       const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
@@ -274,7 +279,7 @@ export default function PlayQuizPage() {
         const optionId = answers[question.id];
         return optionId ? [{ questionId: question.id, optionId }] : [];
       });
-      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, participant.payload());
+      const result = await submitQuizAttemptService.execute(activity.slug, sessionToken, submittedAnswers, { ...participant.payload(), includeInRanking });
       setAttemptResult(result);
       setRanking(result.ranking);
       const correctAnswerMap = new Map(result.correctAnswers.map((answer) => [answer.questionId, answer.optionId]));
