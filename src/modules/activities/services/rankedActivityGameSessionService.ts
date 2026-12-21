@@ -10,6 +10,7 @@ export type RankedActivityKind =
 export interface RankedActivityParticipantPayload {
   participantId?: string;
   studentName?: string;
+  includeInRanking?: boolean;
 }
 
 export interface RankedActivityAnswer {
