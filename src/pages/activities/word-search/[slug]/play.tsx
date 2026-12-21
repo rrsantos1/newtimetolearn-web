@@ -67,6 +67,7 @@ export default function PlayWordSearchPage() {
   const backHref = !user ? "/" : user.roles.includes("TEACHER") ? "/teacher/activities" : user.roles.includes("ADMIN") ? "/admin/activities" : "/student/activities";
   const backLabel = !user ? t("play.home") : t("play.back");
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
 
   const [activity, setActivity] = useState<EditableWordSearchActivity | null>(null);
   const [grid, setGrid] = useState<string[][]>([]);
@@ -108,12 +109,27 @@ export default function PlayWordSearchPage() {
     end: { row: number; col: number },
   ): Promise<WordSearchSelectionResult> => {
     if (!activity || !sessionToken) throw new Error("A sessão do caça-palavras não foi iniciada.");
+    const rowDelta = end.row - start.row;
+    const colDelta = end.col - start.col;
+    const length = Math.max(Math.abs(rowDelta), Math.abs(colDelta));
+    const isStraight = rowDelta === 0 || colDelta === 0 || Math.abs(rowDelta) === Math.abs(colDelta);
+    const selected = isStraight && length > 0
+      ? Array.from({ length: length + 1 }, (_, index) =>
+          (grid[start.row + index * Math.sign(rowDelta)]?.[start.col + index * Math.sign(colDelta)] ?? ""),
+        ).join("")
+      : "";
+    const normalizeWord = (value: string): string => value.normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "").replace(/[\\s-]/g, "").toLocaleUpperCase("pt-BR");
+    const remainingWords = words.map(normalizeWord).filter((word) => !sessionFoundWords.includes(word));
+    const completesLastWord = remainingWords.length === 1
+      && [selected, [...selected].reverse().join("")].some((value) => normalizeWord(value) === remainingWords[0]);
+    const includeInRanking = completesLastWord ? confirmActivityRanking(isTeacherOrAdmin) : true;
     const result = await wordSearchGameSessionService.select(
-      activity.slug, sessionToken, start, end, participant.participantId || undefined,
+      activity.slug, sessionToken, start, end, participant.participantId || undefined, includeInRanking,
     );
     setSessionFoundWords(result.foundWords);
     return result;
-  }, [activity, sessionToken, participant.participantId]);
+  }, [activity, sessionToken, participant.participantId, grid, words, sessionFoundWords, isTeacherOrAdmin]);
 
   useEffect(() => {
     if (!router.isReady) return;
