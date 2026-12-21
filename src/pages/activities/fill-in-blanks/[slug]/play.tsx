@@ -91,6 +91,7 @@ export default function PlayFillInBlanksPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
   const [activity, setActivity] = useState<FillInBlanksExecution | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -102,7 +103,6 @@ export default function PlayFillInBlanksPage() {
   const [ranking, setRanking] = useState<FillInBlanksResult["ranking"]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -144,7 +144,6 @@ export default function PlayFillInBlanksPage() {
   async function finish(): Promise<void> {
     if (!sessionToken) return;
     const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
         setSubmitting(true);
     setError("");
     try {
