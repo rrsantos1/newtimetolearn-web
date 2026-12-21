@@ -7,6 +7,7 @@ import axios from "axios";
 import { FieldArray, Form, Formik, getIn, useFormikContext } from "formik";
 import { ArrowLeft, CheckCircle2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { AiActivitySuggestionsPanel } from "@/modules/activities/components/AiActivitySuggestionsPanel";
+import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { createRouletteSchema, type CreateRouletteFormValues } from "@/modules/activities/schemas/createRouletteSchema";
 import { createRouletteService } from "@/modules/activities/services/createRouletteService";
@@ -30,7 +31,7 @@ function ScrollToFirstError() {
   return null;
 }
 
-const initialValues: CreateRouletteFormValues = { name: "", description: "", difficulty: "MEDIUM", content: { topics: [""] } };
+const initialValues: CreateRouletteFormValues = { coverMediaAssetId: null, coverImageUrl: null, coverAltText: null, name: "", description: "", difficulty: "MEDIUM", content: { topics: [""] } };
 function getErrorMessage(error: unknown, t: (key: TranslationKey) => string): string {
   if (axios.isAxiosError(error)) { const data = error.response?.data as { error?: { message?: string } } | undefined; return data?.error?.message ?? t("activity.creation.error"); }
   return t("activity.creation.unexpectedError");
@@ -47,6 +48,7 @@ export default function NewRoulettePage() {
         {({ values, errors, touched, handleChange, setFieldValue, isSubmitting, submitCount }) => <Form noValidate className="space-y-6">
           <ScrollToFirstError />
           <AiActivitySuggestionsPanel activityType="roulette" open={aiSuggestionsOpen} onClose={() => setAiSuggestionsOpen(false)} />
+          <ActivityCoverField />
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7"><h2 className="text-lg font-semibold text-dark">{t("activity.roulette.details")}</h2>
             <label htmlFor="roulette-name" className="mt-5 block text-sm font-medium text-dark">{t("activity.form.title")}</label><input id="roulette-name" name="name" value={values.name} onChange={handleChange} maxLength={120} aria-invalid={Boolean(errors.name && submitCount > 0)} className={`mt-1 min-h-11 w-full rounded-xl border bg-background px-3 text-sm ${errors.name && (touched.name || submitCount > 0) ? "border-red-500" : "border-border"}`} />{errors.name && (touched.name || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-700">{translateValidationMessage(String(errors.name), locale)}</p>}
             <label htmlFor="roulette-description" className="mt-4 block text-sm font-medium text-dark">{t("activity.roulette.descriptionOptional")}</label><textarea id="roulette-description" name="description" value={values.description} onChange={handleChange} rows={3} maxLength={2000} className={`mt-1 w-full rounded-xl border bg-background p-3 text-sm ${errors.description && (touched.description || submitCount > 0) ? "border-red-500" : "border-border"}`} aria-invalid={Boolean(errors.description && (touched.description || submitCount > 0))} />{errors.description && (touched.description || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-700">{translateValidationMessage(String(errors.description), locale)}</p>}
