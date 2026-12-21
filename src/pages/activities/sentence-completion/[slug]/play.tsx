@@ -242,7 +242,7 @@ export default function SentenceCompletionPlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, canParticipateInRanking, phase, sessionToken, submitting, t, participant],
+    [activity, canParticipateInRanking, isTeacherOrAdmin, phase, sessionToken, submitting, t, participant],
   );
 
   function assign(blankId: string, wordId: string): void {
