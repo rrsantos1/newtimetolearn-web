@@ -155,7 +155,7 @@ export default function HangmanPlayPage() {
       resultRef.current = false;
       setSubmitError(getErrorMessage(error, t("activities.play.hangman.submitError")));
     } finally { setScoreSaving(false); }
-  }, [activity, canParticipateInRanking, participant.participantId, sessionToken, t]);
+  }, [activity, canParticipateInRanking, isTeacherOrAdmin, participant.participantId, sessionToken, t]);
 
   async function startGame(): Promise<void> {
     setWordIndex(0);
