@@ -64,10 +64,11 @@ export const submitMemoryAttemptService = {
     slug: string,
     sessionToken: string,
     participantId?: string,
+    includeInRanking = true,
   ): Promise<MemoryAttemptResult> {
     const response = await api.post<ApiResponse<MemoryAttemptResult>>(
       `/activities/${encodeURIComponent(slug)}/memory/session/${encodeURIComponent(sessionToken)}/finish`,
-      { participantId },
+      { participantId, includeInRanking },
     );
     return response.data.data;
   },
