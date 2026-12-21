@@ -20,6 +20,7 @@ import {
   type DragDropAnswer,
 } from "@/modules/activities/services/dragDropActivityService";
 import { useTranslation } from "@/hooks/useTranslation";
+import { confirmActivityRanking } from "@/modules/activities/utils/confirmActivityRanking";
 
 interface WordItem {
   id: string;
@@ -106,6 +107,7 @@ export default function SentenceCompletionPlayPage() {
   const { user } = useAuth();
   const participant = useActivityParticipant(user?.name);
   const canParticipateInRanking = !user || user.roles.some((role) => ["STUDENT", "TEACHER", "ADMIN"].includes(role));
+  const isTeacherOrAdmin = user?.roles.some((role) => role === "TEACHER" || role === "ADMIN") ?? false;
   const backHref = !user
     ? "/"
     : user.roles.includes("TEACHER")
@@ -133,6 +135,7 @@ export default function SentenceCompletionPlayPage() {
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [includeInRanking, setIncludeInRanking] = useState(true);
 
   const assignedWords = useMemo(
     () => new Set(Object.values(answers)),
@@ -201,7 +204,9 @@ export default function SentenceCompletionPlayPage() {
   const finishActivity = useCallback(
     async (finalAnswers: Record<string, string>) => {
       if (phase !== "playing" || !activity || submitting) return;
-      setPhase("finished");
+      const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
+    setPhase("finished");
       setSubmitError("");
       if (!canParticipateInRanking) return;
       setSubmitting(true);
@@ -214,7 +219,7 @@ export default function SentenceCompletionPlayPage() {
           "sentence-completion",
           answersToSubmit,
           sessionToken,
-          participant.payload(),
+          { ...participant.payload(), includeInRanking: shouldIncludeInRanking },
         );
         setResult(submitted);
         setRanking(submitted.ranking);
