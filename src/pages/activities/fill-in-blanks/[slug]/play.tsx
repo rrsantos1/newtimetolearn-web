@@ -3,7 +3,7 @@ import type { DragEvent, ReactNode } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Undo2 } from "lucide-react";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
@@ -95,6 +95,7 @@ export default function PlayFillInBlanksPage() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [answers, setAnswers] = useState<Answers>({});
   const [selectedWords, setSelectedWords] = useState<Record<string, string>>({});
+  const [undoHistory, setUndoHistory] = useState<Record<string, Array<{ blankId: string; previousValue: string }>>>({});
   const [sessionToken, setSessionToken] = useState("");
   const [result, setResult] = useState<FillInBlanksResult | null>(null);
   const [ranking, setRanking] = useState<FillInBlanksResult["ranking"]>([]);
@@ -151,8 +152,23 @@ export default function PlayFillInBlanksPage() {
     } catch (caught: unknown) { setError(getError(caught)); }
     finally { setSubmitting(false); }
   }
+  function changeAnswer(textId: string, blankId: string, value: string): void {
+    setUndoHistory((current) => ({
+      ...current,
+      [textId]: [...(current[textId] ?? []), { blankId, previousValue: answers[blankId] ?? "" }],
+    }));
+    setAnswers((current) => ({ ...current, [blankId]: value }));
+    setSelectedWords((current) => ({ ...current, [textId]: "" }));
+  }
   function assignWord(textId: string, blankId: string, word: string): void {
-    setAnswers((current) => ({ ...current, [blankId]: word }));
+    changeAnswer(textId, blankId, word);
+  }
+  function undoLastAction(textId: string): void {
+    const history = undoHistory[textId] ?? [];
+    const lastAction = history[history.length - 1];
+    if (!lastAction) return;
+    setAnswers((current) => ({ ...current, [lastAction.blankId]: lastAction.previousValue }));
+    setUndoHistory((current) => ({ ...current, [textId]: history.slice(0, -1) }));
     setSelectedWords((current) => ({ ...current, [textId]: "" }));
   }
   function renderPassage(textId: string, text: string, passageBlanks: typeof blanks): ReactNode {
@@ -170,7 +186,7 @@ export default function PlayFillInBlanksPage() {
               const selected = selectedWords[textId];
               if (selected) assignWord(textId, blank.id, selected);
               else if (answers[blank.id]) {
-                setAnswers((current) => ({ ...current, [blank.id]: "" }));
+                changeAnswer(textId, blank.id, "");
               }
             }}
             aria-label={label} className="mx-1 inline-flex min-h-10 min-w-24 items-center justify-center rounded-lg border border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 px-3 text-base font-medium text-dark shadow-sm focus-visible:outline-2 focus-visible:outline-focus-ring">
@@ -225,6 +241,10 @@ export default function PlayFillInBlanksPage() {
                 {activity.version.content.answerMode === "WORD_BANK" && item.wordBank && <aside className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:sticky lg:top-4">
                   <h3 className="text-sm font-semibold text-dark">{t("activities.play.fillInBlanks.wordBank")}</h3>
                   <p className="mt-1 text-sm text-muted">{t("activities.play.fillInBlanks.dragInstructions")}</p>
+                  <button type="button" onClick={() => undoLastAction(item.id)} disabled={(undoHistory[item.id]?.length ?? 0) === 0}
+                    className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-dark transition hover:bg-muted/20 disabled:cursor-not-allowed disabled:opacity-40">
+                    <Undo2 size={16} aria-hidden="true" />{t("play.undo")}
+                  </button>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     {item.wordBank.map((word, wordIndex) => {
                       const used = item.blanks.some((blank) => answers[blank.id] === word);
