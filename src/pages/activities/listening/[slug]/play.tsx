@@ -366,6 +366,7 @@ export default function PlayListeningPage() {
         sessionToken,
         submittedAnswers,
         user ? undefined : participant.participantId,
+        shouldIncludeInRanking,
       );
       setResult(attemptResult);
       if (attemptResult.attempt.totalBlanks > 0 && attemptResult.attempt.correctBlanks === attemptResult.attempt.totalBlanks) {
