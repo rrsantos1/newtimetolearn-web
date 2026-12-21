@@ -140,11 +140,11 @@ export default function PlayCrosswordPage() {
   const handleComplete = useCallback(async (answers: CrosswordAnswerInput[]): Promise<void> => {
     if (!activity) return;
     if (!canParticipateInRanking) {
-      const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-      setIncludeInRanking(shouldIncludeInRanking);
-            setPhase("finished");
+      setPhase("finished");
       return;
     }
+    const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
+    setIncludeInRanking(shouldIncludeInRanking);
     if (attemptResult || submittingAttempt) return;
 
     setPendingAttempt({ answers });
