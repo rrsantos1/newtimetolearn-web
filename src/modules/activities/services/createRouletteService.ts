@@ -12,6 +12,7 @@ export const createRouletteService = {
       name: values.name.trim(),
       description: values.description.trim() || null,
       difficulty: values.difficulty,
+      coverMediaAssetId: values.coverMediaAssetId ?? null,
       content: { topics: values.content.topics.map((topic) => topic.trim()) },
     });
     return response.data.data;
