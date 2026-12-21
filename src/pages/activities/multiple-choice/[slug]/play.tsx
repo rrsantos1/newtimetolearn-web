@@ -285,7 +285,7 @@ export default function MultipleChoicePlayPage() {
         setSubmitting(false);
       }
     },
-    [activity, canParticipateInRanking, phase, sessionToken, submitting, t, participant],
+    [activity, canParticipateInRanking, isTeacherOrAdmin, phase, sessionToken, submitting, t, participant],
   );
 
   async function start(): Promise<void> {
