@@ -135,7 +135,6 @@ export default function SentenceCompletionPlayPage() {
   const [error, setError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [includeInRanking, setIncludeInRanking] = useState(true);
 
   const assignedWords = useMemo(
     () => new Set(Object.values(answers)),
@@ -205,7 +204,6 @@ export default function SentenceCompletionPlayPage() {
     async (finalAnswers: Record<string, string>) => {
       if (phase !== "playing" || !activity || submitting) return;
       const shouldIncludeInRanking = confirmActivityRanking(isTeacherOrAdmin);
-    setIncludeInRanking(shouldIncludeInRanking);
     setPhase("finished");
       setSubmitError("");
       if (!canParticipateInRanking) return;
