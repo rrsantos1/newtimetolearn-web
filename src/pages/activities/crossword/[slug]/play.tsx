@@ -168,7 +168,7 @@ export default function PlayCrosswordPage() {
     } finally {
       setSubmittingAttempt(false);
     }
-  }, [activity, attemptResult, canParticipateInRanking, participant.participantId, sessionToken, submittingAttempt, t, user]);
+  }, [activity, attemptResult, canParticipateInRanking, isTeacherOrAdmin, participant.participantId, sessionToken, submittingAttempt, t, user]);
 
   useEffect(() => {
     if (!router.isReady) return;
