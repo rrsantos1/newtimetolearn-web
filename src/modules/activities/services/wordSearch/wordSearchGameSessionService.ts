@@ -62,10 +62,11 @@ export const wordSearchGameSessionService = {
     start: WordSearchCell,
     end: WordSearchCell,
     participantId?: string,
+    includeInRanking = true,
   ): Promise<WordSearchSelectionResult> {
     const response = await api.post<ApiResponse<WordSearchSelectionResult>>(
       `/activities/${encodeURIComponent(slug)}/word-search/session/${encodeURIComponent(token)}/select`,
-      { start, end, ...(participantId ? { participantId } : {}) },
+      { start, end, includeInRanking, ...(participantId ? { participantId } : {}) },
     );
     return response.data.data;
   },
