@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
-import type { ListeningBlankInput } from "@/modules/activities/services/listeningService";
+export interface PassagePreviewBlank {
+  id: string;
+  startOffset: number;
+  endOffset: number;
+}
 
 interface ListeningPassagePreviewProps {
   text: string;
-  blanks: ListeningBlankInput[];
+  blanks: PassagePreviewBlank[];
 }
 
 export function ListeningPassagePreview({
