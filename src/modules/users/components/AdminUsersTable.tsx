@@ -54,6 +54,18 @@ export function AdminUsersTable() {
     return () => { active = false; };
   }, [page, refreshKey, appliedSearch, t]);
 
+  useEffect(() => {
+    const nextSearch = searchInput.trim();
+    if (nextSearch === appliedSearch) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setPage(1);
+      setAppliedSearch(nextSearch);
+    }, 350);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [searchInput, appliedSearch]);
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -93,7 +105,10 @@ export function AdminUsersTable() {
             id="admin-users-search"
             type="search"
             value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
+            onChange={(event) => {
+              setSearchInput(event.target.value);
+              setLoading(true);
+            }}
             placeholder={t("adminUsers.searchPlaceholder")}
             maxLength={100}
             className="min-h-10 w-full rounded-lg border border-border bg-surface py-2 pl-10 pr-3 text-sm text-dark outline-none placeholder:text-muted focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20"
@@ -103,7 +118,7 @@ export function AdminUsersTable() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-dark hover:bg-primary-hover disabled:opacity-50 sm:flex-none"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50 sm:flex-none"
           >
             <Search size={15} aria-hidden="true" />
             {t("adminUsers.search")}
