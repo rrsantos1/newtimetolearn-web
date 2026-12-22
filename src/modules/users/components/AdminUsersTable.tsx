@@ -32,7 +32,6 @@ export function AdminUsersTable() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     adminUserService.list(page, PAGE_SIZE)
       .then((result) => {
         if (!active) return;
@@ -63,7 +62,7 @@ export function AdminUsersTable() {
         </p>
         <button
           type="button"
-          onClick={() => setRefreshKey((value) => value + 1)}
+          onClick={() => { setLoading(true); setRefreshKey((value) => value + 1); }}
           disabled={loading}
           className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-dark hover:bg-background disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
@@ -131,7 +130,7 @@ export function AdminUsersTable() {
         <nav aria-label={t("adminUsers.pagination")} className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
+            onClick={() => { setLoading(true); setPage((current) => Math.max(1, current - 1)); }}
             disabled={page <= 1 || loading}
             aria-label={t("adminUsers.previous")}
             className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark hover:bg-background disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -141,7 +140,7 @@ export function AdminUsersTable() {
           <span className="text-xs tabular-nums text-muted">{page} / {totalPages}</span>
           <button
             type="button"
-            onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+            onClick={() => { setLoading(true); setPage((current) => Math.min(totalPages, current + 1)); }}
             disabled={page >= totalPages || loading}
             aria-label={t("adminUsers.next")}
             className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-dark hover:bg-background disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
