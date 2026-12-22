@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { translateValidationMessage } from "@/modules/activities/components/LocalizedErrorMessage";
 import { ActivityCoverField } from "@/modules/activities/components/ActivityCoverField";
@@ -185,6 +185,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
   const { t, locale } = useTranslation();
   const effectiveSubmitLabel = submitLabel ?? t("activity.form.saveDraft");
   const [aiOpen, setAiOpen] = useState(false);
+  const textSelections = useRef<Record<string, { start: number; end: number; selectedText: string }>>({});
   const defaultInitialValues = useMemo<CreateSentenceCompletionFormValues>(() => ({
     name: "", description: "", difficulty: "EASY",
     content: {
@@ -244,10 +245,29 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                               {sentence.parts.map((part, partIndex) => part.type === "text" ? (
                                 <div key={part.id} className="min-w-0 flex-[1_1_0%] rounded-xl border border-sky-200 bg-sky-50/60 p-3">
                                   <label htmlFor={`sentence-${sentenceIndex}-part-${partIndex}`} className={labelClass}>{t("activity.form.addSegment")} {partIndex + 1}</label>
-                                  <Field as="textarea" id={`sentence-${sentenceIndex}-part-${partIndex}`} name={`content.sentences.${sentenceIndex}.parts.${partIndex}.value`} rows={2} maxLength={2000} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0))} />
+                                  <textarea id={`sentence-${sentenceIndex}-part-${partIndex}`} name={`content.sentences.${sentenceIndex}.parts.${partIndex}.value`} value={part.value} onChange={(event) => void setFieldValue(`content.sentences.${sentenceIndex}.parts.${partIndex}.value`, event.target.value)} onSelect={(event) => { const field = event.currentTarget; textSelections.current[part.id] = { start: field.selectionStart, end: field.selectionEnd, selectedText: field.value.slice(field.selectionStart, field.selectionEnd) }; }} rows={3} maxLength={2000} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0))} />
                                   {getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`)), locale)}</p>}
                                   <div className="mt-2 flex flex-wrap gap-2">
-                                    <button type="button" onClick={() => insert(partIndex + 1, { id: createDragDropId("blank"), type: "blank", expectedWordId: "" } satisfies SentencePartValue)} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800"><Plus size={14} aria-hidden="true" /> {t("activity.form.insertBlank")}</button>
+                                    <button type="button" disabled={!textSelections.current[part.id]?.selectedText.trim()} onClick={() => {
+                                      const selection = textSelections.current[part.id];
+                                      if (!selection || selection.start >= selection.end || !selection.selectedText.trim()) return;
+                                      const wordId = createDragDropId("word");
+                                      const blankId = createDragDropId("blank");
+                                      const before = part.value.slice(0, selection.start);
+                                      const after = part.value.slice(selection.end);
+                                      const nextParts: SentencePartValue[] = [
+                                        ...(before ? [{ id: createDragDropId("text"), type: "text" as const, value: before }] : []),
+                                        { id: blankId, type: "blank", expectedWordId: wordId },
+                                        ...(after ? [{ id: createDragDropId("text"), type: "text" as const, value: after }] : []),
+                                      ];
+                                      void setFieldValue(`content.words`, [...values.content.words.filter((word) => word.text.trim()), { id: wordId, text: selection.selectedText.trim() }]);
+                                      void setFieldValue(`content.sentences.${sentenceIndex}.parts`, [
+                                        ...sentence.parts.slice(0, partIndex),
+                                        ...nextParts,
+                                        ...sentence.parts.slice(partIndex + 1),
+                                      ]);
+                                      delete textSelections.current[part.id];
+                                    }} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 disabled:cursor-not-allowed disabled:opacity-40"><Plus size={14} aria-hidden="true" /> {t("activity.form.insertBlank")}</button>
                                     <button type="button" onClick={() => removePart(partIndex)} disabled={sentence.parts.length <= 2} className="inline-flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-40"><Trash2 size={14} aria-hidden="true" /> {t("activity.form.removeBlank")}</button>
                                   </div>
                                 </div>
