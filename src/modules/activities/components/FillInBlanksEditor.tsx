@@ -11,6 +11,7 @@ import { ListeningPassagePreview } from "@/modules/activities/components/Listeni
 import type { ActivityCoverSelection } from "@/modules/activities/components/ActivityCoverSelector";
 import { fillInBlanksService } from "@/modules/activities/services/fillInBlanksService";
 import type { FillInBlanksBlank, FillInBlanksContent, FillInBlanksText } from "@/modules/activities/services/fillInBlanksService";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 interface Props { slug?: string }
 interface BlankDraft extends FillInBlanksBlank { answersText: string; optionsText: string }
@@ -55,6 +56,7 @@ function findOccurrences(text: string, answer: string, used: BlankDraft[]): { st
 export function FillInBlanksEditor({ slug }: Readonly<Props>) {
   const router = useRouter();
   const { t, locale } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const copy = getFillInBlanksCopy(locale);
   const isPortuguese = locale === "pt-BR";
   const [name, setName] = useState("");
@@ -301,7 +303,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-semibold text-dark">{isPortuguese ? "Texto" : "Passage"} {textIndex + 1}</h3>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => { setAiTargetTextId(item.id); setTopic(""); setObjective(""); setShowAiModal(true); }} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary"><Sparkles size={15} />{copy.createWithAi}</button>
+                  {isCheckingAiAccess ? <span role="status" className="text-xs text-muted">{t("subscription.loading")}</span> : canUseAi ? <button type="button" onClick={() => { setAiTargetTextId(item.id); setTopic(""); setObjective(""); setShowAiModal(true); }} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary"><Sparkles size={15} />{copy.createWithAi}</button> : <AiSubscriptionPrompt compact />}
                   <button type="button" onClick={() => removeText(item.id)} disabled={texts.length <= 1} aria-label={isPortuguese ? `Remover texto ${textIndex + 1}` : `Remove passage ${textIndex + 1}`} className="inline-flex min-h-9 items-center rounded-lg px-3 text-red-600 disabled:opacity-40"><Trash2 size={17} /></button>
                 </div>
               </div>
@@ -337,7 +339,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
           <div className="mt-6 flex justify-end"><button type="button" disabled={saving} onClick={() => void save()} className={buttonClass}>{saving ? copy.saving : slug ? copy.saveChanges : copy.createActivity}</button></div>
         </main>
       )}
-      {showAiModal && <div className="fixed inset-0 z-70 flex items-center justify-center overflow-y-auto bg-black/60 p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowAiModal(false); }}>
+      {showAiModal && canUseAi && <div className="fixed inset-0 z-70 flex items-center justify-center overflow-y-auto bg-black/60 p-3" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !loading) setShowAiModal(false); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="fill-blanks-ai-title" className="my-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-surface p-5 shadow-xl">
           <div className="flex items-center justify-between gap-3"><h2 id="fill-blanks-ai-title" className="text-lg font-semibold text-dark">{copy.aiTitle}</h2>
             <button type="button" onClick={() => setShowAiModal(false)} disabled={loading} aria-label={copy.closeAi} className="rounded-lg p-2"><X size={20} /></button></div>
