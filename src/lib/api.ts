@@ -97,8 +97,8 @@ export async function renewAccessToken(): Promise<string> {
       return token;
     };
 
-    const refreshRequest = typeof navigator !== "undefined" && navigator.locks
-      ? navigator.locks.request("timetolearn-session-refresh", refresh)
+    const refreshRequest: Promise<string> = typeof navigator !== "undefined" && navigator.locks
+      ? navigator.locks.request<string>("timetolearn-session-refresh", async () => refresh())
       : refresh();
 
     refreshPromise = refreshRequest.finally(() => {
@@ -106,7 +106,12 @@ export async function renewAccessToken(): Promise<string> {
     });
   }
 
-  return refreshPromise;
+  const pendingRefresh = refreshPromise;
+  if (!pendingRefresh) {
+    throw new Error("Não foi possível iniciar a renovação da sessão.");
+  }
+
+  return pendingRefresh;
 }
 
 api.interceptors.request.use((config) => {
