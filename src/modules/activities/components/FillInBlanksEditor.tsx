@@ -7,6 +7,7 @@ import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getFillInBlanksCopy } from "@/modules/activities/i18n/fillInBlanksTranslations";
 import { ActivityCoverSelector } from "@/modules/activities/components/ActivityCoverSelector";
+import { ListeningPassagePreview } from "@/modules/activities/components/ListeningPassagePreview";
 import type { ActivityCoverSelection } from "@/modules/activities/components/ActivityCoverSelector";
 import { fillInBlanksService } from "@/modules/activities/services/fillInBlanksService";
 import type { FillInBlanksBlank, FillInBlanksContent, FillInBlanksText } from "@/modules/activities/services/fillInBlanksService";
@@ -311,6 +312,7 @@ export function FillInBlanksEditor({ slug }: Readonly<Props>) {
                 onChange={(event) => updateText(item.id, (current) => ({ ...current, text: event.target.value, blanks: [] }))}
                 onSelect={(event) => { const field = event.currentTarget; selectionRefs.current[item.id] = { start: field.selectionStart, end: field.selectionEnd, value: field.value.slice(field.selectionStart, field.selectionEnd) }; }}
                 rows={8} maxLength={4096} className={`${fieldClass} min-h-52 resize-y leading-7`} />
+              <ListeningPassagePreview text={item.text} blanks={item.blanks} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-muted">{item.text.length}/4096 {isPortuguese ? "caracteres" : "characters"} · {item.blanks.length} {isPortuguese ? "lacunas" : "blanks"}</span>
                 <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => addSelectedBlank(item.id)} className="inline-flex min-h-10 items-center rounded-lg border border-primary px-3 text-sm font-semibold text-primary">{copy.selectionToBlank}</button>
