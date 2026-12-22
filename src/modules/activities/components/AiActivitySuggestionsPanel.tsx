@@ -3,6 +3,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useFormikContext } from "formik";
 import { Sparkles, X } from "lucide-react";
 import api from "@/lib/api";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 type ActivityType = "word_search" | "crossword" | "quiz" | "memory" | "word_matching" | "sentence_completion" | "roulette" | "board_game";
 type Difficulty = "easy" | "medium" | "hard";
@@ -31,6 +32,7 @@ function createId(): string {
 
 export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Readonly<Props>) {
   const { t } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const { values, setFieldValue } = useFormikContext<FormValues>();
   const [topic, setTopic] = useState("");
   const [quantity, setQuantity] = useState(activityType === "quiz" ? 5 : activityType === "memory" ? 6 : activityType === "roulette" ? 8 : activityType === "board_game" ? 12 : 10);
@@ -256,6 +258,9 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
     ? suggestions.words.length : suggestions.activityType === "crossword"
       ? suggestions.entries.length : suggestions.activityType === "memory" || suggestions.activityType === "word_matching" ? suggestions.pairs.length
         : suggestions.activityType === "sentence_completion" ? suggestions.sentences.length : suggestions.activityType === "roulette" ? suggestions.topics.length : suggestions.questions.length;
+
+  if (isCheckingAiAccess) return <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">{t("subscription.loading")}</p>;
+  if (!canUseAi) return <AiSubscriptionPrompt />;
 
   if (!open) return null;
 
