@@ -26,6 +26,7 @@ interface CommonProps<T> {
 }
 
 const inputClass = "min-h-11 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-dark focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
+const passageTextClass = `${inputClass} min-h-52 resize-y leading-7`;
 const labelClass = "mb-2 block text-sm font-medium text-dark";
 
 function ScrollToFirstError() {
@@ -96,7 +97,7 @@ function ActivityDetailsFields() {
         </div>
         <div>
           <label htmlFor="description" className={labelClass}>{t("activity.form.instructions")}</label>
-          <Field as="textarea" id="description" name="description" rows={3} maxLength={2000} className={inputClass} aria-invalid={Boolean(getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0))} />
+          <Field as="textarea" id="description" name="description" rows={6} maxLength={2000} className={passageTextClass} aria-invalid={Boolean(getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0))} />
           {getIn(errors, "description") && (getIn(touched, "description") || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, "description")), locale)}</p>}
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -234,9 +235,9 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                       <FieldArray name={`content.sentences.${sentenceIndex}.parts`}>
                         {({ push: pushPart, remove: removePart }) => (
                           <div className="space-y-3">
-                            <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+                            <div className="flex flex-col gap-3">
                               {sentence.parts.map((part, partIndex) => part.type === "text" ? (
-                                <div key={part.id} className="min-w-0 flex-[1_1_0%] rounded-xl border border-sky-200 bg-sky-50/60 p-3">
+                                <div key={part.id} className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
                                   <label htmlFor={`sentence-${sentenceIndex}-part-${partIndex}`} className={labelClass}>{t("activity.form.addSegment")} {partIndex + 1}</label>
                                   <textarea id={`sentence-${sentenceIndex}-part-${partIndex}`} name={`content.sentences.${sentenceIndex}.parts.${partIndex}.value`} value={part.value} onChange={(event) => void setFieldValue(`content.sentences.${sentenceIndex}.parts.${partIndex}.value`, event.target.value)} onSelect={(event) => { const field = event.currentTarget; textSelections.current[part.id] = { start: field.selectionStart, end: field.selectionEnd, selectedText: field.value.slice(field.selectionStart, field.selectionEnd) }; }} rows={3} maxLength={2000} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0))} />
                                   {getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`) || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.value`)), locale)}</p>}
@@ -265,14 +266,14 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                                   </div>
                                 </div>
                               ) : (
-                                <div key={part.id} className="min-w-0 flex-[0_1_13rem] rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 lg:w-52">
-                                  <label htmlFor={`sentence-${sentenceIndex}-blank-${partIndex}`} className={labelClass}>{t("activity.form.wordLabel")} *</label>
-                                  <select id={`sentence-${sentenceIndex}-blank-${partIndex}`} value={part.expectedWordId} onChange={(event) => void setFieldValue(`content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`, event.target.value)} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) || submitCount > 0))}>
+                                <div key={part.id} className="min-w-0 rounded-xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+                                  <div className="mb-3 flex items-center justify-between gap-3"><label htmlFor={`sentence-${sentenceIndex}-blank-${partIndex}`} className="text-sm font-semibold text-dark">{t("activity.form.wordLabel")} *</label><span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-muted">{t("activity.form.blank")} {sentence.parts.slice(0, partIndex + 1).filter((entry) => entry.type === "blank").length}</span></div>
+                                  <select id={`sentence-${sentenceIndex}-blank-${partIndex}`} value={part.expectedWordId} onChange={(event) => void setFieldValue(`content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`, event.target.value)} className={`${inputClass} bg-white`} aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) || submitCount > 0))}>
                                     <option value="">{t("activity.form.select")}</option>
                                     {values.content.words.filter((word) => word.text.trim()).map((word) => <option key={word.id} value={word.id}>{word.text}</option>)}
                                   </select>
                                   {getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) && (getIn(touched, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`) || submitCount > 0) && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, `content.sentences.${sentenceIndex}.parts.${partIndex}.expectedWordId`)), locale)}</p>}
-                                  <button type="button" onClick={() => removePart(partIndex)} disabled={sentence.parts.filter((entry) => entry.type === "blank").length <= 1} className="mt-2 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-40"><Trash2 size={14} aria-hidden="true" /> {t("activity.form.removeBlank")}</button>
+                                  <button type="button" onClick={() => removePart(partIndex)} disabled={sentence.parts.filter((entry) => entry.type === "blank").length <= 1} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-40"><Trash2 size={14} aria-hidden="true" /> {t("activity.form.removeBlank")}</button>
                                 </div>
                               ))}
                             </div>
