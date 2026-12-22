@@ -209,25 +209,9 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
           <AiActivitySuggestionsPanel activityType="sentence_completion" open={aiOpen} onClose={() => setAiOpen(false)} />
           <ActivityDetailsFields />
           <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
-            <div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-dark">{t("activity.form.wordBankTitle")}</h2><p className="mt-1 text-sm text-muted">{t("activity.form.wordBankDescription")}</p></div><button type="button" onClick={() => setAiOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Sparkles size={16} aria-hidden="true" /> {t("activity.form.createWithAi")}</button></div>
-            <FieldArray name="content.words">
-              {({ push, remove }) => (
-                <div className="space-y-3">
-                  {values.content.words.map((word, index) => (
-                    <div key={word.id} className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                      <div><label htmlFor={`word-${index}`} className={labelClass}>{t("activity.form.word")} {index + 1} *</label><Field id={`word-${index}`} name={`content.words.${index}.text`} maxLength={150} className={inputClass} aria-invalid={Boolean(getIn(errors, `content.words.${index}.text`) && submitCount > 0)} />{getIn(errors, `content.words.${index}.text`) && submitCount > 0 && <p role="alert" className="mt-1 text-sm text-red-600">{translateValidationMessage(String(getIn(errors, `content.words.${index}.text`)), locale)}</p>}</div>
-                      <button type="button" onClick={() => remove(index)} disabled={values.content.words.length <= 1} aria-label={`${t("activity.form.removeWord")} ${index + 1}`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-semibold text-red-600 disabled:opacity-40"><Trash2 size={16} aria-hidden="true" /> {t("common.remove")}</button>
-                    </div>
-                  ))}
-                  <button type="button" onClick={() => push({ id: createDragDropId("word"), text: "" })} disabled={values.content.words.length >= 200} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-dark disabled:opacity-40"><Plus size={17} aria-hidden="true" /> {t("activity.form.addWord")}</button>
-                </div>
-              )}
-            </FieldArray>
-          </section>
-          <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
-            <div className="mb-5">
-              <h2 className="text-lg font-semibold text-dark">{t("activity.form.sentencesBlanks")}</h2>
-              <p className="mt-1 text-sm text-muted">{t("activity.form.sentenceHelp")}</p>
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div><h2 className="text-lg font-semibold text-dark">{t("activity.form.sentencesBlanks")}</h2><p className="mt-1 text-sm text-muted">{t("activity.form.sentenceHelp")}</p></div>
+              <button type="button" onClick={() => setAiOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Sparkles size={16} aria-hidden="true" /> {t("activity.form.createWithAi")}</button>
             </div>
             <FieldArray name="content.sentences">
               {({ push, remove }) => (
@@ -241,7 +225,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                     return (
                       <fieldset key={sentence.id} className="rounded-xl border border-border p-4 sm:p-5">
                         <legend className="px-1 text-sm font-semibold text-dark">{t("activity.form.sentencesBlanks")} {sentenceIndex + 1}</legend>
-                        <label htmlFor={`sentence-${sentenceIndex}-text`} className={labelClass}>{t("activity.form.addSegment")} *</label>
+                        <label htmlFor={`sentence-${sentenceIndex}-text`} className={labelClass}>{t("activity.form.sentenceText")} *</label>
                         <textarea
                           id={`sentence-${sentenceIndex}-text`}
                           value={sentenceText}
@@ -259,13 +243,13 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                               selectedText: field.value.slice(field.selectionStart, field.selectionEnd),
                             };
                           }}
-                          rows={6}
+                          rows={1}
                           maxLength={2000}
-                          className={passageTextClass}
+                          className={inputClass}
                           aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts`) && submitCount > 0)}
                         />
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                          <span className="text-xs text-muted">{sentenceText.length}/2000 "caracteres" · {blankParts.length} {t("activity.form.blank")}</span>
+                          <span className="text-xs text-muted">{sentenceText.length}/2000 {t("activity.form.characters")} · {blankParts.length} {t("activity.form.blank")}</span>
                           <button
                             type="button"
                             onMouseDown={(event) => event.preventDefault()}
@@ -307,7 +291,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                           </button>
                         </div>
                         <div className="mt-4 rounded-xl border border-border bg-background p-3 sm:p-4">
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">"Prévia da execução"</p>
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t("activity.form.preview")}</p>
                           <p className="text-base leading-9 text-dark">
                             {sentence.parts.map((part) => part.type === "text" ? (
                               <span key={part.id} className="whitespace-pre-wrap">{part.value}</span>
@@ -320,7 +304,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                         </div>
                         {blankParts.length > 0 && (
                           <div className="mt-5 space-y-3 border-t border-border pt-4">
-                            <h3 className="text-sm font-semibold text-dark">Configuração das lacunas ({blankParts.length})</h3>
+                            <h3 className="text-sm font-semibold text-dark">{t("activity.form.blankSettings")} ({blankParts.length})</h3>
                             {sentence.parts.map((part, partIndex) => part.type === "blank" ? (
                               <article key={part.id} className="rounded-xl border border-border bg-background p-3 sm:p-4">
                                 <div className="flex items-center justify-between gap-3">
