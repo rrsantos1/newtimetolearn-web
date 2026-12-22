@@ -265,7 +265,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                           aria-invalid={Boolean(getIn(errors, `content.sentences.${sentenceIndex}.parts`) && submitCount > 0)}
                         />
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                          <span className="text-xs text-muted">{sentenceText.length}/2000 {t("activity.form.characters") ?? "caracteres"} · {blankParts.length} {t("activity.form.blank")}</span>
+                          <span className="text-xs text-muted">{sentenceText.length}/2000 "caracteres" · {blankParts.length} {t("activity.form.blank")}</span>
                           <button
                             type="button"
                             onMouseDown={(event) => event.preventDefault()}
@@ -307,20 +307,20 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                           </button>
                         </div>
                         <div className="mt-4 rounded-xl border border-border bg-background p-3 sm:p-4">
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t("activity.form.preview") ?? "Prévia"}</p>
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">"Prévia da execução"</p>
                           <p className="text-base leading-9 text-dark">
                             {sentence.parts.map((part, partIndex) => part.type === "text" ? (
                               <span key={part.id} className="whitespace-pre-wrap">{part.value}</span>
                             ) : (
                               <span key={part.id} className="mx-1 inline-flex min-h-8 min-w-24 items-center justify-center rounded-md border-b-2 border-primary bg-primary/5 px-3 align-baseline text-sm font-semibold text-primary">
-                                {values.content.words.find((word) => word.id === part.expectedWordId)?.text ?? `Lacuna ${partIndex + 1}`}
+                                {" "}
                               </span>
                             ))}
                           </p>
                         </div>
                         {blankParts.length > 0 && (
                           <div className="mt-5 space-y-3 border-t border-border pt-4">
-                            <h3 className="text-sm font-semibold text-dark">{t("activity.form.blankSettings")} ({blankParts.length})</h3>
+                            <h3 className="text-sm font-semibold text-dark">Configuração das lacunas ({blankParts.length})</h3>
                             {sentence.parts.map((part, partIndex) => part.type === "blank" ? (
                               <article key={part.id} className="rounded-xl border border-border bg-background p-3 sm:p-4">
                                 <div className="flex items-center justify-between gap-3">
