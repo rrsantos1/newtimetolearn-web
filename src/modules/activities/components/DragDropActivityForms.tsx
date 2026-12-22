@@ -189,10 +189,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
   const defaultInitialValues = useMemo<CreateSentenceCompletionFormValues>(() => ({
     name: "", description: "", difficulty: "EASY",
     content: {
-      words: [
-        { id: createDragDropId("word"), text: "" },
-        { id: createDragDropId("word"), text: "" },
-      ],
+      words: [],
       sentences: [{
         id: createDragDropId("sentence"),
         parts: [{ id: createDragDropId("text"), type: "text", value: "" }],
