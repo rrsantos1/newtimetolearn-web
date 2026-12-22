@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from "lucide-react";
 import axios from "axios";
 import { adminUserService, type AdminUser } from "@/modules/users/services/adminUserService";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -29,10 +29,12 @@ export function AdminUsersTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [searchInput, setSearchInput] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
 
   useEffect(() => {
     let active = true;
-    adminUserService.list(page, PAGE_SIZE)
+    adminUserService.list(page, PAGE_SIZE, appliedSearch)
       .then((result) => {
         if (!active) return;
         setItems(result.items);
@@ -50,7 +52,7 @@ export function AdminUsersTable() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [page, refreshKey, t]);
+  }, [page, refreshKey, appliedSearch, t]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -70,6 +72,61 @@ export function AdminUsersTable() {
           {t("adminUsers.refresh")}
         </button>
       </div>
+
+      <form
+        className="mb-4 flex flex-col gap-2 sm:flex-row"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setLoading(true);
+          setPage(1);
+          setAppliedSearch(searchInput.trim());
+          setRefreshKey((value) => value + 1);
+        }}
+      >
+        <label htmlFor="admin-users-search" className="sr-only">
+          {t("adminUsers.search")}
+        </label>
+        <div className="relative min-w-0 flex-1">
+          <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            id="admin-users-search"
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={t("adminUsers.searchPlaceholder")}
+            maxLength={100}
+            className="min-h-10 w-full rounded-lg border border-border bg-surface py-2 pl-10 pr-3 text-sm text-dark outline-none placeholder:text-muted focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20"
+          />
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-dark hover:bg-primary-hover disabled:opacity-50 sm:flex-none"
+          >
+            <Search size={15} aria-hidden="true" />
+            {t("adminUsers.search")}
+          </button>
+          {appliedSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("");
+                setAppliedSearch("");
+                setPage(1);
+                setLoading(true);
+                setRefreshKey((value) => value + 1);
+              }}
+              disabled={loading}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-dark hover:bg-background disabled:opacity-50"
+            >
+              <X size={15} aria-hidden="true" />
+              {t("adminUsers.clearSearch")}
+            </button>
+          )}
+        </div>
+      </form>
 
       {loading ? (
         <p className="py-6 text-center text-sm text-muted" role="status">{t("adminUsers.loading")}</p>

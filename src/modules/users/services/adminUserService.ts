@@ -25,9 +25,9 @@ interface ApiResponse<T> {
 }
 
 export const adminUserService = {
-  async list(page: number, limit: number): Promise<AdminUsersPage> {
+  async list(page: number, limit: number, search: string): Promise<AdminUsersPage> {
     const response = await api.get<ApiResponse<AdminUsersPage>>("/users/admin", {
-      params: { page, limit },
+      params: { page, limit, search: search.trim() || undefined },
     });
     return response.data.data;
   },

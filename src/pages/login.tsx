@@ -21,6 +21,7 @@ import { useRouter } from "next/router";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { useTranslation } from "@/hooks/useTranslation";
 import { translateApiError } from "@/lib/i18n/apiError";
+import { clearAdsConsent, getAdsConsent } from "@/lib/adsConsent";
 
 interface LoginFormValues {
   identifier: string;
@@ -46,6 +47,9 @@ export default function LoginPage() {
     },
     validationSchema: loginSchema,
     onSubmit: async (values, helpers) => {
+      if (getAdsConsent() === "rejected") {
+        clearAdsConsent();
+      }
       setNotice("");
       setRequiresEmailVerification(false);
 

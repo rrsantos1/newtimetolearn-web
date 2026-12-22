@@ -108,6 +108,13 @@ async function signInAsTeacher(page: Page): Promise<void> {
   await page.getByRole("textbox", { name: "Senha" }).fill("SenhaSegura123!");
   await page.getByRole("button", { name: /^Entrar$/ }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+
+  const cookieNotice = page.getByRole("region", {
+    name: "Preferências de cookies e publicidade",
+  });
+  if (await cookieNotice.isVisible()) {
+    await cookieNotice.getByRole("button", { name: "Recusar" }).click();
+  }
 }
 
 test("teacher creates a memory activity and submits it for approval", async ({
