@@ -14,7 +14,7 @@ function formatDate(value: string | null, locale: string): string {
   }).format(new Date(value));
 }
 
-function getStatusLabel(user: AdminUser, t: (key: string) => string): string {
+function getStatusLabel(user: AdminUser, t: ReturnType<typeof useTranslation>["t"]): string {
   if (user.status === "ACTIVE") return t("adminUsers.active");
   if (user.status === "BLOCKED") return t("adminUsers.blocked");
   if (user.status === "PENDING_VERIFICATION") return t("adminUsers.pending");
