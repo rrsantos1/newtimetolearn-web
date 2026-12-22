@@ -210,7 +210,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
           <ActivityDetailsFields />
           <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
             <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-              <div><h2 className="text-lg font-semibold text-dark">{t("activity.form.sentencesBlanks")}</h2><p className="mt-1 text-sm text-muted">{t("activity.form.sentenceHelp")}</p></div>
+              <div><h2 className="text-lg font-semibold text-dark">{t("activity.form.sentencesBlanks")}</h2><p className="mt-1 text-sm text-muted">{t("activity.form.sentenceHelp")}</p><p className="mt-1 text-sm text-muted">{t("activity.form.sentenceAlternativesHint")}</p></div>
               <button type="button" onClick={() => setAiOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"><Sparkles size={16} aria-hidden="true" /> {t("activity.form.createWithAi")}</button>
             </div>
             <FieldArray name="content.sentences">
@@ -220,7 +220,15 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                     const getPartText = (part: SentencePartValue): string => part.type === "text"
                       ? part.value
                       : values.content.words.find((word) => word.id === part.expectedWordId)?.text ?? "";
-                    const sentenceText = sentence.parts.map(getPartText).join("");
+                    const sentenceText = sentence.parts.reduce((result, part, partIndex) => {
+                      const partText = getPartText(part);
+                      if (part.type === "text") return result + partText;
+                      const previousPart = sentence.parts[partIndex - 1];
+                      const nextPart = sentence.parts[partIndex + 1];
+                      const prefix = result.length > 0 && !/\\s$/.test(result) ? " " : "";
+                      const suffix = nextPart?.type === "text" && nextPart.value.length > 0 && !/^\\s/.test(nextPart.value) ? " " : "";
+                      return result + prefix + partText + suffix;
+                    }, "");
                     const blankParts = sentence.parts.filter((part) => part.type === "blank");
                     return (
                       <fieldset key={sentence.id} className="rounded-xl border border-border p-4 sm:p-5">
@@ -309,7 +317,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                               <article key={part.id} className="rounded-xl border border-border bg-background p-3 sm:p-4">
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold uppercase text-muted">{t("activity.form.blank")} {sentence.parts.slice(0, partIndex + 1).filter((item) => item.type === "blank").length}</p>
+                                    <p className="text-xs font-semibold uppercase text-muted">{t("activity.form.sentenceBlankLabel")} {sentence.parts.slice(0, partIndex + 1).filter((item) => item.type === "blank").length}</p>
                                     <p className="mt-1 font-medium text-dark">{values.content.words.find((word) => word.id === part.expectedWordId)?.text ?? ""}</p>
                                   </div>
                                   <button
