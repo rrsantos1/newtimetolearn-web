@@ -5,30 +5,59 @@ import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { teacherSubscriptionService } from "@/modules/subscriptions/services/teacherSubscriptionService";
 
-interface AiSubscriptionAccess { canUseAi: boolean; isCheckingAiAccess: boolean; }
+interface AiSubscriptionAccess {
+  canUseAi: boolean;
+  isCheckingAiAccess: boolean;
+}
+
+interface AiAccessResult {
+  userId: string | null;
+  canUseAi: boolean;
+  isLoading: boolean;
+}
 
 export function useAiSubscriptionAccess(): AiSubscriptionAccess {
   const { user } = useAuth();
-  const [canUseAi, setCanUseAi] = useState(false);
-  const [isCheckingAiAccess, setIsCheckingAiAccess] = useState(true);
+  const [result, setResult] = useState<AiAccessResult>({
+    userId: null,
+    canUseAi: false,
+    isLoading: true,
+  });
   const isAdmin = user?.roles.includes("ADMIN") === true;
   const isTeacher = user?.roles.includes("TEACHER") === true;
+  const userId = user?.id ?? null;
 
   useEffect(() => {
+    if (!isTeacher || !userId) return;
+
     let active = true;
-    if (isAdmin) { setCanUseAi(true); setIsCheckingAiAccess(false); return () => { active = false; }; }
-    if (!isTeacher) { setCanUseAi(false); setIsCheckingAiAccess(false); return () => { active = false; }; }
-    setIsCheckingAiAccess(true);
     teacherSubscriptionService.getEntitlements()
       .then((entitlements) => {
-        if (active) setCanUseAi(entitlements.subscriptionStatus === "ACTIVE" && entitlements.planCode === "TEACHER_MONTHLY");
+        if (!active) return;
+        setResult({
+          userId,
+          canUseAi: entitlements.subscriptionStatus === "ACTIVE" && entitlements.planCode === "TEACHER_MONTHLY",
+          isLoading: false,
+        });
       })
-      .catch(() => { if (active) setCanUseAi(false); })
-      .finally(() => { if (active) setIsCheckingAiAccess(false); });
-    return () => { active = false; };
-  }, [isAdmin, isTeacher, user?.id]);
+      .catch(() => {
+        if (!active) return;
+        setResult({ userId, canUseAi: false, isLoading: false });
+      });
 
-  return { canUseAi, isCheckingAiAccess };
+    return () => {
+      active = false;
+    };
+  }, [isTeacher, userId]);
+
+  if (isAdmin) return { canUseAi: true, isCheckingAiAccess: false };
+  if (!isTeacher || !userId) return { canUseAi: false, isCheckingAiAccess: false };
+
+  const resultMatchesUser = result.userId === userId;
+  return {
+    canUseAi: resultMatchesUser && result.canUseAi,
+    isCheckingAiAccess: !resultMatchesUser || result.isLoading,
+  };
 }
 
 interface AiSubscriptionPromptProps { compact?: boolean; children?: ReactNode; }
