@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClipboardCheck, Settings, ShieldCheck, Users, Images, ShoppingBag, FileText } from "lucide-react";
 import { RoleBasedLayout } from "@/components/layout/RoleBasedLayout";
 import { useTranslation } from "@/hooks/useTranslation";
+import { AdminUsersTable } from "@/modules/users/components/AdminUsersTable";
 
 export default function AdminPage() {
   const { t } = useTranslation();
@@ -38,7 +39,9 @@ export default function AdminPage() {
               {description}
             </p>
 
-            {href ? (
+            {id === "users" ? (
+              <AdminUsersTable />
+            ) : href ? (
               <Link
                 href={href}
                 className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-semibold transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
