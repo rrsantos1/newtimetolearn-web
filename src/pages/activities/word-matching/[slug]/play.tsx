@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import axios from "axios";
-import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
+import { ArrowLeft, LoaderCircle, Play, Trophy, Undo2 } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
@@ -160,6 +160,7 @@ export default function WordMatchingPlayPage() {
   const [targets, setTargets] = useState<DragItem[]>([]);
   const [phase, setPhase] = useState<Phase>("ready");
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answerHistory, setAnswerHistory] = useState<Record<string, string>[]>([]);
   const [selectedSourceId, setSelectedSourceId] = useState("");
   const [draggedSourceId, setDraggedSourceId] = useState("");
   const [sessionToken, setSessionToken] = useState("");
@@ -288,6 +289,7 @@ export default function WordMatchingPlayPage() {
   function assign(sourceId: string, targetId: string): void {
     if (phase !== "playing") return;
     setAnswers((previous) => {
+      setAnswerHistory((history) => [...history, previous]);
       const next = { ...previous };
       for (const [assignedSourceId, assignedTargetId] of Object.entries(next)) {
         if (assignedSourceId === sourceId || assignedTargetId === targetId)
@@ -341,6 +343,7 @@ export default function WordMatchingPlayPage() {
       }
       setSessionToken(session?.sessionToken ?? "");
       setAnswers({});
+      setAnswerHistory([]);
       setSelectedSourceId("");
       setResult(null);
       setPhase("playing");
@@ -513,12 +516,7 @@ export default function WordMatchingPlayPage() {
                           </span>
                           <span className="w-full border-t border-dashed border-border pt-2 text-xs text-muted">
                             {assignedSource ? (
-                              <span className="block rounded-lg border border-sky-200 bg-sky-50 p-2">
-                                <span className="mb-1 block font-semibold text-dark">
-                                  {t(
-                                    "activities.play.wordMatching.assignedItem",
-                                  )}
-                                </span>
+                              <span className="block min-h-14 rounded-xl border border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 p-3 shadow-sm">
                                 <ItemView item={assignedSource} />
                               </span>
                             ) : (
@@ -531,9 +529,27 @@ export default function WordMatchingPlayPage() {
                   </div>
                 </section>
                 <aside className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:sticky lg:top-4">
-                  <p className="mt-1 text-sm text-muted">
-                    {t("activities.play.wordMatching.wordBankHint")}
-                  </p>
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <p className="text-sm text-muted">
+                      {t("activities.play.wordMatching.wordBankHint")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const previous = answerHistory.at(-1);
+                        if (!previous) return;
+                        setAnswers(previous);
+                        setAnswerHistory((history) => history.slice(0, -1));
+                        setSelectedSourceId("");
+                        setDraggedSourceId("");
+                      }}
+                      disabled={answerHistory.length === 0}
+                      className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-dark hover:bg-background disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    >
+                      <Undo2 size={16} aria-hidden="true" />
+                      {t("activities.play.wordMatching.undo")}
+                    </button>
+                  </div>
                   <div className={`mt-4 grid grid-cols-1 gap-3 ${sources.length >= 12 ? "sm:grid-cols-2" : ""}`}>
                     {sources
                       .filter((source) => !assignedSources.has(source.id ?? ""))
