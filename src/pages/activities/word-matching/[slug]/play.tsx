@@ -288,8 +288,8 @@ export default function WordMatchingPlayPage() {
 
   function assign(sourceId: string, targetId: string): void {
     if (phase !== "playing") return;
+    setAnswerHistory((history) => [...history, answers]);
     setAnswers((previous) => {
-      setAnswerHistory((history) => [...history, previous]);
       const next = { ...previous };
       for (const [assignedSourceId, assignedTargetId] of Object.entries(next)) {
         if (assignedSourceId === sourceId || assignedTargetId === targetId)
@@ -489,12 +489,14 @@ export default function WordMatchingPlayPage() {
                           onClick={() => {
                             const sourceId = selectedSourceId;
                             if (sourceId) assign(sourceId, targetId);
-                            else if (assignedEntry)
+                            else if (assignedEntry) {
+                              setAnswerHistory((history) => [...history, answers]);
                               setAnswers((previous) => {
                                 const next = { ...previous };
                                 delete next[assignedEntry[0]];
                                 return next;
                               });
+                            }
                           }}
                           aria-label={t(
                             "activities.play.wordMatching.targetLabel",
