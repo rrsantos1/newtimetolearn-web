@@ -295,7 +295,7 @@ export default function SentenceCompletionPlayPage() {
   }
 
   function renderSentence(sentence: SentenceItem) {
-    const normalizedText = sentence.text.replace(/\\s*\\n\\s*/g, " ");
+    const normalizedText = sentence.text.replace(/\s*\n\s*/g, " ");
     const segments = normalizedText.split(/(\{\{[^{}]+\}\})/g);
     return segments.map((segment, index) => {
       const match = /^\{\{([^{}]+)\}\}$/.exec(segment);
