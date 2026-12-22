@@ -309,7 +309,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                         <div className="mt-4 rounded-xl border border-border bg-background p-3 sm:p-4">
                           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">"Prévia da execução"</p>
                           <p className="text-base leading-9 text-dark">
-                            {sentence.parts.map((part, partIndex) => part.type === "text" ? (
+                            {sentence.parts.map((part) => part.type === "text" ? (
                               <span key={part.id} className="whitespace-pre-wrap">{part.value}</span>
                             ) : (
                               <span key={part.id} className="mx-1 inline-flex min-h-8 min-w-24 items-center justify-center rounded-md border-b-2 border-primary bg-primary/5 px-3 align-baseline text-sm font-semibold text-primary">
@@ -331,7 +331,11 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      void setFieldValue(`content.sentences.${sentenceIndex}.parts`, sentence.parts.filter((item) => item.id !== part.id));
+                                      const restoredText = values.content.words.find((word) => word.id === part.expectedWordId)?.text ?? "";
+                                      const nextParts = sentence.parts.map((item) => item.id === part.id
+                                        ? { id: createDragDropId("text"), type: "text" as const, value: restoredText }
+                                        : item);
+                                      void setFieldValue(`content.sentences.${sentenceIndex}.parts`, nextParts);
                                       void setFieldValue("content.words", values.content.words.filter((word) => word.id !== part.expectedWordId));
                                     }}
                                     aria-label={t("activity.form.removeBlank")}
