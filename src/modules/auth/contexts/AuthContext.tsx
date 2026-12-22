@@ -198,7 +198,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         scheduleRefresh(15_000);
         return;
       }
-      const refreshIn = expiresAt - Date.now() - 60_000;
+      const refreshIn = expiresAt - Date.now() - 5 * 60_000;
       if (refreshIn <= 0) {
         void refreshToken();
       } else {
