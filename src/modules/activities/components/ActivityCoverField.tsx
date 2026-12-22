@@ -7,6 +7,7 @@ import { MediaLibraryPicker } from "@/modules/activities/components/MediaLibrary
 import type { MediaLibraryAsset } from "@/modules/activities/services/mediaLibraryService";
 import { uploadMediaImageService } from "@/modules/activities/services/uploadMediaImageService";
 import { generateActivityCoverService } from "@/modules/activities/services/generateActivityCoverService";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 interface SelectedCover {
   id: string;
@@ -27,6 +28,7 @@ const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 roun
 
 export function ActivityCoverField({ fieldPrefix = "", title, description, compact = false }: Readonly<ActivityCoverFieldProps>) {
   const { t } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const coverTitle = title ?? t("activity.cover.title");
   const coverDescription = description ?? t("activity.cover.description");
   const { values, setFieldValue, isSubmitting } = useFormikContext<CoverFormValues>();
@@ -180,9 +182,11 @@ export function ActivityCoverField({ fieldPrefix = "", title, description, compa
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void handleUpload(event)} disabled={isSubmitting || isUploading} className="sr-only" aria-label={t("activity.cover.upload")} />
         </label>
         <MediaLibraryPicker disabled={isSubmitting} onSelect={selectLibraryAsset} />
-        <button type="button" onClick={() => setIsAiModalOpen(true)} disabled={isSubmitting || isGenerating} className={buttonClass}>
-          <Sparkles size={16} aria-hidden="true" /> {isGenerating ? t("activity.cover.generating") : t("activity.cover.generate")}
-        </button>
+        {isCheckingAiAccess ? <span role="status" className="text-xs text-muted">{t("subscription.loading")}</span> : canUseAi ? (
+          <button type="button" onClick={() => setIsAiModalOpen(true)} disabled={isSubmitting || isGenerating} className={buttonClass}>
+            <Sparkles size={16} aria-hidden="true" /> {isGenerating ? t("activity.cover.generating") : t("activity.cover.generate")}
+          </button>
+        ) : <AiSubscriptionPrompt compact />}
       </div>
 
       {isGenerating && (
