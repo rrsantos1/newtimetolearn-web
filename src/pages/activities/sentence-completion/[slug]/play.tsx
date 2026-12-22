@@ -317,7 +317,7 @@ export default function SentenceCompletionPlayPage() {
               assignedWord?.text ??
               t("activities.play.sentenceCompletion.emptyBlank"),
           })}
-          className={`mx-1 inline-flex min-h-10 min-w-28 items-center justify-center rounded-lg border-2 border-dashed px-3 py-1 align-middle text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${assignedWord ? "border-primary bg-primary/10 text-dark" : "border-border bg-background text-muted"}`}
+          className={`mx-1 inline-flex min-h-12 min-w-32 items-center justify-center rounded-lg border-2 border-dashed px-4 py-2 align-middle text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${assignedWord ? "border-primary bg-primary/10 text-dark" : "border-border bg-background text-muted"}`}
         >
           {assignedWord?.text ??
             t("activities.play.sentenceCompletion.dropHere")}
@@ -476,7 +476,7 @@ export default function SentenceCompletionPlayPage() {
                   <p className="mt-1 text-sm text-muted">
                     {t("activities.play.sentenceCompletion.wordBankHint")}
                   </p>
-                  <div className="mt-4 flex flex-col gap-2">
+                  <div className="mt-4 grid grid-cols-2 gap-2">
                     {words
                       .filter((word) => !assignedWords.has(word.id))
                       .map((word) => (
@@ -502,12 +502,12 @@ export default function SentenceCompletionPlayPage() {
                   <h2 className="text-lg font-bold text-dark">
                     {t("activities.play.sentenceCompletion.sentences")}
                   </h2>
-                  <div className="mt-4 space-y-4">
+                  <div className="mt-5 space-y-6">
                     {activity.version.content.sentences.map(
                       (sentence, index) => (
                         <article
                           key={sentence.id}
-                          className="rounded-xl border border-border bg-background p-4 sm:p-5"
+                          className="rounded-xl border border-border bg-background p-5 sm:p-6"
                         >
                           <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                             {t(
@@ -515,7 +515,7 @@ export default function SentenceCompletionPlayPage() {
                               { index: index + 1 },
                             )}
                           </h3>
-                          <p className="whitespace-pre-wrap text-base leading-9 text-dark">
+                          <p className="whitespace-pre-wrap text-lg leading-[3.25rem] text-dark sm:text-xl sm:leading-[3.75rem]">
                             {renderSentence(sentence)}
                           </p>
                         </article>
