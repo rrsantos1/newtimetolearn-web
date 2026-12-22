@@ -27,6 +27,7 @@ import type {
   ListeningVoice,
 } from "@/modules/activities/services/listeningService";
 import type { TranslationKey } from "@/lib/i18n/translations";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 type CoverGenerationState =
   | "idle"
@@ -166,6 +167,7 @@ function errorMessage(
 
 export default function NewListeningPage() {
   const { t } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const voices: Array<{ value: ListeningVoice; label: string }> = [
     {
       value: "coral",
@@ -661,7 +663,7 @@ export default function NewListeningPage() {
                 )}
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
-                <button
+{isCheckingAiAccess ? <span role="status" className="text-xs text-muted">{t("subscription.loading")}</span> : canUseAi ? (                <button
                   type="button"
                   onClick={() => void handlePreviewAudio(passage)}
                   disabled={Boolean(previewingId) || !passage.text.trim()}
@@ -671,12 +673,12 @@ export default function NewListeningPage() {
                   {previewingId === passage.id
                     ? t("activity.listening.generatingPreview")
                     : t("activity.listening.listenPreview")}
-                </button>
+                </button>) : <AiSubscriptionPrompt compact />}
                 <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
                   <FileAudio aria-hidden="true" size={17} /> {t("activity.listening.uploadMp3")}
                   <input type="file" accept=".mp3,audio/mpeg" className="sr-only" aria-label={`Enviar áudio para ${passage.title || "texto"}`} onChange={(event) => { void handleUploadAudio(passage, event.target.files?.[0]); event.currentTarget.value = ""; }} />
                 </label>
-                <button
+{canUseAi && !isCheckingAiAccess ? (                <button
                   type="button"
                   onClick={() => void handleGenerateAudio(passage)}
                   disabled={Boolean(generatingId)}
@@ -688,7 +690,7 @@ export default function NewListeningPage() {
                     : passage.audio?.status === "READY"
                       ? t("activity.listening.generateAgain")
                       : t("activity.listening.generateAudio")}
-                </button>
+                </button>) : null}
                 {passage.audio?.publicUrl && (
                   <audio
                     controls
