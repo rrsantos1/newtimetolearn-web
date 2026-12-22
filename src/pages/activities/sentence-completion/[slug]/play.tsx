@@ -525,7 +525,7 @@ export default function SentenceCompletionPlayPage() {
                   <h2 className="text-lg font-bold text-dark">
                     {t("activities.play.sentenceCompletion.sentences")}
                   </h2>
-                  <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
+                  <div className={`mt-3 grid min-w-0 grid-cols-1 gap-3 ${activity.version.content.sentences.length >= 12 ? "lg:grid-cols-2 xl:grid-cols-3" : activity.version.content.sentences.length >= 2 ? "lg:grid-cols-2" : ""}`}>
                     {activity.version.content.sentences.map(
                       (sentence, index) => (
                         <article
