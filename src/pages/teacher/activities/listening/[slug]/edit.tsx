@@ -11,6 +11,7 @@ import { listeningService } from "@/modules/activities/services/listeningService
 import { ListeningAiTextGenerator } from "@/modules/activities/components/ListeningAiTextGenerator";
 import { ListeningPassagePreview } from "@/modules/activities/components/ListeningPassagePreview";
 import type { CreateListeningInput, ListeningBlankInput, ListeningPassageInput, ListeningVoice } from "@/modules/activities/services/listeningService";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 type Difficulty = CreateListeningInput["difficulty"];
 type CoverGenerationState = "idle" | "generating" | "awaiting_selection" | "failed";
