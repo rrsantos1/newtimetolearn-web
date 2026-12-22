@@ -246,7 +246,7 @@ export const studentFaq: FaqItem[] = [
 export const subscriptionFaq: FaqItem[] = [
   {
     question: "Quais planos estão disponíveis para professores?",
-    answer: "O plano Gratuito oferece até 500 MB de armazenamento, até 5 alunos ativos ou convidados e exibição de anúncios. O plano Professor custa R$ 5,90 por mês, oferece 5 GB de armazenamento, alunos ilimitados e remove os anúncios.",
+    answer: "O plano Gratuito oferece até 500 MB de armazenamento, até 5 alunos ativos ou convidados e exibição de anúncios. O plano Professor custa R$ 5,90 por mês, oferece 5 GB de armazenamento, alunos ilimitados, remove os anúncios e libera a criação de capas, textos e áudios com inteligência artificial.",
   },
   {
     question: "Como faço para contratar o plano Professor?",
@@ -271,7 +271,7 @@ export const subscriptionFaq: FaqItem[] = [
 ];
 
 export const subscriptionFaqEn: FaqItem[] = [
-  { question: "Which plans are available for teachers?", answer: "The Free plan includes up to 500 MB of storage, up to 5 active or invited students, and ads. The Teacher plan costs R$ 5.90 per month, includes 5 GB of storage, unlimited students, and removes ads." },
+  { question: "Which plans are available for teachers?", answer: "The Free plan includes up to 500 MB of storage, up to 5 active or invited students, and ads. The Teacher plan costs R$ 5.90 per month, includes 5 GB of storage, unlimited students, removes ads, and unlocks AI-generated activity covers, texts and listening audio." },
   { question: "How can I subscribe to the Teacher plan?", answer: "On the Plan and subscription page, select the subscribe option. When payment integration is enabled, you will be redirected to checkout to complete your subscription." },
   { question: "How can I check my subscription?", answer: "The Plan and subscription page shows your current plan, subscription status, storage limit, number of students, and ad status." },
   { question: "How can I cancel my subscription?", answer: "When you have a subscription that can be managed, the Plan and subscription page displays the Cancel subscription option. The system asks you to confirm before submitting the request." },
