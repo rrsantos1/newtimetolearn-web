@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 import axios from "axios";
 import { LoaderCircle, Sparkles, X } from "lucide-react";
 import { listeningService } from "@/modules/activities/services/listeningService";
@@ -25,6 +26,7 @@ function getErrorMessage(error: unknown, t: (key: TranslationKey) => string): st
 
 export function ListeningAiTextGenerator({ open, onClose, onApply }: Readonly<Props>) {
   const { t } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [topic, setTopic] = useState("");
   const [objective, setObjective] = useState("");
@@ -90,6 +92,9 @@ export function ListeningAiTextGenerator({ open, onClose, onApply }: Readonly<Pr
   }
 
   if (!open) return null;
+
+  if (isCheckingAiAccess) return <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">{t("subscription.loading")}</p>;
+  if (!canUseAi) return <AiSubscriptionPrompt />;
 
   return (
     <div
