@@ -3346,7 +3346,7 @@ const translations = {
     "subscription.aiNotIncluded": "Não incluída",
     "subscription.aiIncludedDescription": "Geração de capas, textos e áudios do Listening com IA",
     "subscription.aiRequired": "A criação com inteligência artificial é um benefício do plano Professor. Assine para gerar capas, textos e áudios do Listening com IA.",
-    "subscription.aiCheckFailed": "Não foi possível verificar sua assinatura. Tente novamente."
+    "subscription.aiCheckFailed": "Não foi possível verificar sua assinatura. Tente novamente.",
     "subscription.faqTitle": "Dúvidas sobre planos e assinaturas",
     "subscription.faqDescription": "Entenda os benefícios dos planos e como acompanhar ou gerenciar sua assinatura.",
 
