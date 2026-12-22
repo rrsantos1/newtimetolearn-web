@@ -27,7 +27,7 @@ export default function AdminPage() {
         {features.map(({ id, title, description, icon: Icon, href }) => (
           <article
             key={id}
-            className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+            className={`rounded-2xl border border-border bg-surface p-6 shadow-sm ${id === "users" ? "sm:col-span-2 lg:col-span-3" : ""}`}
           >
             <span className="flex size-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
               <Icon size={22} aria-hidden="true" />
