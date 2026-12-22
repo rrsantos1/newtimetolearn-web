@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfettiCelebration } from "@/modules/activities/components/ConfettiCelebration";
 import { ActivitySoundToggle } from "@/modules/activities/components/ActivitySoundToggle";
 import axios from "axios";
-import { ArrowLeft, LoaderCircle, Play, Trophy } from "lucide-react";
+import { ArrowLeft, LoaderCircle, Play, Trophy, Undo2 } from "lucide-react";
 import { PublicActivityLayout } from "@/modules/activities/components/PublicActivityLayout";
 import { useAuth } from "@/modules/auth/contexts/AuthContext";
 import { useActivityParticipant } from "@/modules/activities/hooks/useActivityParticipant";
@@ -123,6 +123,7 @@ export default function SentenceCompletionPlayPage() {
   const [words, setWords] = useState<WordItem[]>([]);
   const [phase, setPhase] = useState<Phase>("ready");
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [undoHistory, setUndoHistory] = useState<Array<Record<string, string>>>([]);
   const [selectedWordId, setSelectedWordId] = useState("");
   const [draggedWordId, setDraggedWordId] = useState("");
   const [sessionToken, setSessionToken] = useState("");
@@ -247,6 +248,7 @@ export default function SentenceCompletionPlayPage() {
 
   function assign(blankId: string, wordId: string): void {
     if (phase !== "playing") return;
+    setUndoHistory((history) => [...history, answers]);
     setAnswers((previous) => {
       const next = { ...previous };
       for (const [assignedBlankId, assignedWordId] of Object.entries(next)) {
@@ -257,6 +259,15 @@ export default function SentenceCompletionPlayPage() {
       return next;
     });
     setSelectedWordId("");
+  }
+
+  function undoLastAction(): void {
+    const previousAnswers = undoHistory[undoHistory.length - 1];
+    if (!previousAnswers) return;
+    setAnswers(previousAnswers);
+    setUndoHistory((history) => history.slice(0, -1));
+    setSelectedWordId("");
+    setDraggedWordId("");
   }
 
   async function start(): Promise<void> {
@@ -272,6 +283,7 @@ export default function SentenceCompletionPlayPage() {
       }
       setSessionToken(session?.sessionToken ?? "");
       setAnswers({});
+      setUndoHistory([]);
       setSelectedWordId("");
       setResult(null);
       setPhase("playing");
@@ -304,12 +316,14 @@ export default function SentenceCompletionPlayPage() {
           }}
           onClick={() => {
             if (selectedWordId) assign(blankId, selectedWordId);
-            else if (assignedWordId)
+            else if (assignedWordId) {
+              setUndoHistory((history) => [...history, answers]);
               setAnswers((previous) => {
                 const next = { ...previous };
                 delete next[blankId];
                 return next;
               });
+            }
           }}
           aria-label={t("activities.play.sentenceCompletion.blankLabel", {
             index: index + 1,
@@ -317,10 +331,9 @@ export default function SentenceCompletionPlayPage() {
               assignedWord?.text ??
               t("activities.play.sentenceCompletion.emptyBlank"),
           })}
-          className={`mx-1 inline-flex min-h-12 min-w-32 items-center justify-center rounded-lg border-2 border-dashed px-4 py-2 align-middle text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${assignedWord ? "border-primary bg-primary/10 text-dark" : "border-border bg-background text-muted"}`}
+          className="mx-1 inline-flex min-h-10 min-w-24 max-w-full items-center justify-center rounded-lg border border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 px-3 align-middle text-center text-sm font-semibold text-dark shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          {assignedWord?.text ??
-            t("activities.play.sentenceCompletion.dropHere")}
+          {assignedWord?.text ?? "________"}
         </button>
       );
     });
@@ -476,6 +489,15 @@ export default function SentenceCompletionPlayPage() {
                   <p className="mt-1 text-sm text-muted">
                     {t("activities.play.sentenceCompletion.wordBankHint")}
                   </p>
+                  <button
+                    type="button"
+                    onClick={undoLastAction}
+                    disabled={undoHistory.length === 0}
+                    className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold text-dark transition hover:bg-muted/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Undo2 size={16} aria-hidden="true" />
+                    {t("play.undo")}
+                  </button>
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {words
                       .filter((word) => !assignedWords.has(word.id))
@@ -491,7 +513,7 @@ export default function SentenceCompletionPlayPage() {
                             )
                           }
                           aria-pressed={selectedWordId === word.id}
-                          className={`min-h-11 w-full rounded-xl border px-4 py-2 text-left text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${selectedWordId === word.id ? "border-amber-500 bg-amber-200 text-amber-950 ring-2 ring-amber-300" : "border-amber-200 bg-white text-dark hover:border-amber-400"}`}
+                          className={`min-h-14 min-w-0 w-full wrap-break-word rounded-xl border p-3 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${selectedWordId === word.id ? "border-orange-500 bg-orange-200 text-dark ring-2 ring-orange-300/60" : "border-amber-300 bg-linear-to-br from-amber-100 via-orange-100 to-rose-100 text-dark shadow-sm hover:border-orange-400 hover:from-amber-200 hover:via-orange-200 hover:to-rose-200"}`}
                         >
                           {word.text}
                         </button>
@@ -515,7 +537,7 @@ export default function SentenceCompletionPlayPage() {
                               { index: index + 1 },
                             )}
                           </h3>
-                          <p className="whitespace-nowrap text-lg leading-relaxed text-dark sm:text-xl">
+                          <p className="whitespace-pre-wrap break-words text-lg leading-relaxed text-dark sm:text-xl">
                             {renderSentence(sentence)}
                           </p>
                         </article>
