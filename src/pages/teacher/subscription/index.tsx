@@ -167,7 +167,7 @@ export default function TeacherSubscriptionPage() {
                   </span>
                 </div>
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs font-medium text-muted">{t("subscription.storage")}</p>
                     <p className="mt-1 text-lg font-bold text-dark">{formatStorage(displayedStorage, locale)}</p>
@@ -184,6 +184,10 @@ export default function TeacherSubscriptionPage() {
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs font-medium text-muted">{t("subscription.ads")}</p>
                     <p className="mt-1 text-lg font-bold text-dark">{displayedRemovesAds ? t("subscription.adsRemoved") : t("subscription.adsShown")}</p>
+                  </div>
+                  <div className="rounded-xl bg-background p-4">
+                    <p className="text-xs font-medium text-muted">{t("subscription.aiTools")}</p>
+                    <p className="mt-1 text-lg font-bold text-dark">{isPaid ? t("subscription.aiIncluded") : t("subscription.aiNotIncluded")}</p>
                   </div>
                 </div>
 
@@ -234,6 +238,7 @@ export default function TeacherSubscriptionPage() {
                     <li>{t("subscription.freeStorage")}</li>
                     <li>{t("subscription.freeStudents")}</li>
                     <li>{t("subscription.freeAds")}</li>
+                    <li>{t("subscription.aiNotIncluded")}</li>
                   </ul>
                 </article>
 
@@ -248,6 +253,7 @@ export default function TeacherSubscriptionPage() {
                     <li>{t("subscription.paidStorage")}</li>
                     <li>{t("subscription.paidStudents")}</li>
                     <li>{t("subscription.noAds")}</li>
+                    <li>{t("subscription.aiIncludedDescription")}</li>
                   </ul>
                 </article>
               </section>

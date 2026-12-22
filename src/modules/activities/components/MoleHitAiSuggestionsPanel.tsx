@@ -5,6 +5,7 @@ import { Sparkles } from "lucide-react";
 import axios from "axios";
 import api from "@/lib/api";
 import type { CreateMoleHitFormValues } from "@/modules/activities/schemas/createMoleHitSchema";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 interface SuggestionsResponse {
   success: true;
@@ -17,6 +18,7 @@ interface SuggestionsResponse {
 
 export function MoleHitAiSuggestionsPanel() {
   const { t } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const { values, setFieldValue } = useFormikContext<CreateMoleHitFormValues>();
   const [isOpen, setIsOpen] = useState(false);
   const [topic, setTopic] = useState("");
@@ -72,6 +74,9 @@ export function MoleHitAiSuggestionsPanel() {
     setSuggestions(null);
     setIsOpen(false);
   }
+
+  if (isCheckingAiAccess) return <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">{t("subscription.loading")}</p>;
+  if (!canUseAi) return <AiSubscriptionPrompt />;
 
   return (
     <>
