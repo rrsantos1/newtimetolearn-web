@@ -295,7 +295,8 @@ export default function SentenceCompletionPlayPage() {
   }
 
   function renderSentence(sentence: SentenceItem) {
-    const segments = sentence.text.split(/(\{\{[^{}]+\}\})/g);
+    const normalizedText = sentence.text.replace(/\\s*\\n\\s*/g, " ");
+    const segments = normalizedText.split(/(\{\{[^{}]+\}\})/g);
     return segments.map((segment, index) => {
       const match = /^\{\{([^{}]+)\}\}$/.exec(segment);
       if (!match)
@@ -537,7 +538,7 @@ export default function SentenceCompletionPlayPage() {
                               { index: index + 1 },
                             )}
                           </h3>
-                          <p className="whitespace-pre-wrap break-words text-lg leading-relaxed text-dark sm:text-xl">
+                          <p className="whitespace-normal break-words text-lg leading-relaxed text-dark sm:text-xl">
                             {renderSentence(sentence)}
                           </p>
                         </article>
