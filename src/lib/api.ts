@@ -82,24 +82,36 @@ function appendValidationDetails(error: unknown): void {
 
 export async function renewAccessToken(): Promise<string> {
   if (!refreshPromise) {
-    refreshPromise = axios.post<RefreshResponse>(
-      `${apiBaseUrl}/auth/refresh`,
-      {},
-      {
-        withCredentials: true,
-        timeout: 15_000,
-        headers: { Accept: "application/json" },
-      },
-    ).then((response) => {
+    const refresh = async (): Promise<string> => {
+      const response = await axios.post<RefreshResponse>(
+        `${apiBaseUrl}/auth/refresh`,
+        {},
+        {
+          withCredentials: true,
+          timeout: 15_000,
+          headers: { Accept: "application/json" },
+        },
+      );
       const token = response.data.data.accessToken;
       window.sessionStorage.setItem(AUTH_TOKEN_KEY, token);
       return token;
-    }).finally(() => {
+    };
+
+    const refreshRequest: Promise<string> = typeof navigator !== "undefined" && navigator.locks
+      ? navigator.locks.request("timetolearn-session-refresh", refresh).then((token) => token)
+      : refresh();
+
+    refreshPromise = refreshRequest.finally(() => {
       refreshPromise = null;
     });
   }
 
-  return refreshPromise;
+  const pendingRefresh = refreshPromise;
+  if (!pendingRefresh) {
+    throw new Error("Não foi possível iniciar a renovação da sessão.");
+  }
+
+  return pendingRefresh;
 }
 
 api.interceptors.request.use((config) => {
