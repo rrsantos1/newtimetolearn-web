@@ -468,7 +468,7 @@ export default function SentenceCompletionPlayPage() {
                   {t("play.finishAndCorrect")}
                 </button>
               </section>
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+              <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
                 <section className="order-1 rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-6 lg:order-2 lg:sticky lg:top-5">
                   <h2 className="text-lg font-bold text-dark">
                     {t("activities.play.sentenceCompletion.wordBank")}
@@ -498,16 +498,16 @@ export default function SentenceCompletionPlayPage() {
                       ))}
                   </div>
                 </section>
-                <section className="order-2 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 sm:p-6 lg:order-1">
+                <section className="order-2 min-w-0 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 sm:p-6 lg:order-1">
                   <h2 className="text-lg font-bold text-dark">
                     {t("activities.play.sentenceCompletion.sentences")}
                   </h2>
-                  <div className="mt-5 space-y-6">
+                  <div className="mt-5 min-w-0 space-y-6">
                     {activity.version.content.sentences.map(
                       (sentence, index) => (
                         <article
                           key={sentence.id}
-                          className="rounded-xl border border-border bg-background p-5 sm:p-6"
+                          className="min-w-0 rounded-xl border border-border bg-background p-5 sm:p-6"
                         >
                           <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                             {t(
@@ -515,7 +515,7 @@ export default function SentenceCompletionPlayPage() {
                               { index: index + 1 },
                             )}
                           </h3>
-                          <p className="whitespace-pre-wrap text-lg leading-[3.25rem] text-dark sm:text-xl sm:leading-[3.75rem]">
+                          <p className="whitespace-nowrap text-lg leading-relaxed text-dark sm:text-xl">
                             {renderSentence(sentence)}
                           </p>
                         </article>
