@@ -525,14 +525,14 @@ export default function SentenceCompletionPlayPage() {
                   <h2 className="text-lg font-bold text-dark">
                     {t("activities.play.sentenceCompletion.sentences")}
                   </h2>
-                  <div className="mt-5 min-w-0 space-y-6">
+                  <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
                     {activity.version.content.sentences.map(
                       (sentence, index) => (
                         <article
                           key={sentence.id}
-                          className="min-w-0 rounded-xl border border-border bg-background p-5 sm:p-6"
+                          className="min-w-0 rounded-xl border border-border bg-background p-3 sm:p-4"
                         >
-                          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
+                          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                             {t(
                               "activities.play.sentenceCompletion.sentenceNumber",
                               { index: index + 1 },
