@@ -239,7 +239,7 @@ export function SentenceCompletionForm({ onSubmit, submitError, initialValues: s
                     <fieldset key={sentence.id} className="rounded-xl border border-border p-4 sm:p-5">
                       <legend className="px-1 text-sm font-semibold text-dark">{t("activity.form.sentencesBlanks")} {sentenceIndex + 1}</legend>
                       <FieldArray name={`content.sentences.${sentenceIndex}.parts`}>
-                        {({ push: pushPart, remove: removePart, insert }) => (
+                        {({ push: pushPart, remove: removePart }) => (
                           <div className="space-y-3">
                             <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
                               {sentence.parts.map((part, partIndex) => part.type === "text" ? (
