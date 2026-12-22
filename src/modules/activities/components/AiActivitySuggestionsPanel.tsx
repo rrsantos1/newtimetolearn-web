@@ -259,10 +259,9 @@ export function AiActivitySuggestionsPanel({ activityType, open, onClose }: Read
       ? suggestions.entries.length : suggestions.activityType === "memory" || suggestions.activityType === "word_matching" ? suggestions.pairs.length
         : suggestions.activityType === "sentence_completion" ? suggestions.sentences.length : suggestions.activityType === "roulette" ? suggestions.topics.length : suggestions.questions.length;
 
+  if (!open) return null;
   if (isCheckingAiAccess) return <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">{t("subscription.loading")}</p>;
   if (!canUseAi) return <AiSubscriptionPrompt />;
-
-  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="ai-suggestions-title">
