@@ -98,7 +98,7 @@ export async function renewAccessToken(): Promise<string> {
     };
 
     const refreshRequest: Promise<string> = typeof navigator !== "undefined" && navigator.locks
-      ? navigator.locks.request<string>("timetolearn-session-refresh", async () => refresh())
+      ? navigator.locks.request("timetolearn-session-refresh", refresh).then((token) => token)
       : refresh();
 
     refreshPromise = refreshRequest.finally(() => {
