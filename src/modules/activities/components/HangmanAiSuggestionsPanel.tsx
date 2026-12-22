@@ -5,11 +5,13 @@ import { Sparkles } from "lucide-react";
 import axios from "axios";
 import api from "@/lib/api";
 import type { CreateHangmanFormValues } from "@/modules/activities/schemas/createHangmanSchema";
+import { AiSubscriptionPrompt, useAiSubscriptionAccess } from "@/modules/subscriptions/components/AiSubscriptionAccess";
 
 interface SuggestionsResponse { success: true; data: { activityType: "hangman"; words: Array<{ word: string; clue: string }> }; }
 
 export function HangmanAiSuggestionsPanel() {
   const { t } = useTranslation();
+  const { canUseAi, isCheckingAiAccess } = useAiSubscriptionAccess();
   const { values, setFieldValue } = useFormikContext<CreateHangmanFormValues>();
   const [open, setOpen] = useState(false);
   const [topic, setTopic] = useState("");
@@ -45,6 +47,9 @@ export function HangmanAiSuggestionsPanel() {
     setNotice(t("activity.ai.addedWordsReview"));
     setSuggestions(null); setOpen(false);
   }
+
+  if (isCheckingAiAccess) return <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">{t("subscription.loading")}</p>;
+  if (!canUseAi) return <AiSubscriptionPrompt />;
 
   return <>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-amber-300 bg-amber-50/60 p-4">
